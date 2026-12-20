@@ -14,7 +14,7 @@ describe("Chapter president profile", () => {
     expect(html).toContain('aria-label="View Example Officer on LinkedIn"');
     expect(html).toContain('<h3>Example Officer</h3>');
     expect(html).toMatch(/<a class="leader-link"[^]*<\/a><\/div><\/article>/);
-    expect(html).toContain('class="people-grid"');
+    expect(html).toMatch(/class="people-grid count-\d"/);
   });
   it.each([undefined, "javascript:alert(1)", "https://linkedin.com.evil.test/in/example/", "https://www.linkedin.com/company/example/"])("keeps an unapproved destination as text: %s", linkedinUrl => {
     const html = renderToStaticMarkup(createElement(ChapterLeadership, {leaders:[{...fixture,linkedinUrl}]}));

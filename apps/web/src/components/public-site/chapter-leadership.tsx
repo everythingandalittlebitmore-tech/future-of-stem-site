@@ -36,7 +36,7 @@ export function ChapterLeadership({ leaders }: { leaders: ChapterLeader[] }) {
   return <section className="people" id="chapter-people" tabIndex={-1}>
     <div className="wrap">
       <h2><span className="rule">Meet the chapter</span></h2>
-      <div className="people-grid">{leaders.map(leader => <Profile key={leader.role + leader.name} leader={leader} />)}</div>
+      <div className={`people-grid count-${leaders.length}`}>{leaders.map(leader => <Profile key={leader.role + leader.name} leader={leader} />)}</div>
     </div>
   </section>;
 }

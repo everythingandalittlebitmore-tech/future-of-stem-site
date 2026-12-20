@@ -22,6 +22,8 @@ export interface PhotoCredit {
 export interface ChapterPhoto {
   /** Cropped for the campus card: 720 x 585. */
   card: string;
+  /** Cropped for the chapter page hero (near square), when the page uses its own crop. */
+  hero?: string;
   alt: string;
   credit: PhotoCredit;
 }
@@ -102,6 +104,7 @@ export const chapters: readonly ChapterRecord[] = [
     },
     photo: {
       card: "/chapters/photos/mcphs-card.webp",
+      hero: "/chapters/photos/mcphs-hero.webp",
       alt: "MCPHS building on a Boston street",
       credit: {
         author: "ajay_suresh",
@@ -130,6 +133,7 @@ export const chapters: readonly ChapterRecord[] = [
     },
     photo: {
       card: "/chapters/photos/lowell-card.webp",
+      hero: "/chapters/photos/lowell-hero.webp",
       alt: "Wannalancit Mills, a brick mill building at UMass Lowell",
       credit: {
         author: "Daderot",
@@ -157,6 +161,7 @@ export const chapters: readonly ChapterRecord[] = [
     },
     photo: {
       card: "/chapters/photos/boulder-card.webp",
+      hero: "/chapters/photos/boulder-hero.webp",
       alt: "Red-roofed sandstone buildings at CU Boulder with the Flatirons behind",
       credit: {
         author: "Dave Dugdale",

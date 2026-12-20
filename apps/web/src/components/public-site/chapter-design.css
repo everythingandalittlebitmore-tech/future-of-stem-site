@@ -144,3 +144,19 @@
   .chapter-design .audience-column + .audience-column { border-top: 1px solid var(--line); }
   .chapter-design .audience-column p { font-size: 15px; }
 }
+
+/* Campus resources on new chapter pages: a plain list, no outlined boxes. */
+.chapter-design .resource-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; margin: 18px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.chapter-design .resource-list li { padding: 16px 0 6px; }
+.chapter-design .resource-list a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 600; font-size: 18px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.chapter-design .resource-list a:hover { text-decoration-color: currentColor; }
+.chapter-design .resource-list p { max-width: 36ch; margin-top: 2px; color: var(--body); font-size: 15px; line-height: 1.5; }
+.chapter-design .feature-row.text-only .row-copy > p { max-width: 60ch; }
+/* One leader: a single card at the usual width, centred. */
+.chapter-design .people-grid.count-1 { grid-template-columns: minmax(0, 320px); }
+@media (max-width: 720px) {
+  .chapter-design .resource-list { grid-template-columns: 1fr; }
+  .chapter-design .resource-list a { font-size: 16px; }
+}
+.chapter-design .people-grid.count-1 { justify-content: start; }
+.chapter-design .people-grid.count-1 .portrait-initials { aspect-ratio: 4 / 3; }
