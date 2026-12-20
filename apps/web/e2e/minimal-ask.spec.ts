@@ -26,7 +26,8 @@ test.describe("minimal Clemson Ask Desk", () => {
     await page.getByLabel("Your question").fill("What should I know about a long mechanical engineering course sequence? ".repeat(12));
     await page.getByLabel("Reply email").fill("student@example.com");
     await page.getByRole("button", { name: "Send Question" }).dblclick();
-    await expect(page.getByText(/accepted for email delivery/i)).toBeVisible();
+    await expect(page.getByRole("status")).toContainText("Question sent");
+    await expect(page.getByRole("status")).toContainText("A Clemson student will reply to student@example.com.");
     expect(submissions).toBe(1);
   });
 
@@ -54,16 +55,20 @@ test.describe("minimal Clemson Ask Desk", () => {
 
   test("prefills a Clemson major added by the expanded directory", async ({ page }) => {
     await page.goto("/ask?school=clemson&major=Agribusiness&source=major-discovery");
-    await expect(page.getByText("From Major Discovery")).toBeVisible();
+    await expect(page.getByText(/You came from STEM majors/)).toBeVisible();
     await expect(page.getByText("Agribusiness", { exact: true }).first()).toBeVisible();
     await expect(page.getByLabel("Your question")).toHaveValue(
       "I am exploring Agribusiness. What should I know before choosing this major?",
     );
   });
-  test("keeps inactive campuses disabled", async ({ page }) => {
-    await page.goto("/ask?school=penn-state");
-    await expect(page.getByRole("heading", { name: "Penn State is coming soon." })).toBeVisible();
+  test("keeps chapters without Ask closed and points to Clemson", async ({ page }) => {
+    await page.goto("/ask?school=umass-lowell");
+    await expect(page.getByRole("heading", { name: "Ask isn't open for UMass Lowell yet." })).toBeVisible();
     await expect(page.getByRole("button", { name: "Send Question" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Ask a Clemson question" })).toHaveAttribute("href", "/ask?school=clemson");
+    await page.goto("/ask?school=penn-state");
+    await expect(page.getByRole("heading", { name: "Ask a Clemson question." })).toBeVisible();
+    await expect(page.getByText(/Penn State/)).toHaveCount(0);
   });
 
   test("shows the official Clemson college and collapses the major picker", async ({ page }) => {
@@ -359,12 +364,12 @@ for (const scenario of [
     await send.click();
     await expect.poll(() => submissions.length).toBe(1);
     await expect(page.getByRole("status")).toContainText("could not confirm", { timeout: 15_000 });
-    await expect(page.getByRole("status")).not.toContainText("accepted for email delivery");
+    await expect(page.getByRole("status")).not.toContainText("Question sent");
     await expect(question).toHaveValue("Which class should I take first?");
     await expect(email).toHaveValue("student@example.com");
     await send.click();
     await expect.poll(() => submissions.length).toBe(2);
-    await expect(page.getByRole("status")).toContainText("accepted for email delivery", { timeout: 15_000 });
+    await expect(page.getByRole("status")).toContainText("Question sent", { timeout: 15_000 });
     expect(submissions[1].requestId).toBe(submissions[0].requestId);
     // Finish the mocked page lifecycle before Windows WebKit closes its browser.
     await page.goto("about:blank");

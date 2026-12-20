@@ -124,8 +124,7 @@ test("registration tools page separates Clemson login-gated comparison work", as
 test("inactive Ask campuses stay honest and disabled", async ({ page }) => {
   await page.goto("/mentor-prompt?school=umass-lowell");
   await expect(page).toHaveURL(/\/ask\?school=umass-lowell$/);
-  await expect(page.getByRole("heading", { name: "UMass Lowell is coming soon." })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "The form is not open for UMass Lowell yet." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ask isn't open for UMass Lowell yet." })).toBeVisible();
   await expect(page.getByRole("button", { name: "Send Question" })).toHaveCount(0);
 });
 

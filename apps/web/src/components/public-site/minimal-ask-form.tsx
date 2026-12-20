@@ -2,10 +2,8 @@
 
 import Link from "next/link";
 import { type FormEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { Check, CheckCircle2, ChevronDown, MessageSquare, Search, Send } from "lucide-react";
+import { Check, ChevronDown, Search } from "lucide-react";
 import { PresentationFeedbackForm } from "@/components/public-site/presentation-feedback-form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { contactFailureRecovery, type ContactResponse } from "@/lib/public-site/contact";
 import { contactEndpoint } from "@/lib/public-site/email";
 import { createAskRequestId } from "@/lib/public-site/ask-routing";
@@ -21,7 +19,19 @@ type MinimalAskFormProps = {
 };
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const fieldClass = "h-12 rounded-xl border-fos-ink/20 bg-white px-4 text-base shadow-none focus-visible:border-fos-primary focus-visible:ring-2 focus-visible:ring-fos-primary/20";
+const labelClass = "block font-heading text-base font-bold text-fos-ink";
+const hintClass = "mt-1 text-sm leading-6 text-fos-ink/65";
+const inputClass =
+  "mt-2 h-12 w-full rounded-lg border-2 border-fos-ink/25 bg-white px-4 text-base text-fos-ink outline-none transition focus-visible:border-fos-primary focus-visible:ring-2 focus-visible:ring-fos-primary/25";
+const errorClass = "mt-2 text-sm font-semibold text-fos-red";
+const optionClass =
+  "flex min-h-12 w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-base text-fos-ink no-underline transition-colors hover:bg-fos-cream focus-visible:bg-fos-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-fos-primary/40";
+const optional = <span className="font-sans text-sm font-normal text-fos-ink/65">(optional)</span>;
+const askTips = [
+  "Say what you're deciding, like which major to choose or which class to take first.",
+  "Name the class, major or year you mean.",
+  "Say what you've already looked at, so the answer starts where you are.",
+] as const;
 const subscribeToHydration = () => () => {};
 const getHydratedSnapshot = () => true;
 const getServerHydrationSnapshot = () => false;
@@ -54,9 +64,6 @@ export function MinimalAskForm({ majors, initialMajorId, initialQuestion = "", r
     || ["presentation", "feedback", "review"].some((term) => term.includes(normalizedSearch) || normalizedSearch.includes(term));
   const selectedName = reviewMode ? "Presentation Feedback" : selected.name;
   const selectedAffiliation = reviewMode ? "Review this presentation" : selected.affiliation;
-  const selectedSummary = reviewMode
-    ? "Rate the presentation and optionally share a comment or email for follow-up."
-    : selected.summary;
 
   function selectMajor(id: string) {
     setMajorId(id);
@@ -113,7 +120,7 @@ export function MinimalAskForm({ majors, initialMajorId, initialQuestion = "", r
       const value: unknown = await response.json().catch(() => null);
       if (response.ok && isContactSuccess(value)) {
         setState("sent");
-        setMessage(`Your question was accepted for email delivery. Save request ${requestId}.`);
+        setMessage(`A Clemson student will reply to ${replyEmail.trim()}. Your request number is ${requestId}.`);
         return;
       }
       const recovery = contactFailureRecovery(value, "Please keep your text and try again later.");
@@ -127,118 +134,150 @@ export function MinimalAskForm({ majors, initialMajorId, initialQuestion = "", r
     }
   }
 
-  return (
-    <div className={cn("grid lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-14", reviewMode ? "gap-5" : "gap-8")}>
-      <aside className="lg:pt-2">
-        <div className={cn(reviewMode && "hidden lg:block")}>
-          <p className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-fos-primary">
-            {reviewMode ? "Where should this go?" : "Who should answer?"}
-          </p>
-          <h2 className="mt-3 text-2xl font-semibold tracking-[-0.025em] text-fos-ink">
-            {reviewMode ? "Choose a destination." : "Choose a student perspective."}
-          </h2>
-        </div>
-
-        <details
-          ref={majorPickerRef}
-          className={cn(
-            "group rounded-2xl border border-fos-ink/15 bg-white shadow-[0_18px_50px_-38px_rgba(18,35,31,0.55)]",
-            reviewMode ? "mt-0 lg:mt-4" : "mt-7",
-          )}
+  const picker = (
+    <div>
+      <p id="ask-major-label" className={labelClass}>{reviewMode ? "What is this about?" : "Which major is it about?"}</p>
+      {reviewMode ? null : <p id="ask-major-hint" className={hintClass}>Pick General / Not sure if it isn&apos;t about one major.</p>}
+      <details ref={majorPickerRef} className="group mt-2">
+        <summary
+          ref={majorPickerSummaryRef}
+          aria-labelledby="ask-major-label ask-major-selected"
+          className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-lg border-2 border-fos-ink/25 bg-white px-4 py-2.5 outline-none transition hover:border-fos-ink/45 focus-visible:border-fos-primary focus-visible:ring-2 focus-visible:ring-fos-primary/25 group-open:rounded-b-none group-open:border-fos-ink/45"
         >
-          <summary ref={majorPickerSummaryRef} className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fos-primary/35">
-            <span><span className="block text-sm font-semibold text-fos-ink">{selectedName}</span><span className="mt-1 block text-xs text-fos-ink/70">{selectedAffiliation}</span></span>
-            <ChevronDown className="size-4 text-fos-ink/50 transition-transform group-open:rotate-180" aria-hidden="true" />
-          </summary>
-          <div className="border-t border-fos-ink/10 p-4">
-            <label className="relative block">
-              <span className="sr-only">Search Clemson Ask destinations</span>
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-fos-ink/45" aria-hidden="true" />
-              <Input name="majorSearch" value={search} onChange={(event) => setSearch(event.target.value)} className={cn(fieldClass, "pl-10")} placeholder="Search majors\u2026" autoComplete="off" />
-            </label>
-            <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              {filtered.map((option) => reviewMode ? (
-                <Link
-                  key={option.id}
-                  data-ask-destination={option.id}
-                  href={option.id === "general" ? "/ask?school=clemson" : `/ask?school=clemson&major=${option.id}`}
-                  scroll={false}
-                  onClick={() => setSearch("")}
-                  className="flex min-h-12 items-center justify-between rounded-xl border border-fos-ink/10 px-3.5 py-2.5 text-left text-sm text-fos-ink no-underline transition-colors hover:border-fos-ink/25 hover:bg-fos-cream/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fos-primary/35"
-                >
-                  <span>{option.name}</span>
-                </Link>
-              ) : (
-                <button key={option.id} data-ask-destination={option.id} type="button" onClick={() => selectMajor(option.id)} className={cn("flex min-h-12 items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fos-primary/35", option.id === majorId ? "border-fos-primary bg-fos-primary/10 text-fos-ink" : "border-fos-ink/10 hover:border-fos-ink/25 hover:bg-fos-cream/60")}>
-                  <span>{option.name}</span>{option.id === majorId ? <Check className="size-4 shrink-0 text-fos-primary" aria-hidden="true" /> : null}
-                </button>
-              ))}
-              {showPresentationFeedback ? (
+          <span id="ask-major-selected">
+            <span className="block text-base font-semibold text-fos-ink">{selectedName}</span>
+            <span className="block text-sm text-fos-ink/65">{selectedAffiliation}</span>
+          </span>
+          <ChevronDown className="size-4 shrink-0 text-fos-ink/60 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+        </summary>
+        <div className="rounded-b-lg border-2 border-t-0 border-fos-ink/45 bg-white">
+          <label className="relative block border-b border-fos-ink/15 p-3">
+            <span className="sr-only">Search Clemson Ask destinations</span>
+            <Search className="pointer-events-none absolute left-6 top-1/2 size-4 -translate-y-1/2 text-fos-ink/50" aria-hidden="true" />
+            <input name="majorSearch" type="search" value={search} onChange={(event) => setSearch(event.target.value)} className={cn(inputClass, "mt-0 pl-10")} placeholder="Search majors…" autoComplete="off" />
+          </label>
+          <ul className="m-0 max-h-80 list-none overflow-y-auto p-0">
+            {filtered.map((option) => (
+              <li key={option.id} className="border-b border-fos-ink/10 last:border-b-0">
+                {reviewMode ? (
+                  <Link
+                    data-ask-destination={option.id}
+                    href={option.id === "general" ? "/ask?school=clemson" : `/ask?school=clemson&major=${option.id}`}
+                    scroll={false}
+                    onClick={() => setSearch("")}
+                    className={optionClass}
+                  >
+                    <span>{option.name}</span>
+                  </Link>
+                ) : (
+                  <button key={option.id} data-ask-destination={option.id} type="button" onClick={() => selectMajor(option.id)} aria-pressed={option.id === majorId} className={cn(optionClass, option.id === majorId && "font-semibold text-fos-primary")}>
+                    <span>{option.name}</span>
+                    {option.id === majorId ? <Check className="size-4 shrink-0" aria-hidden="true" /> : null}
+                  </button>
+                )}
+              </li>
+            ))}
+            {showPresentationFeedback ? (
+              <li className="border-t border-fos-ink/15">
                 <Link
                   data-ask-destination="review"
                   href="/ask?school=clemson&mode=review"
                   scroll={false}
                   onClick={() => setSearch("")}
                   aria-current={reviewMode ? "page" : undefined}
-                  className={cn(
-                    "flex min-h-12 items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-sm font-semibold text-fos-ink no-underline transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fos-primary/35",
-                    reviewMode
-                      ? "border-fos-primary bg-fos-primary/10"
-                      : "border-fos-gold/55 bg-fos-gold/10 hover:border-fos-gold hover:bg-fos-gold/20",
-                  )}
+                  className={cn(optionClass, reviewMode && "font-semibold text-fos-primary")}
                 >
-                  <span><span className="block">Presentation Feedback</span><span className="mt-0.5 block text-xs font-normal text-fos-ink/70">Rate a Future of STEM presentation</span></span>
-                  {reviewMode ? <Check className="size-4 shrink-0 text-fos-primary" aria-hidden="true" /> : <MessageSquare className="size-4 shrink-0 text-fos-primary" aria-hidden="true" />}
+                  <span>
+                    <span className="block font-semibold">Presentation Feedback</span>
+                    <span className="block text-sm text-fos-ink/65">Rate a Future of STEM presentation</span>
+                  </span>
+                  {reviewMode ? <Check className="size-4 shrink-0" aria-hidden="true" /> : null}
                 </Link>
-              ) : null}
-            </div>
-            {filtered.length === 0 && !showPresentationFeedback ? <p className="py-5 text-center text-sm text-fos-ink/75">No majors match that search.</p> : null}
-          </div>
-        </details>
-
-        <div className={cn("mt-5 rounded-2xl bg-fos-ink p-5 text-white", reviewMode && "hidden lg:block")}>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-white/75">
-            {reviewMode ? "Selected destination" : "Selected perspective"}
-          </p>
-          <p className="mt-3 text-lg font-semibold">{selectedName}</p>
-          <p className="mt-2 text-sm leading-6 text-white/70">{selectedSummary}</p>
+              </li>
+            ) : null}
+          </ul>
+          {filtered.length === 0 && !showPresentationFeedback ? <p className="m-0 px-4 py-5 text-sm text-fos-ink/75">No majors match that search.</p> : null}
         </div>
-      </aside>
+      </details>
+    </div>
+  );
 
-      {reviewMode ? <PresentationFeedbackForm /> : <form onSubmit={submit} noValidate data-hydrated={isHydrated ? "true" : "false"} className="rounded-[1.75rem] border border-fos-ink/12 bg-white p-5 shadow-[0_30px_90px_-55px_rgba(18,35,31,0.55)] sm:p-8">
+  if (reviewMode) {
+    return (
+      <div className="grid max-w-2xl gap-6">
+        {picker}
+        <PresentationFeedbackForm />
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-14 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)] lg:gap-20">
+      <form onSubmit={submit} noValidate data-hydrated={isHydrated ? "true" : "false"} className="border-t-2 border-fos-ink pt-8">
         <fieldset disabled={!isHydrated} className="contents">
-        <div>
-          <label htmlFor="ask-question" className="text-sm font-semibold text-fos-ink">Your question</label>
-          <p id="ask-question-help" className="mt-1 text-sm text-fos-ink/70">Include the details a student would need to give a useful answer.</p>
-          <Textarea ref={questionRef} id="ask-question" name="question" autoComplete="off" value={question} onChange={(event) => { setQuestion(event.target.value); setErrors((current) => ({ ...current, question: undefined })); }} aria-invalid={Boolean(errors.question)} aria-describedby={errors.question ? "ask-question-error" : "ask-question-help"} className="mt-3 min-h-44 resize-y rounded-2xl border-fos-ink/20 bg-fos-cream/30 p-4 text-base leading-7 focus-visible:border-fos-primary focus-visible:ring-2 focus-visible:ring-fos-primary/20" placeholder="Start typing your question\u2026" maxLength={4000} required />
-          {errors.question ? <p id="ask-question-error" className="mt-2 text-sm font-medium text-red-700">{errors.question}</p> : null}
-        </div>
+          <div className="grid gap-7">
+            <div>
+              <label htmlFor="ask-question" className={labelClass}>Your question</label>
+              <p id="ask-question-help" className={hintClass}>Include the details a student would need to give a useful answer.</p>
+              <textarea ref={questionRef} id="ask-question" name="question" autoComplete="off" rows={6} value={question} onChange={(event) => { setQuestion(event.target.value); setErrors((current) => ({ ...current, question: undefined })); }} aria-invalid={Boolean(errors.question)} aria-describedby={errors.question ? "ask-question-help ask-question-error" : "ask-question-help"} className={cn(inputClass, "h-auto min-h-40 resize-y py-3 leading-7", errors.question && "border-fos-red")} maxLength={4000} required />
+              {errors.question ? <p id="ask-question-error" className={errorClass}>{errors.question}</p> : null}
+            </div>
 
-        <div className="mt-6">
-          <label htmlFor="ask-email" className="text-sm font-semibold text-fos-ink">Reply email</label>
-          <Input ref={emailRef} id="ask-email" name="replyEmail" type="email" inputMode="email" autoComplete="email" spellCheck={false} value={replyEmail} onChange={(event) => { setReplyEmail(event.target.value); setErrors((current) => ({ ...current, replyEmail: undefined })); }} aria-invalid={Boolean(errors.replyEmail)} aria-describedby={errors.replyEmail ? "ask-email-error" : "ask-email-help"} className={cn(fieldClass, "mt-2")} placeholder="you@example.com" required />
-          <p id="ask-email-help" className="mt-2 text-xs leading-5 text-fos-ink/70">Your question and reply address are shared with FOS and the assigned student responder. Replies go to this address.</p>
-          {errors.replyEmail ? <p id="ask-email-error" className="mt-2 text-sm font-medium text-red-700">{errors.replyEmail}</p> : null}
-        </div>
+            {picker}
 
-        <details className="group mt-6 border-y border-fos-ink/10 py-1">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between py-2 text-sm font-semibold text-fos-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fos-primary/35">
-            Add context <span className="flex items-center gap-2 text-xs font-normal text-fos-ink/70">Optional <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" /></span>
-          </summary>
-          <div className="grid gap-5 pb-5 pt-3 sm:grid-cols-2">
-            <div><label htmlFor="ask-name" className="text-sm font-medium text-fos-ink">Name</label><Input id="ask-name" name="name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className={cn(fieldClass, "mt-2")} placeholder="Optional\u2026" maxLength={120} /></div>
-            <div><label htmlFor="ask-context" className="text-sm font-medium text-fos-ink">Class or context</label><Input id="ask-context" name="context" autoComplete="off" value={context} onChange={(event) => setContext(event.target.value)} className={cn(fieldClass, "mt-2")} placeholder="Example: ME 2010\u2026" maxLength={1000} /></div>
+            <div>
+              <label htmlFor="ask-email" className={labelClass}>Reply email</label>
+              <p id="ask-email-help" className={hintClass}>Your question and reply address are shared with FOS and the assigned student responder. Replies go to this address.</p>
+              <input ref={emailRef} id="ask-email" name="replyEmail" type="email" inputMode="email" autoComplete="email" spellCheck={false} value={replyEmail} onChange={(event) => { setReplyEmail(event.target.value); setErrors((current) => ({ ...current, replyEmail: undefined })); }} aria-invalid={Boolean(errors.replyEmail)} aria-describedby={errors.replyEmail ? "ask-email-help ask-email-error" : "ask-email-help"} className={cn(inputClass, errors.replyEmail && "border-fos-red")} required />
+              {errors.replyEmail ? <p id="ask-email-error" className={errorClass}>{errors.replyEmail}</p> : null}
+            </div>
+
+            <div className="grid gap-7 sm:grid-cols-2 sm:gap-6">
+              <div>
+                <label htmlFor="ask-name" className={labelClass}>Your name {optional}</label>
+                <input id="ask-name" name="name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className={inputClass} maxLength={120} />
+              </div>
+              <div>
+                <label htmlFor="ask-context" className={labelClass}>Class or context {optional}</label>
+                <input id="ask-context" name="context" autoComplete="off" value={context} onChange={(event) => setContext(event.target.value)} aria-describedby="ask-context-hint" className={inputClass} maxLength={1000} />
+                <p id="ask-context-hint" className={hintClass}>For example, ME 2010.</p>
+              </div>
+            </div>
           </div>
-        </details>
 
-        <button type="submit" disabled={!isHydrated || state === "sending"} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-fos-primary px-5 text-sm font-bold text-white shadow-[0_14px_30px_-16px_rgba(0,119,102,0.9)] transition hover:bg-fos-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fos-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed">
-          <Send className="size-4" aria-hidden="true" />{state === "sending" ? "Sending\u2026" : "Send Question"}
-        </button>
-        <div className="mt-4 min-h-12" role="status" aria-live="polite">
-          {message ? <div className={cn("flex items-start gap-3 rounded-xl px-4 py-3 text-sm leading-6", state === "sent" ? "bg-emerald-50 text-emerald-900" : "bg-red-50 text-red-900")}>{state === "sent" ? <CheckCircle2 className="mt-1 size-4 shrink-0" aria-hidden="true" /> : null}<p>{message}</p></div> : null}
-        </div>
+          <button type="submit" disabled={!isHydrated || state === "sending"} className="mt-9 inline-flex h-12 items-center justify-center border-2 border-fos-ink bg-fos-ink px-6 font-mono text-[0.75rem] font-bold uppercase tracking-[0.08em] text-white shadow-[4px_4px_0_#83d7cf] transition hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#83d7cf] disabled:cursor-not-allowed disabled:opacity-70 disabled:hover:translate-y-0">
+            {state === "sending" ? "Sending…" : "Send question"}
+          </button>
+          <div className="mt-6 min-h-12" role="status" aria-live="polite">
+            {message ? (
+              <div className={cn("max-w-xl border-l-4 pl-4", state === "sent" ? "border-fos-primary" : "border-fos-red")}>
+                {state === "sent" ? <p className="m-0 font-heading text-xl font-bold">Question sent</p> : null}
+                <p className={cn("m-0 text-base leading-7 text-fos-ink", state === "sent" && "mt-1 text-fos-ink/80")}>{message}</p>
+              </div>
+            ) : null}
+          </div>
         </fieldset>
-      </form>}
+      </form>
+
+      <aside aria-labelledby="ask-tips-heading" className="lg:pt-8">
+        <h2 id="ask-tips-heading" className="text-2xl font-extrabold md:text-3xl">Getting a useful answer</h2>
+        <ul className="mt-5 list-none border-t-2 border-fos-ink p-0">
+          {askTips.map((tip) => (
+            <li key={tip} className="border-b border-fos-ink/20 py-4 text-base leading-7 text-fos-ink/80">{tip}</li>
+          ))}
+        </ul>
+        <h2 className="mt-12 text-2xl font-extrabold md:text-3xl">Who replies</h2>
+        <p className="mt-4 text-base leading-7 text-fos-ink/80">
+          A Clemson student in Future of STEM reads your question and replies by email.
+        </p>
+        <p className="mt-4 text-base leading-7 text-fos-ink/80">
+          Saw one of our presentations?{" "}
+          <Link href="/ask?school=clemson&mode=review" scroll={false} className="font-semibold text-fos-primary underline underline-offset-4 hover:text-fos-ink">
+            Tell us how it went
+          </Link>
+          .
+        </p>
+      </aside>
     </div>
   );
 }

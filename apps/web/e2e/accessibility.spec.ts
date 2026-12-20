@@ -184,8 +184,7 @@ test("Major Discovery hands the selected major and validated track to Ask", asyn
   await askLink.click();
 
   await expect(page).toHaveURL(/\/ask\?school=clemson&major=Computer%20Science&track=Computer%20Science/);
-  await expect(page.getByText("From Major Discovery", { exact: true })).toBeVisible();
-  await expect(page.getByText("Computer Science", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Selected perspective", { exact: true })).toBeVisible();
+  await expect(page.getByText(/You came from STEM majors/)).toBeVisible();
+  await expect(page.locator("summary").filter({ hasText: "Computer Science" })).toBeVisible();
   await expect(page.getByLabel("Your question")).toHaveValue("I am exploring Computer Science. What should I know before choosing this major?");
 });
