@@ -1,13 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
+import { chapters } from "@/lib/public-site/chapters";
 import "./campus-interactions.css";
 
-export const chapterCampuses = [
-  { name: "Clemson", fullName: "Clemson University", image: "clemson", color: "#f7b674", href: "/schools/clemson", aliases: "Clemson South Carolina" },
-  { name: "MCPHS", fullName: "MCPHS Boston", image: "mcphs", color: "#eeb1bf", href: "/schools/mcphs", aliases: "Massachusetts College of Pharmacy and Health Sciences Boston" },
-  { name: "UMass Lowell", fullName: "UMass Lowell", image: "lowell", color: "#a5cce2", href: "/schools/umass-lowell", aliases: "University of Massachusetts Lowell UML" },
-  { name: "Boulder", fullName: "University of Colorado Boulder", image: "boulder", color: "#f3d692", href: "/schools/cu-boulder", aliases: "CU Boulder Colorado" },
-] as const;
+export const chapterCampuses = chapters.map((chapter) => ({
+  id: chapter.id,
+  name: chapter.cardName,
+  fullName: chapter.fullName,
+  color: chapter.cardColor,
+  href: chapter.href,
+  aliases: `${chapter.name} ${chapter.aliases}`,
+  photo: chapter.photo,
+}));
 
 export function CampusCards({ query = "" }: { query?: string }) {
   const normalized = query.trim().replace(/\s+/g, " ").toLowerCase();
@@ -18,22 +22,39 @@ export function CampusCards({ query = "" }: { query?: string }) {
     <p role="status" className={campuses.length ? "sr-only" : "pt-8"}>
       {normalized && (campuses.length
         ? `${campuses.length} ${campuses.length === 1 ? "campus" : "campuses"} found.`
-        : "No campuses match your search.")}
+        : "No chapter at that school yet.")}
     </p>
     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
     {campuses.map(campus => (
-      <Link key={campus.image} href={campus.href} aria-label={`View ${campus.fullName} campus`}
+      <Link key={campus.id} href={campus.href} aria-label={`View ${campus.fullName} campus`}
         className="campus-link relative flex aspect-[4/5] flex-col overflow-hidden rounded-2xl text-[#251f29] no-underline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-fos-primary"
         style={{ background: campus.color }}>
         <span className="px-3 pt-4 text-[clamp(1.25rem,2.4vw,2.1rem)] font-bold leading-tight md:px-5">{campus.name}</span>
-        <Image src={`/chapters/${campus.image}-card.jpg`} alt="" width={260} height={200} className="mt-auto h-[65%] w-full object-cover" />
+        <Image src={campus.photo.card} alt="" width={720} height={585}
+          sizes="(min-width: 1152px) 268px, (min-width: 768px) 23vw, 46vw"
+          className="mt-auto h-[65%] w-full object-cover" />
         <span aria-hidden="true" className="absolute bottom-3 right-3 grid h-8 w-8 place-items-center rounded-full bg-white">↗</span>
       </Link>
     ))}
     {campuses.length === 0 && <div className="col-span-full pb-8">
-      <Link href="/chapters/new" className="inline-flex min-h-11 items-center font-semibold underline">Request a chapter</Link>
+      <Link href="/chapters/new" className="inline-flex min-h-11 items-center font-semibold underline">Start a chapter at your school</Link>
     </div>}
   </div></>;
+}
+
+/** One line crediting every campus photo, with links to each source page and licence. */
+export function CampusPhotoCredits({ className = "" }: { className?: string }) {
+  return <p className={`text-xs leading-5 text-fos-ink/65 ${className}`}>
+    Photos from Wikimedia Commons:{" "}
+    {chapters.map((chapter, index) => {
+      const { credit } = chapter.photo;
+      return <span key={chapter.id}>
+        {chapter.cardName} by <a className="underline underline-offset-2" href={credit.sourceUrl}>{credit.author}</a>{" "}
+        ({credit.licenseUrl ? <a className="underline underline-offset-2" href={credit.licenseUrl}>{credit.license}</a> : credit.license.toLowerCase()})
+        {index < chapters.length - 1 ? ", " : "."}
+      </span>;
+    })}
+  </p>;
 }
 
 export function ChaptersSection() {
@@ -46,6 +67,7 @@ export function ChaptersSection() {
         </div>
       </div>
       <CampusCards />
+      <CampusPhotoCredits className="mt-4" />
     </div>
   </section>;
 }

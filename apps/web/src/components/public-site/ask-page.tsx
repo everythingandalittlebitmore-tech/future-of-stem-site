@@ -47,7 +47,7 @@ export function AskPage({
 
   return (
     <main className="flex min-h-screen flex-col bg-fos-paper text-fos-ink">
-      <SiteHeader cta={{ label: "Start here", href: "/start" }} />
+      <SiteHeader />
 
       <section className="relative overflow-hidden border-b-2 border-fos-ink/90 bg-fos-cream px-5 pb-7 pt-8 md:px-8 md:pb-8 md:pt-10">
         <div className="pointer-events-none absolute inset-0 fos-graph-paper fos-graph-paper-fade" aria-hidden="true" />

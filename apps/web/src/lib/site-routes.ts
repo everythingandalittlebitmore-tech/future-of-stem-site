@@ -18,7 +18,7 @@ export interface SiteRouteDefinition {
   structuredDataType?: StructuredDataType;
 }
 
-export const SITE_URL_FALLBACK = "https://web-weld-beta-33.vercel.app";
+export const SITE_URL_FALLBACK = "https://futureofstem.site";
 
 export function normalizedSiteUrl(value = process.env.NEXT_PUBLIC_SITE_URL) {
   if (!value?.trim()) return SITE_URL_FALLBACK;

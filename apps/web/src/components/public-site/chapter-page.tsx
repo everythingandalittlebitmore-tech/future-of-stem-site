@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
 import { ChapterMotion } from "./chapter-motion";
+import { isChapterId } from "@/lib/public-site/chapters";
 import "./chapter-design.css";
 import "./chapter-interactions.css";
 
@@ -22,7 +23,7 @@ export function ChapterPage({ campus, name, intro, image, actions, credit, statu
   children?: ReactNode;
 }) {
   return <main className="min-h-screen bg-fos-paper text-fos-ink">
-    <SiteHeader majorsHref={majorsHref} cta={actions[0]} />
+    <SiteHeader majorsHref={majorsHref} presentationChapter={isChapterId(campus) ? campus : undefined} />
     <nav aria-label="Breadcrumb" className="mx-auto flex min-h-12 max-w-6xl items-center gap-4 px-5 text-sm">
       <Link href="/">Home</Link><span aria-hidden="true">/</span><Link className="inline-flex min-h-11 items-center" href="/start">All campuses</Link>
     </nav>

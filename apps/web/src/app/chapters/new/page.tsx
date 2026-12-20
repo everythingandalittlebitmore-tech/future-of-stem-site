@@ -8,7 +8,6 @@ export default function NewChapterPage() {
     <main className="flex min-h-screen flex-col bg-[#f7f4ec] text-fos-ink">
       <SiteHeader
         breadcrumbs={hierarchyForPath("/chapters/new")}
-        cta={{ label: "Start a chapter", href: "#chapter-form" }}
       />
 
       <section className="relative overflow-hidden border-b border-fos-ink/10 px-5 pb-5 pt-7 md:px-8 md:pb-7 md:pt-10">

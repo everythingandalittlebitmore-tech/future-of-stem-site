@@ -30,7 +30,7 @@ test("launch pages retain context and public campus availability", async ({ page
   await expect(page.locator(".campus-link")).toHaveCount(4);
   await expect(page.getByRole("link", { name: "View UMass Lowell campus" })).toBeVisible();
   await page.getByRole("searchbox").fill("unlisted college");
-  await expect(page.getByRole("link", { name: "Request a chapter", exact:true })).toHaveAttribute("href", "/chapters/new");
+  await expect(page.getByRole("link", { name: "Start a chapter at your school", exact:true })).toHaveAttribute("href", "/chapters/new");
 
   await page.goto("/ask");
   await expect(page.getByText(/Penn State|UMass Lowell/)).toHaveCount(0);

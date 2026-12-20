@@ -650,7 +650,6 @@ export function CoursesResourcesPage() {
     <main className="flex min-h-screen flex-col bg-fos-paper text-fos-ink">
       <SiteHeader
         breadcrumbs={hierarchyForPath("/resources/classes")}
-        cta={{ label: "Ask Future of STEM", href: "/ask" }}
       />
 
       <section className="relative border-b-2 border-fos-ink/90 px-5 py-8 md:px-8 md:py-10">

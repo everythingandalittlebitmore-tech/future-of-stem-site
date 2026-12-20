@@ -26,7 +26,6 @@ export function SchoolResourceHubPage({ hub }: { hub: SchoolHubContent }) {
     <main className="flex min-h-screen flex-col bg-fos-paper text-fos-ink">
       <SiteHeader
         breadcrumbs={schoolHubParentHierarchy()}
-        cta={{ label: "Ask Future of STEM", href: hub.cards[0]?.href ?? "/ask" }}
         majorsHref={majorsHref}
       />
 

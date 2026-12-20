@@ -43,7 +43,6 @@ export default async function MajorGuidePage({ params }: { params: Promise<{ slu
     <div className="flex min-h-screen flex-col bg-fos-paper text-fos-ink">
       <SiteHeader
         breadcrumbs={majorGuideParentHierarchy("clemson", "Clemson", "/stem-majors?school=clemson")}
-        cta={{ label: "Ask Future of STEM", href: "/ask?school=clemson" }}
       />
       <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 md:px-8 md:py-14">
         <p className="fos-eyebrow mt-8 text-fos-primary">Verified Clemson major guide</p>

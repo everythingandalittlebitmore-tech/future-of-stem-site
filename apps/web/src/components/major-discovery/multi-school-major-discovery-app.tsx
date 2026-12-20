@@ -156,7 +156,6 @@ export function MultiSchoolMajorDiscoveryApp({
     <main className="flex min-h-screen flex-col overflow-x-hidden bg-fos-paper text-fos-ink">
       <SiteHeader
         breadcrumbs={schoolParentHierarchy(schoolId, school.shortName)}
-        cta={{ label: "Ask Future of STEM", href: `/ask?school=${encodeURIComponent(schoolId)}` }}
         majorsHref={getSchoolDirectoryHref(schoolId)}
       />
       <section className="relative flex-1">
@@ -309,7 +308,6 @@ function MajorGuide({ major }: { major: MajorDirectoryItem }) {
     <main className={cn("flex min-h-screen flex-col overflow-x-hidden bg-fos-paper text-fos-ink", isCompactClemsonGuide && styles.clemsonGuide)}>
       <SiteHeader
         breadcrumbs={majorGuideParentHierarchy(major.schoolId, major.school.shortName, getSchoolDirectoryHref(major.schoolId))}
-        cta={{ label: "Ask Future of STEM", href: presentation.askHref }}
         majorsHref={getSchoolDirectoryHref(major.schoolId)}
       />
       <section className="relative flex-1">

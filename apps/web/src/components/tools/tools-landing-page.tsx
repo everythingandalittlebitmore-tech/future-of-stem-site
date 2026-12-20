@@ -61,7 +61,7 @@ export function ToolsLandingPage({ schoolId }: { schoolId?: string }) {
 
   return (
     <main className="flex min-h-screen flex-col bg-white text-[#1d1d1f]">
-      <SiteHeader cta={{ label: "Ask Future of STEM", href: "/ask" }} />
+      <SiteHeader />
 
       <div className="flex-1 bg-white" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}>
         <section className="px-5 pb-10 pt-10 sm:px-8 sm:pb-16 sm:pt-16 lg:pb-20 lg:pt-20">

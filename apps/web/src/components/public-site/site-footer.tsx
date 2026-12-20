@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { SiteBrand } from "@/components/public-site/site-brand";
+import { presentationHref } from "@/components/public-site/presentation-action";
 
 const footerLinks = [
   { label: "Home", href: "/" },
   { label: "Find your campus", href: "/start" },
+  { label: "Request a presentation", href: presentationHref() },
   { label: "Ask Future of STEM", href: "/ask" },
   { label: "STEM majors", href: "/stem-majors" },
   { label: "Student tools", href: "/tools" },
@@ -18,7 +20,7 @@ const footerGroups = [
   { label: "Build and support", links: footerLinks.slice(5) },
 ] as const;
 
-export function SiteFooter({ majorsHref = "/stem-majors", campusName = "Clemson" }: { majorsHref?: string; campusName?: string }) {
+export function SiteFooter({ majorsHref = "/stem-majors", campusName }: { majorsHref?: string; campusName?: string }) {
   return (
     <footer className="relative overflow-hidden border-t-2 border-fos-ink bg-fos-ink px-5 pb-[max(3rem,env(safe-area-inset-bottom))] pt-10 text-white md:px-8 md:py-12">
       <div
@@ -37,8 +39,8 @@ export function SiteFooter({ majorsHref = "/stem-majors", campusName = "Clemson"
             className="text-white"
           />
           <p className="mt-5 max-w-md text-sm leading-7 text-white/80">
-            Future of STEM is a student-led project for finding campus resources, asking STEM questions, and organizing
-            a semester. No Future of STEM account is required.
+            Future of STEM is a student-run club. College STEM students give free talks at high schools about choosing
+            a major and getting ready for college, and build free tools anyone can use without an account.
           </p>
           <p className="fos-eyebrow mt-6 text-fos-mint-deep">Built by students, for students</p>
         </div>
@@ -77,7 +79,7 @@ export function SiteFooter({ majorsHref = "/stem-majors", campusName = "Clemson"
       </div>
       <div className="relative mx-auto mt-10 flex max-w-7xl flex-wrap items-center justify-between gap-3 border-t border-white/12 pt-6">
         <p className="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-white/75">
-          Future of STEM · {campusName}
+          {campusName ? `Future of STEM · ${campusName}` : "Future of STEM"}
         </p>
         <div className="flex h-2 w-32 overflow-hidden rounded-full" aria-hidden="true">
           <span className="flex-1 bg-[#006b63]" />

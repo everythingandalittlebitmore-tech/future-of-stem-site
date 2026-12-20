@@ -24,7 +24,7 @@ test("homepage presents the founder and co-founder after the campus selector", a
   await expect(section.getByText("Student-founded leadership")).toBeVisible();
   await expect(
     section.getByText(
-      "Future of STEM is led by its student founder and co-founder, building the organization's campus support, operations, and products.",
+      "Niels Restrepo and Caleb Milam started Future of STEM at Clemson. In the chapter's first semester, Clemson members gave 15+ presentations at 10 schools, with 200+ attendees.",
       { exact: true },
     ),
   ).toBeVisible();

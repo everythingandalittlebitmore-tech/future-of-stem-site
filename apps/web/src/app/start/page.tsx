@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/public-site/site-header";
 export default function StartPage() {
   return (
     <main className="flex min-h-screen flex-col bg-fos-paper text-fos-ink">
-      <SiteHeader cta={{ label: "Ask Future of STEM", href: "/ask" }} />
+      <SiteHeader />
 
       <section className="relative flex-1 overflow-hidden px-5 pb-10 pt-6 md:px-10 md:pb-12 md:pt-8">
         <div className="pointer-events-none absolute inset-0 fos-graph-paper fos-graph-paper-fade" aria-hidden="true" />

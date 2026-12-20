@@ -2,20 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
+import { useState } from "react";
+import { ArrowRight, Menu, X } from "lucide-react";
 import { ResponsiveBreadcrumbs } from "@/components/public-site/responsive-breadcrumbs";
 import { SiteBrand } from "@/components/public-site/site-brand";
 import type { SiteHierarchyLink } from "@/lib/site-hierarchy";
+import { presentationHref } from "@/components/public-site/presentation-action";
+import { chapters, type ChapterId } from "@/lib/public-site/chapters";
 import { cn } from "@/lib/utils";
-
-const programItems = [
-  { label: "Find your campus", href: "/start", note: "Open campus tools and resources" },
-  { label: "Clemson University", href: "/schools/clemson", note: "Available now" },
-  { label: "Student tools", href: "/tools", note: "Grades, calendars, and registration" },
-  { label: "Semester Setup", href: "/tools/semester-command-center", note: "Create your calendar and semester workbooks" },
-  { label: "Start a chapter", href: "/chapters/new", note: "Bring FOS to your school" },
-] as const;
 
 const navItems = [
   { label: "Campuses", href: "/start", match: ["/start", "/schools", "/chapters"] },
@@ -31,45 +25,20 @@ function isSectionActive(pathname: string, matches: readonly string[]) {
 }
 
 export function SiteHeader({
-  cta = { label: "Ask Future of STEM", href: "/ask" },
+  presentationChapter,
   breadcrumbs,
   className,
   majorsHref = "/stem-majors",
 }: {
-  cta?: { label: string; href: string };
+  /** On a chapter page, the header's request button drafts a request to that chapter. */
+  presentationChapter?: ChapterId;
   breadcrumbs?: readonly SiteHierarchyLink[];
   className?: string;
   majorsHref?: string;
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [programsOpen, setProgramsOpen] = useState(false);
-  const programsRef = useRef<HTMLDivElement>(null);
-  const programsButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!programsOpen) return;
-
-    function onPointerDown(event: PointerEvent) {
-      if (programsRef.current && !programsRef.current.contains(event.target as Node)) {
-        setProgramsOpen(false);
-      }
-    }
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setProgramsOpen(false);
-        programsButtonRef.current?.focus();
-      }
-    }
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [programsOpen]);
+  const cta = { label: "Request a presentation", href: presentationHref(presentationChapter) };
 
   return (
     <>
@@ -83,40 +52,6 @@ export function SiteHeader({
         />
 
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          <div ref={programsRef} className="relative">
-            <button
-              ref={programsButtonRef}
-              type="button"
-              onClick={() => setProgramsOpen((value) => !value)}
-              aria-expanded={programsOpen}
-              className={cn(
-                "flex min-h-11 items-center gap-1 rounded-full px-3.5 py-2 text-sm font-semibold text-fos-ink transition hover:bg-fos-mint/70",
-                programsOpen && "bg-fos-ink text-fos-cream hover:bg-fos-ink",
-              )}
-            >
-              Explore
-              <ChevronDown className={cn("h-4 w-4 transition", programsOpen && "rotate-180")} aria-hidden="true" />
-            </button>
-            {programsOpen ? (
-              <div className="absolute left-0 top-full mt-2 w-[21rem] border-2 border-fos-ink bg-fos-cream p-1.5 shadow-[6px_6px_0_rgba(22,33,31,0.18)]">
-                <p className="fos-eyebrow border-b border-fos-ink/15 px-3.5 pb-2 pt-2 text-fos-primary">Explore</p>
-                {programItems.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setProgramsOpen(false)}
-                    className="block border-b border-fos-ink/8 px-3.5 py-2.5 no-underline last:border-b-0 hover:bg-fos-mint/60"
-                  >
-                    <span className="block font-heading text-sm font-bold text-fos-ink">{item.label}</span>
-                    <span className="mt-0.5 block font-mono text-[0.64rem] font-bold uppercase tracking-[0.08em] text-fos-ink/70">
-                      {item.note}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            ) : null}
-          </div>
-
           {navItems.map((item) => {
             const active = isSectionActive(pathname, item.match);
             const href = item.label === "Majors" ? majorsHref : item.href;
@@ -196,9 +131,9 @@ export function SiteHeader({
             className="mt-2 flex min-h-11 items-center rounded-lg px-3 text-base font-semibold text-fos-ink no-underline transition hover:bg-fos-mint/70">
             All student tools
           </Link>
-          <p className="fos-eyebrow mt-4 border-t border-fos-ink/15 px-3 pt-3 text-fos-primary">Campus hubs</p>
+          <p className="fos-eyebrow mt-4 border-t border-fos-ink/15 px-3 pt-3 text-fos-primary">Chapters</p>
           <div className="mt-1 grid gap-1">
-            {programItems.filter((item) => item.href.startsWith("/schools/") || item.href === "/chapters/new").map((item) => (
+            {[...chapters.map((chapter) => ({ label: chapter.name, href: chapter.href })), { label: "Start a chapter", href: "/chapters/new" }].map((item) => (
               <Link
                 key={item.href}
                 href={item.href}

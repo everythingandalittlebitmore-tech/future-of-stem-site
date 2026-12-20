@@ -5,6 +5,8 @@ import { ArrowRight } from "lucide-react";
 import { OrionHeroMark } from "@/components/public-site/orion-hero-mark";
 import { SiteFooter } from "@/components/public-site/site-footer";
 import { SiteHeader } from "@/components/public-site/site-header";
+import { presentationHref } from "@/components/public-site/presentation-action";
+import { chapters } from "@/lib/public-site/chapters";
 
 const teamMembers = [
   {
@@ -28,38 +30,47 @@ const teamMembers = [
 const doors = [
   {
     index: "01",
-    title: "Schools",
+    title: "Campuses",
     href: "/start",
-    copy: "Open Clemson resources or request a chapter for your school.",
-    tag: "Campus hubs",
+    copy: "Find your chapter, or start one at your college.",
+    tag: "Find your campus",
   },
   {
     index: "02",
-    title: "Ask a question",
-    href: "/ask",
-    copy: "Send a question with the subject, class, and deadline.",
-    tag: "Question form",
+    title: "For teachers",
+    href: presentationHref(),
+    copy: "Free talks for high school classes: about 30 minutes, plus about 15 minutes of questions.",
+    tag: "Request a presentation",
   },
   {
     index: "03",
-    title: "Tools",
-    href: "/tools",
-    copy: "Choose Semester Command Center, Grade Planner, or Registration Planner.",
-    tag: "Student tools",
+    title: "Ask a question",
+    href: "/ask",
+    copy: "Ask a Clemson student about a major, a class, or getting ready for college.",
+    tag: "Question form",
   },
   {
     index: "04",
+    title: "Tools",
+    href: "/tools",
+    copy: "Plan your semester with Semester Setup, or browse every student tool.",
+    tag: "Student tools",
+  },
+  {
+    index: "05",
     title: "Class resources",
     href: "/resources/classes",
     copy: "Browse course guides, practice links, and official support resources.",
     tag: "Class help",
   },
-] as const;
+];
+
+const newChapterPresidents = chapters.filter((chapter) => chapter.status === "new");
 
 export function PublicHome() {
   return (
     <main className="min-h-screen overflow-hidden bg-fos-paper text-fos-ink">
-      <SiteHeader cta={{ label: "Start here", href: "/start" }} />
+      <SiteHeader />
 
       <section data-surface="dark" className="relative overflow-hidden bg-[#006b63] text-white lg:min-h-[calc(100svh-5rem)]">
         <div className="pointer-events-none absolute inset-0 fos-gwc-color-wash" aria-hidden="true" />
@@ -119,8 +130,17 @@ export function PublicHome() {
                 Meet the founders.
               </h2>
               <p className="mt-4 max-w-2xl text-base leading-7 text-fos-ink/70">
-                Future of STEM is led by its student founder and co-founder, building the organization&apos;s campus
-                support, operations, and products.
+                Niels Restrepo and Caleb Milam started Future of STEM at Clemson. In the chapter&apos;s first semester,
+                Clemson members gave 15+ presentations at 10 schools, with 200+ attendees.
+              </p>
+              <p className="mt-3 max-w-2xl text-base leading-7 text-fos-ink/70">
+                Each new chapter has its own president:{" "}
+                {newChapterPresidents.map((chapter, index) => (
+                  <span key={chapter.id}>
+                    {chapter.president} at {chapter.name}
+                    {index === newChapterPresidents.length - 1 ? "." : index === newChapterPresidents.length - 2 ? " and " : ", "}
+                  </span>
+                ))}
               </p>
             </div>
             <Link

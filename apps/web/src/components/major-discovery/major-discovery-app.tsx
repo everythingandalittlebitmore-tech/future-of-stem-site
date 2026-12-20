@@ -141,7 +141,7 @@ export function MajorDiscoveryApp() {
 
   return (
     <main className="flex min-h-screen flex-col overflow-x-hidden bg-fos-paper text-fos-ink">
-      <SiteHeader cta={{ label: "Ask Future of STEM", href: "/ask?school=clemson" }} />
+      <SiteHeader />
 
       <section className="relative flex-1">
         <div className="pointer-events-none absolute inset-0 h-[420px] fos-graph-paper fos-graph-paper-fade" aria-hidden="true" />
@@ -341,7 +341,7 @@ function MajorDraftView({ major, onBack }: { major: ClemsonStemMajor; onBack: ()
 
   return (
     <main className="flex min-h-screen flex-col overflow-x-hidden bg-fos-paper text-fos-ink">
-      <SiteHeader cta={{ label: "Ask Future of STEM", href: `/ask?school=clemson&major=${encodeURIComponent(major.name)}` }} />
+      <SiteHeader />
       <section className="relative flex-1">
         <div className="pointer-events-none absolute inset-0 h-[360px] fos-graph-paper fos-graph-paper-fade" aria-hidden="true" />
         <div className="relative mx-auto max-w-4xl px-5 pb-16 pt-6 md:px-8 md:pt-10">

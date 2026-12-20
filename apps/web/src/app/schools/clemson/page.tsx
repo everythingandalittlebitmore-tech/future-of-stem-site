@@ -13,7 +13,7 @@ const leaders: ChapterLeader[] = [
 ];
 
 export default function ClemsonSchoolPage() {
-  const presentation = { label: "Request a presentation", href: presentationHref() };
+  const presentation = { label: "Request a presentation", href: presentationHref("clemson") };
   return <ChapterPage campus="clemson" name="Clemson"
     intro="We’re Clemson students sharing what we wish we’d known before choosing a STEM major and starting college."
     actions={[join, presentation]}

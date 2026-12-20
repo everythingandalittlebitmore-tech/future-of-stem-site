@@ -40,7 +40,6 @@ export function MinimalAskPage({
     <main className="flex min-h-screen flex-col bg-[#f7f4ec] text-fos-ink">
       <SiteHeader
         breadcrumbs={schoolParentHierarchy(slug, campus.label)}
-        cta={{ label: "Start here", href: "/start" }}
       />
 
       <section
