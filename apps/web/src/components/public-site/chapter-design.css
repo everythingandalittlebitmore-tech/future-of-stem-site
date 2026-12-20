@@ -123,3 +123,24 @@
 .chapter-design .chapter-resource-directory summary h2 { font-size: 1.25rem; }
 .chapter-design .chapter-resource-directory summary::after { content: "⌄"; font-size: 1.5rem; }
 .chapter-design .chapter-resource-directory[open] summary::after { transform: rotate(180deg); }
+
+/* Get involved: two plain columns split by a thin rule (replaces the outlined cards with icon tiles). */
+.chapter-design .audience-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.chapter-design .audience-column { padding: 22px 36px 4px 0; }
+.chapter-design .audience-column + .audience-column { padding: 22px 0 4px 36px; border-left: 1px solid var(--line); }
+.chapter-design .audience-column h3 { font-size: 21px; line-height: 1.23; font-weight: 600; }
+.chapter-design .audience-column p { max-width: 42ch; margin-top: 6px; color: var(--body); font-size: 16px; line-height: 1.5; }
+.chapter-design .audience-column .action { margin-top: 14px; }
+.chapter-design .row-copy > p + p { margin-top: 10px; }
+.chapter-design .row-credit { margin-top: 8px; color: var(--body); font-size: 12px; line-height: 1.4; }
+.chapter-design .row-credit a { text-decoration: underline; text-underline-offset: 2px; }
+.chapter-design .row-shot { object-position: top center; }
+.chapter-design .row-links { display: grid; gap: 2px; margin: 14px 0 0; padding: 0; list-style: none; }
+.chapter-design .row-links a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 600; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.chapter-design .row-links a:hover { text-decoration-color: currentColor; }
+@media (max-width: 720px) {
+  .chapter-design .audience-columns { grid-template-columns: 1fr; }
+  .chapter-design .audience-column, .chapter-design .audience-column + .audience-column { padding: 18px 0 8px; border-left: 0; }
+  .chapter-design .audience-column + .audience-column { border-top: 1px solid var(--line); }
+  .chapter-design .audience-column p { font-size: 15px; }
+}
