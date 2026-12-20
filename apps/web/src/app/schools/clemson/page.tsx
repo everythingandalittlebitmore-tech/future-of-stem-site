@@ -8,7 +8,7 @@ const join = {label: "Join on TigerQuest", href: "https://clemson.campuslabs.com
 const leaders: ChapterLeader[] = [
   {name: "Niels Restrepo", role: "President", portrait: "/leadership/niels-restrepo.webp", contribution: "Founded Future of STEM and leads school outreach, presentations, and work on the website and student resources."},
   {name: "Caleb Milam", role: "Vice President", portrait: "/leadership/caleb-milam.webp", contribution: "Co-founded Future of STEM, presents to schools, and helps keep members informed."},
-  {name: "Drake Jones", role: "Treasurer", contribution: "Manages the chapter’s budget and financial records."},
+  {name: "Drake Jones", role: "Treasurer", portrait: "/leadership/drake-jones.webp", contribution: "Manages the chapter’s budget and financial records."},
 ];
 
 export default function ClemsonSchoolPage() {

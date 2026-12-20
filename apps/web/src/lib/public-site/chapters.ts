@@ -41,6 +41,8 @@ export interface ChapterRecord {
   status: "founding" | "new";
   cardColor: string;
   president: string;
+  /** 4:5 photo in public/leadership (900 x 1125). Leave out to show initials. */
+  presidentPortrait?: string;
   join: {
     label: string;
     href: string;
@@ -97,6 +99,7 @@ export const chapters: readonly ChapterRecord[] = [
     status: "new",
     cardColor: "#eeb1bf",
     president: "Micheal McNaught",
+    presidentPortrait: "/leadership/micheal-mcnaught.webp",
     join: {
       label: "Find MCPHS clubs",
       href: "https://mcphs.campusgroups.com/club_signup",
@@ -126,6 +129,7 @@ export const chapters: readonly ChapterRecord[] = [
     status: "new",
     cardColor: "#a5cce2",
     president: "James Sciacca",
+    presidentPortrait: "/leadership/james-sciacca.webp",
     join: {
       label: "Join on CampusGroups",
       href: "https://uml.campusgroups.com/FOS/",
@@ -154,6 +158,7 @@ export const chapters: readonly ChapterRecord[] = [
     status: "new",
     cardColor: "#f3d692",
     president: "Aiden Paquette",
+    presidentPortrait: "/leadership/aiden-paquette.webp",
     join: {
       label: "Join on BuffConnect",
       href: "https://buffconnect.colorado.edu/FOS/",

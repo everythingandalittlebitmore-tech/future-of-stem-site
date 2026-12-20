@@ -111,6 +111,6 @@ export function CompactChapter({ campus }: { campus: keyof typeof chapterPages &
         </div>
       </article>
     </div>
-    <ChapterLeadership leaders={[{ name: chapter.president, role: "President", contribution: `Leads the ${chapter.name} chapter.` }]} />
+    <ChapterLeadership leaders={[{ name: chapter.president, role: "President", portrait: chapter.presidentPortrait, contribution: `Leads the ${chapter.name} chapter.` }]} />
   </ChapterPage>;
 }

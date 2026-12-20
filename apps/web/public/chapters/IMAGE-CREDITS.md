@@ -26,3 +26,7 @@ The Privacy page lists the same photo credits, built from src/lib/public-site/ph
 ## Future of STEM's own materials
 
 The presentation slide (fos-presentation.webp), Student Semester Toolkit preview (fos-toolkit.webp), logo and officer portraits are Future of STEM's own materials.
+
+## Officer portraits
+
+public/leadership/*.webp are photos of Future of STEM officers, provided by Future of STEM and cropped to 900 x 1125 (4:5). Niels Restrepo, Caleb Milam and Drake Jones (Clemson); Micheal McNaught (MCPHS Boston); James Sciacca (UMass Lowell); Aiden Paquette (CU Boulder).
