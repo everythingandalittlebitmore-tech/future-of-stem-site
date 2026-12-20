@@ -95,7 +95,7 @@ export async function ToolsLandingPage({ schoolId }: { schoolId?: string }) {
           <details className="group mt-12 max-w-3xl border-t-2 border-fos-ink">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-heading text-xl font-bold marker:content-none">
               <span>Manual planning downloads</span>
-              <span className="text-2xl font-light text-fos-ink/60 transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" aria-hidden="true">+</span>
+              <span className="text-2xl font-light text-fos-ink/70 transition-transform duration-200 group-open:rotate-45 motion-reduce:transition-none" aria-hidden="true">+</span>
             </summary>
             <p className="m-0 pb-2 text-base leading-7 text-fos-ink/75">Blank files you can fill in by hand, without Semester Setup.</p>
             <ul className="m-0 list-none p-0">

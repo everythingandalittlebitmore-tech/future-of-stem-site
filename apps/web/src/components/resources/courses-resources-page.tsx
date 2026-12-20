@@ -1,22 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  BookOpen,
-  BriefcaseBusiness,
-  Check,
-  ExternalLink,
-  FileText,
-  GraduationCap,
-  Library,
-  Search,
-  X,
-} from "lucide-react";
+import { Check, ExternalLink, Search, X } from "lucide-react";
 import { SiteFooter } from "@/components/public-site/site-footer";
 import { SiteHeader } from "@/components/public-site/site-header";
-import { Button } from "@/components/ui/button";
 import { hierarchyForPath } from "@/lib/site-hierarchy";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 type TopicId = "engineering" | "computer-science" | "life-sciences" | "physical-sciences" | "mathematics";
@@ -553,6 +541,14 @@ const featureLabels: Record<FeatureId, string> = {
   advising: "Advising / planning",
 };
 
+const featurePhrases: Record<FeatureId, string> = {
+  videos: "video lectures",
+  notes: "lecture notes",
+  practice: "practice problems",
+  official: "official Clemson links",
+  advising: "advising and planning",
+};
+
 const yearOrder = ["Year 1", "Year 2", "Year 3", "Year 4"] as const;
 
 export function CoursesResourcesPage() {
@@ -568,13 +564,12 @@ export function CoursesResourcesPage() {
     [activeTopicId],
   );
 
-  const activeTopic = topics.find((topic) => topic.id === activeTopicId) ?? topics[0];
   const activeTrack = tracks.find((track) => track.id === activeTrackId) ?? visibleTracks[0] ?? tracks[0];
   const specialties = ["All", ...activeTrack.specialties];
 
-  const visibleCourses = useMemo(() => {
+  // Every filter except the course-feature checkboxes. Feature counts are taken from this set.
+  const baseCourses = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
-
     return courseItems
       .filter((course) => course.trackId === activeTrack.id)
       .filter((course) => {
@@ -584,7 +579,6 @@ export function CoursesResourcesPage() {
           .toLowerCase()
           .includes(activeSpecialty.toLowerCase());
       })
-      .filter((course) => activeFeatures.every((feature) => course.features.includes(feature)))
       .filter((course) => {
         if (!normalizedQuery) return true;
         return [
@@ -599,13 +593,27 @@ export function CoursesResourcesPage() {
           .join(" ")
           .toLowerCase()
           .includes(normalizedQuery);
-      })
-      .sort((a, b) => {
-        const yearDifference = yearOrder.indexOf(a.year) - yearOrder.indexOf(b.year);
-        if (yearDifference !== 0) return yearDifference;
-        return a.code.localeCompare(b.code);
       });
-  }, [activeFeatures, activeSpecialty, activeTrack, query]);
+  }, [activeSpecialty, activeTrack, query]);
+
+  const visibleCourses = baseCourses
+    .filter((course) => activeFeatures.every((feature) => course.features.includes(feature)))
+    .sort((a, b) => {
+      const yearDifference = yearOrder.indexOf(a.year) - yearOrder.indexOf(b.year);
+      if (yearDifference !== 0) return yearDifference;
+      return a.code.localeCompare(b.code);
+    });
+
+  const featureCounts = Object.fromEntries(
+    (Object.keys(featureLabels) as FeatureId[]).map((feature) => [
+      feature,
+      baseCourses.filter(
+        (course) =>
+          course.features.includes(feature)
+          && activeFeatures.filter((other) => other !== feature).every((other) => course.features.includes(other)),
+      ).length,
+    ]),
+  ) as Record<FeatureId, number>;
 
   const groupedCourses = yearOrder
     .map((year) => ({
@@ -646,134 +654,135 @@ export function CoursesResourcesPage() {
     setQuery("");
   };
 
+  const activeFilters = [
+    ...(query.trim() ? [{ key: "query", label: `“${query.trim()}”`, remove: () => setQuery("") }] : []),
+    ...(activeSpecialty !== "All" ? [{ key: "specialty", label: activeSpecialty, remove: () => setActiveSpecialty("All") }] : []),
+    ...activeFeatures.map((feature) => ({ key: feature, label: featureLabels[feature], remove: () => toggleFeature(feature) })),
+  ];
+
+  const filters = (
+    <FilterSidebar
+      activeTopicId={activeTopicId}
+      activeTrackId={activeTrack.id}
+      visibleTracks={visibleTracks}
+      activeFeatures={activeFeatures}
+      featureCounts={featureCounts}
+      showFeatures={mode === "pathway"}
+      onSelectTopic={selectTopic}
+      onSelectTrack={selectTrack}
+      onToggleFeature={toggleFeature}
+    />
+  );
+
   return (
     <main className="flex min-h-screen flex-col bg-fos-paper text-fos-ink">
       <SiteHeader
         breadcrumbs={hierarchyForPath("/resources/classes")}
       />
 
-      <section className="relative border-b-2 border-fos-ink/90 px-5 py-8 md:px-8 md:py-10">
+      <section className="relative border-b-2 border-fos-ink/90 px-5 pb-0 pt-8 md:px-8 md:pt-10">
         <div className="pointer-events-none absolute inset-0 fos-graph-paper fos-graph-paper-fade" aria-hidden="true" />
         <div className="relative mx-auto max-w-7xl">
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="fos-eyebrow text-fos-primary">Clemson class finder</p>
-              <h1 className="mt-3 max-w-2xl text-[clamp(2.2rem,5vw,3.4rem)] font-extrabold leading-[0.95] tracking-tight">
-                Class resources
-              </h1>
-              <p className="mt-3 max-w-xl text-[0.95rem] leading-7 text-fos-ink/70">
-                Choose a subject or major, then browse official and open learning resources for common Clemson
-                courses.
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <ModeButton active={mode === "pathway"} label="Course pathway" onClick={() => setMode("pathway")} />
-              <ModeButton active={mode === "resources"} label="Major resources" onClick={() => setMode("resources")} />
-            </div>
+          <h1 className="max-w-2xl text-[clamp(2.2rem,5vw,3.4rem)] font-extrabold leading-[0.95] tracking-tight">
+            Class resources
+          </h1>
+          <p className="mt-3 max-w-xl text-base leading-7 text-fos-ink/75">
+            Choose a subject or major, then browse official and open learning resources for common Clemson
+            courses.
+          </p>
+          <div className="mt-6 flex gap-6" role="group" aria-label="View">
+            <ModeButton active={mode === "pathway"} label="Course pathway" onClick={() => setMode("pathway")} />
+            <ModeButton active={mode === "resources"} label="Major resources" onClick={() => setMode("resources")} />
           </div>
         </div>
       </section>
 
-      <div className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 md:px-8">
-        <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)_260px]">
-          <details className="group border-2 border-fos-ink bg-white lg:hidden">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-4 font-mono text-xs font-bold uppercase tracking-[0.08em] marker:content-none">
-              Filters and course path
-              <span aria-hidden="true">{activeFeatures.length + (activeSpecialty === "All" ? 0 : 1)} active <span className="inline-block transition-transform group-open:rotate-45">+</span></span>
+      <div className="mx-auto w-full max-w-7xl flex-1 px-5 py-8 md:px-8 md:py-10">
+        <div className="grid gap-8 lg:grid-cols-[250px_minmax(0,1fr)] lg:gap-12">
+          <details className="group border-y-2 border-fos-ink lg:hidden">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between font-heading text-base font-bold marker:content-none">
+              Subject, major and filters
+              <span className="text-sm font-normal text-fos-ink/70" aria-hidden="true">
+                {activeTrack.label} <span className="inline-block transition-transform group-open:rotate-45 motion-reduce:transition-none">+</span>
+              </span>
             </summary>
-            <div className="grid gap-5 border-t-2 border-fos-ink/15 p-3">
-              <SelectorPanel
-                activeTopicId={activeTopicId}
-                activeTrackId={activeTrack.id}
-                visibleTracks={visibleTracks}
-                onSelectTopic={selectTopic}
-                onSelectTrack={selectTrack}
-              />
-              <FeaturePanel
-                activeFeatures={activeFeatures}
-                onToggleFeature={toggleFeature}
-                onClear={clearFilters}
-                activeTrack={activeTrack}
-                activeTopic={activeTopic}
-              />
-            </div>
+            <div className="pb-4 pt-2">{filters}</div>
           </details>
-          <div className="hidden lg:block">
-          <SelectorPanel
-            activeTopicId={activeTopicId}
-            activeTrackId={activeTrack.id}
-            visibleTracks={visibleTracks}
-            onSelectTopic={selectTopic}
-            onSelectTrack={selectTrack}
-          />
-          </div>
+          <div className="hidden lg:block">{filters}</div>
 
-          <section aria-label="Course resource results" className="min-w-0">
-            <div className="border-2 border-fos-ink bg-white fos-shadow-ink">
-              <label className="relative flex items-center border-b-2 border-fos-ink/15">
-                <span className="sr-only">Search course resources</span>
-                <Search className="pointer-events-none absolute left-4 h-4 w-4 text-fos-ink/70" aria-hidden="true" />
-                <Input
-                  value={query}
-                  name="course-resource-search"
-                  autoComplete="off"
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search by class, topic, resource, or tool"
-                  className="h-12 rounded-none border-0 bg-transparent pl-11 text-base shadow-none focus-visible:ring-0"
-                />
-              </label>
+          <section aria-labelledby="class-results-heading" className="min-w-0">
+            <h2 id="class-results-heading" className="text-3xl font-extrabold leading-tight">{activeTrack.label}</h2>
+            <p className="mt-1 max-w-2xl text-base leading-7 text-fos-ink/70">{activeTrack.description}</p>
 
-              <div className="flex gap-2 overflow-x-auto p-3 sm:flex-wrap">
-                {specialties.map((specialty) => (
-                  <button
-                    key={specialty}
-                    type="button"
-                    className={cn(
-                      "min-h-11 shrink-0 rounded-full border-2 border-fos-ink/15 px-4 text-[0.78rem] font-bold uppercase tracking-[0.02em] transition-[color,background-color,border-color]",
-                      activeSpecialty === specialty
-                        ? "border-fos-ink bg-fos-primary text-fos-primary-foreground"
-                        : "bg-white text-fos-ink/70 hover:border-fos-ink/40 hover:bg-fos-mint/40",
-                    )}
-                    onClick={() => setActiveSpecialty(specialty)}
+            {mode === "pathway" ? (
+              <div className="mt-6 grid gap-4 sm:grid-cols-[minmax(0,1fr)_220px]">
+                <label className="block">
+                  <span className="block font-heading text-sm font-bold">Search classes</span>
+                  <span className="relative mt-2 block">
+                    <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-fos-ink/70" aria-hidden="true" />
+                    <input
+                      type="search"
+                      value={query}
+                      name="course-resource-search"
+                      autoComplete="off"
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder="Class, topic or resource"
+                      className="h-12 w-full rounded-lg border-2 border-fos-ink/25 bg-white pl-11 pr-4 text-base outline-none transition focus-visible:border-fos-primary focus-visible:ring-2 focus-visible:ring-fos-primary/25"
+                    />
+                  </span>
+                </label>
+                <label className="block">
+                  <span className="block font-heading text-sm font-bold">Focus</span>
+                  <select
+                    name="specialty"
+                    value={activeSpecialty}
+                    onChange={(event) => setActiveSpecialty(event.target.value)}
+                    className="mt-2 h-12 w-full rounded-lg border-2 border-fos-ink/25 bg-white px-3 text-base outline-none focus-visible:border-fos-primary focus-visible:ring-2 focus-visible:ring-fos-primary/25"
                   >
-                    {specialty}
-                  </button>
-                ))}
+                    {specialties.map((specialty) => (
+                      <option key={specialty} value={specialty}>{specialty === "All" ? "All topics" : specialty}</option>
+                    ))}
+                  </select>
+                </label>
               </div>
-            </div>
+            ) : null}
 
-            <div className="mt-6 flex flex-col gap-3 border-b border-fos-ink/10 pb-5 md:flex-row md:items-center md:justify-between">
-              <div>
-                <p className="fos-eyebrow text-fos-primary">{activeTopic.label}</p>
-                <h2 className="mt-1 text-2xl font-extrabold leading-tight">{activeTrack.label}</h2>
-                <p className="mt-1 max-w-lg text-sm leading-6 text-fos-ink/65">{activeTrack.description}</p>
-              </div>
-              <div className="fos-sticker shrink-0 gap-1.5 self-start bg-fos-gold/20 text-fos-ink md:self-auto">
-                <span className="text-fos-ink/70">
-                  {mode === "pathway" ? "Courses shown" : "Resources shown"}
-                </span>
-                <span className="text-fos-red">
-                  {mode === "pathway" ? visibleCourses.length : visibleResources.length}
-                </span>
-              </div>
+            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-b-2 border-fos-ink pb-3">
+              <p className="m-0 font-heading text-base font-bold" aria-live="polite">
+                {mode === "pathway"
+                  ? `${visibleCourses.length} ${visibleCourses.length === 1 ? "class" : "classes"}`
+                  : `${visibleResources.length} ${visibleResources.length === 1 ? "resource" : "resources"}`}
+              </p>
+              {mode === "pathway" && activeFilters.length ? (
+                <>
+                  <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Active filters">
+                    {activeFilters.map((filter) => (
+                      <li key={filter.key}>
+                        <button
+                          type="button"
+                          onClick={filter.remove}
+                          aria-label={`Remove filter: ${filter.label}`}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-md border border-fos-ink/30 bg-white px-2.5 text-sm font-semibold hover:border-fos-ink"
+                        >
+                          {filter.label}
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <button type="button" onClick={clearFilters} className="min-h-9 text-sm font-semibold text-fos-primary underline underline-offset-4 hover:text-fos-ink">
+                    Clear all
+                  </button>
+                </>
+              ) : null}
             </div>
 
             {mode === "pathway" ? (
-              <PathwayResults groupedCourses={groupedCourses} />
+              <PathwayResults groupedCourses={groupedCourses} onClear={clearFilters} />
             ) : (
               <ResourceResults resources={visibleResources} />
             )}
           </section>
-
-          <div className="hidden lg:block">
-          <FeaturePanel
-            activeFeatures={activeFeatures}
-            onToggleFeature={toggleFeature}
-            onClear={clearFilters}
-            activeTrack={activeTrack}
-            activeTopic={activeTopic}
-          />
-          </div>
         </div>
       </div>
 
@@ -782,161 +791,128 @@ export function CoursesResourcesPage() {
   );
 }
 
-function SelectorPanel({
+function FilterSidebar({
   activeTopicId,
   activeTrackId,
   visibleTracks,
+  activeFeatures,
+  featureCounts,
+  showFeatures,
   onSelectTopic,
   onSelectTrack,
+  onToggleFeature,
 }: {
   activeTopicId: TopicId;
   activeTrackId: string;
   visibleTracks: Track[];
+  activeFeatures: FeatureId[];
+  featureCounts: Record<FeatureId, number>;
+  showFeatures: boolean;
   onSelectTopic: (topicId: TopicId) => void;
   onSelectTrack: (trackId: string) => void;
+  onToggleFeature: (feature: FeatureId) => void;
 }) {
   return (
-    <aside className="grid gap-4 lg:block">
-      <FinderList title="Topic">
-        {topics.map((topic) => (
-          <button
-            key={topic.id}
-            type="button"
-            className={cn(
-              "flex min-h-11 w-full items-center justify-between border-b border-fos-ink/10 px-3 py-2 text-left text-sm font-semibold transition-all last:border-b-0",
-              activeTopicId === topic.id
-                ? "bg-fos-primary text-fos-primary-foreground"
-                : "bg-white text-fos-ink/75 hover:bg-fos-mint/40",
-            )}
-            onClick={() => onSelectTopic(topic.id)}
-          >
-            <span>{topic.label}</span>
-            {activeTopicId === topic.id ? <Check className="h-4 w-4" aria-hidden="true" /> : null}
-          </button>
-        ))}
-      </FinderList>
+    <aside className="grid gap-8">
+      <FilterGroup title="Subject">
+        {topics.map((topic) => {
+          const majors = tracks.filter((track) => track.topicId === topic.id).length;
+          return (
+            <OptionButton key={topic.id} active={activeTopicId === topic.id} onClick={() => onSelectTopic(topic.id)} label={topic.label} count={`${majors} ${majors === 1 ? "major" : "majors"}`} />
+          );
+        })}
+      </FilterGroup>
 
-      <FinderList title={activeTopicId === "engineering" ? "Engineering major" : "Major"}>
-        {visibleTracks.map((track) => (
-          <button
-            key={track.id}
-            type="button"
-            className={cn(
-              "flex min-h-11 w-full items-center justify-between border-b border-fos-ink/10 px-3 py-2 text-left text-sm font-semibold transition-all last:border-b-0",
-              activeTrackId === track.id
-                ? "bg-fos-primary text-fos-primary-foreground"
-                : "bg-white text-fos-ink/75 hover:bg-fos-mint/40",
-            )}
-            onClick={() => onSelectTrack(track.id)}
-          >
-            <span>{track.label}</span>
-            {activeTrackId === track.id ? <Check className="h-4 w-4" aria-hidden="true" /> : null}
-          </button>
-        ))}
-      </FinderList>
+      <FilterGroup title="Major">
+        {visibleTracks.map((track) => {
+          const classes = courseItems.filter((course) => course.trackId === track.id).length;
+          return (
+            <OptionButton key={track.id} active={activeTrackId === track.id} onClick={() => onSelectTrack(track.id)} label={track.label} count={`${classes}`} />
+          );
+        })}
+      </FilterGroup>
+
+      {showFeatures ? (
+        <fieldset className="m-0 min-w-0 border-0 p-0">
+          <legend className="font-heading text-sm font-bold">Includes</legend>
+          <div className="mt-2 grid border-t border-fos-ink/20">
+            {(Object.keys(featureLabels) as FeatureId[]).map((feature) => (
+              <label key={feature} className="flex min-h-11 cursor-pointer items-center gap-2.5 border-b border-fos-ink/10 text-sm">
+                <input
+                  type="checkbox"
+                  checked={activeFeatures.includes(feature)}
+                  onChange={() => onToggleFeature(feature)}
+                  className="h-4 w-4 accent-[#006b63]"
+                />
+                <span className="flex-1">{featureLabels[feature]}</span>
+                <span className="text-fos-ink/70">{featureCounts[feature]}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
     </aside>
   );
 }
 
-function FinderList({ children, title }: { children: React.ReactNode; title: string }) {
+function FilterGroup({ children, title }: { children: React.ReactNode; title: string }) {
   return (
-    <section className="mb-4 border-2 border-fos-ink/15 bg-white lg:mb-4">
-      <h2 className="fos-eyebrow border-b-2 border-fos-ink/15 bg-fos-mint/30 px-3 py-2 text-fos-ink/70">{title}</h2>
-      <div className="max-h-[280px] overflow-y-auto">{children}</div>
+    <section>
+      <h2 className="font-heading text-sm font-bold">{title}</h2>
+      <ul className="m-0 mt-2 list-none border-t border-fos-ink/20 p-0">{children}</ul>
     </section>
   );
 }
 
-function FeaturePanel({
-  activeFeatures,
-  activeTopic,
-  activeTrack,
-  onClear,
-  onToggleFeature,
-}: {
-  activeFeatures: FeatureId[];
-  activeTopic: Topic;
-  activeTrack: Track;
-  onClear: () => void;
-  onToggleFeature: (feature: FeatureId) => void;
-}) {
+function OptionButton({ active, onClick, label, count }: { active: boolean; onClick: () => void; label: string; count: string }) {
   return (
-    <aside className="space-y-4">
-      <section className="border-2 border-fos-ink/15 bg-white">
-        <h2 className="fos-eyebrow border-b-2 border-fos-ink/15 bg-fos-mint/30 px-3 py-2 text-fos-ink/70">
-          Filter by course feature
-        </h2>
-        <div className="grid gap-1 p-3">
-          {(Object.keys(featureLabels) as FeatureId[]).map((feature) => {
-            const active = activeFeatures.includes(feature);
-            return (
-              <button
-                key={feature}
-                type="button"
-                className="flex min-h-11 items-center gap-2.5 rounded-lg px-2 text-left text-sm font-medium transition-colors hover:bg-fos-mint/30"
-                onClick={() => onToggleFeature(feature)}
-                aria-pressed={active}
-              >
-                <span
-                  className={cn(
-                    "flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 border-fos-ink/30 bg-white transition-colors",
-                    active && "border-fos-primary bg-fos-primary text-fos-primary-foreground",
-                  )}
-                >
-                  {active ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : null}
-                </span>
-                <span>{featureLabels[feature]}</span>
-              </button>
-            );
-          })}
-        </div>
-        <div className="border-t-2 border-fos-ink/15 p-3">
-          <Button
-            type="button"
-            variant="outline"
-            className="h-11 w-full gap-2 rounded-lg border-fos-ink/25 bg-white text-xs font-bold uppercase tracking-[0.04em] hover:bg-fos-mint/30"
-            onClick={onClear}
-          >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
-            Clear search filters
-          </Button>
-        </div>
-      </section>
-
-      <section className="border-2 border-fos-ink bg-white p-4 fos-shadow-gold">
-        <p className="fos-eyebrow text-fos-red">Current path</p>
-        <h2 className="mt-1.5 text-lg font-extrabold leading-tight">{activeTrack.label}</h2>
-        <p className="mt-2 text-sm leading-6 text-fos-ink/65">{activeTopic.description}</p>
-      </section>
-    </aside>
+    <li className="border-b border-fos-ink/10">
+      <button
+        type="button"
+        aria-pressed={active}
+        onClick={onClick}
+        className={cn(
+          "flex min-h-11 w-full items-center justify-between gap-3 py-2 text-left text-sm transition-colors hover:text-fos-primary",
+          active ? "font-bold text-fos-primary" : "text-fos-ink/80",
+        )}
+      >
+        <span className="flex items-center gap-2">
+          {active ? <Check className="h-4 w-4 shrink-0" aria-hidden="true" /> : <span className="h-4 w-4 shrink-0" aria-hidden="true" />}
+          {label}
+        </span>
+        <span className="shrink-0 font-normal text-fos-ink/70">{count}</span>
+      </button>
+    </li>
   );
 }
 
 function PathwayResults({
   groupedCourses,
+  onClear,
 }: {
   groupedCourses: {
     year: CourseItem["year"];
     courses: CourseItem[];
   }[];
+  onClear: () => void;
 }) {
   if (groupedCourses.length === 0) {
-    return <EmptyState />;
+    return <EmptyState onClear={onClear} />;
   }
 
   return (
-    <div className="mt-5 space-y-6">
+    <div className="mt-2">
       {groupedCourses.map((group) => (
-        <section key={group.year}>
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="fos-eyebrow text-fos-ink">{group.year}</h3>
-            <p className="fos-eyebrow text-fos-ink/70">{group.courses.length} classes</p>
+        <section key={group.year} aria-labelledby={`year-${group.year.replace(" ", "-")}`} className="mt-8 first:mt-6">
+          <div className="flex items-baseline justify-between gap-4">
+            <h3 id={`year-${group.year.replace(" ", "-")}`} className="text-xl font-extrabold">{group.year}</h3>
+            <p className="m-0 text-sm text-fos-ink/65">{group.courses.length} {group.courses.length === 1 ? "class" : "classes"}</p>
           </div>
-          <div className="grid gap-3">
+          <ul className="m-0 mt-2 list-none border-t border-fos-ink/25 p-0">
             {group.courses.map((course) => (
               <CourseResult key={course.id} course={course} />
             ))}
-          </div>
+          </ul>
         </section>
       ))}
     </div>
@@ -945,99 +921,58 @@ function PathwayResults({
 
 function CourseResult({ course }: { course: CourseItem }) {
   return (
-    <article className="grid gap-4 border-2 border-fos-ink/12 bg-white p-4 transition-shadow hover:border-fos-ink/30 hover:fos-shadow-teal sm:p-5 md:grid-cols-[128px_minmax(0,1fr)]">
-      <div className="flex flex-row items-start gap-2 md:flex-col md:gap-2">
-        <div>
-          <p className="font-mono text-[0.8rem] font-bold text-fos-primary">{course.code}</p>
-          <p className="fos-eyebrow mt-1 text-fos-ink/70">{course.term}</p>
-        </div>
-        <span className="inline-flex w-fit items-center rounded-full border-2 border-fos-ink/15 bg-fos-mint/30 px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.04em] text-fos-ink/75">
-          {course.level}
-        </span>
+    <li className="grid gap-2 border-b border-fos-ink/15 py-5 md:grid-cols-[130px_minmax(0,1fr)] md:gap-8">
+      <div>
+        <p className="m-0 font-mono text-sm font-bold text-fos-primary">{course.code}</p>
+        <p className="m-0 mt-1 text-sm text-fos-ink/65">{course.term}, {course.level.toLowerCase()}</p>
       </div>
 
       <div className="min-w-0">
         <h4 className="text-xl font-extrabold leading-tight">{course.title}</h4>
-        <p className="mt-2 text-sm leading-6 text-fos-ink/65">{course.summary}</p>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {course.features.map((feature) => (
-            <span
-              key={feature}
-              className="rounded-full border border-fos-ink/15 bg-fos-paper px-2.5 py-1 text-[0.7rem] font-semibold text-fos-ink/65"
-            >
-              {featureLabels[feature]}
-            </span>
-          ))}
-        </div>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2 md:grid-cols-3">
+        <p className="mt-1.5 max-w-2xl text-base leading-7 text-fos-ink/75">{course.summary}</p>
+        <ul className="m-0 mt-3 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
           {course.resources.map((resource) => (
-            <a
-              key={resource.href}
-              href={resource.href}
-              target="_blank"
-              rel="noreferrer"
-              className="group flex min-h-11 items-center justify-between gap-3 rounded-lg border-2 border-fos-ink/15 bg-white px-3 py-2 text-sm font-semibold text-fos-ink no-underline transition-all hover:-translate-y-0.5 hover:border-fos-primary hover:text-fos-primary hover:fos-shadow-teal"
-            >
-              <span className="min-w-0">
-                <span className="fos-eyebrow block text-fos-ink/70 group-hover:text-fos-primary/70">
-                  {resource.type}
-                </span>
-                <span className="block truncate">{resource.label}</span>
-              </span>
-              <ExternalLink
-                className="h-4 w-4 shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </a>
+            <li key={resource.href}>
+              <a
+                href={resource.href}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-8 items-center gap-1.5 text-sm font-semibold text-fos-primary underline decoration-fos-primary/35 underline-offset-4 hover:text-fos-ink hover:decoration-current"
+              >
+                {resource.label}
+                <span className="font-normal text-fos-ink/70 no-underline">({resource.type.toLowerCase()})</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </li>
           ))}
-        </div>
+        </ul>
+        <p className="m-0 mt-2 text-sm text-fos-ink/70">Includes {listInWords(course.features.map((feature) => featurePhrases[feature]))}.</p>
       </div>
-    </article>
+    </li>
   );
 }
 
 function ResourceResults({ resources }: { resources: MajorResource[] }) {
   return (
-    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+    <ul className="m-0 mt-2 list-none p-0">
       {resources.map((resource) => (
-        <a
-          key={resource.id}
-          href={resource.href}
-          target="_blank"
-          rel="noreferrer"
-          className="group flex min-h-[190px] flex-col border-2 border-fos-ink/15 bg-white p-4 text-fos-ink no-underline transition-all hover:-translate-y-0.5 hover:border-fos-ink hover:fos-shadow-ink sm:p-5"
-        >
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="fos-eyebrow text-fos-red">{resource.group}</p>
-              <h3 className="mt-1.5 text-xl font-extrabold leading-tight">{resource.title}</h3>
-            </div>
-            <ResourceIcon group={resource.group} />
-          </div>
-          <p className="mt-3 text-sm leading-6 text-fos-ink/65">{resource.summary}</p>
-          <span className="mt-auto inline-flex items-center gap-2 pt-5 text-sm font-bold text-fos-primary">
-            Open resource
-            <ExternalLink
-              className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              aria-hidden="true"
-            />
-          </span>
-        </a>
+        <li key={resource.id} className="border-b border-fos-ink/15 py-5">
+          <p className="m-0 text-sm font-semibold text-fos-ink/65">{resource.group}</p>
+          <a
+            href={resource.href}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-1 inline-flex items-center gap-2 text-xl font-extrabold leading-tight text-fos-ink underline decoration-fos-ink/20 underline-offset-4 hover:text-fos-primary hover:decoration-current"
+          >
+            {resource.title}
+            <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="sr-only">(opens in a new tab)</span>
+          </a>
+          <p className="mt-1.5 max-w-2xl text-base leading-7 text-fos-ink/75">{resource.summary}</p>
+        </li>
       ))}
-    </div>
-  );
-}
-
-function ResourceIcon({ group }: { group: MajorResource["group"] }) {
-  const className = "h-5 w-5";
-
-  return (
-    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-fos-ink bg-fos-gold/25 text-fos-ink">
-      {group === "Career" ? <BriefcaseBusiness className={className} aria-hidden="true" /> : null}
-      {group === "Study" ? <Library className={className} aria-hidden="true" /> : null}
-      {group === "Planning" ? <FileText className={className} aria-hidden="true" /> : null}
-      {group === "Clemson" ? <GraduationCap className={className} aria-hidden="true" /> : null}
-    </span>
+    </ul>
   );
 }
 
@@ -1045,11 +980,10 @@ function ModeButton({ active, label, onClick }: { active: boolean; label: string
   return (
     <button
       type="button"
+      aria-pressed={active}
       className={cn(
-        "min-h-11 rounded-lg border-2 px-4 text-[0.78rem] font-bold uppercase tracking-[0.03em] transition-all",
-        active
-          ? "border-fos-ink bg-fos-ink text-fos-cream"
-          : "border-fos-ink/20 bg-white text-fos-ink/70 hover:border-fos-ink/50 hover:bg-fos-mint/30",
+        "-mb-[2px] min-h-12 border-b-4 px-0.5 font-heading text-base font-bold transition-colors",
+        active ? "border-fos-primary text-fos-ink" : "border-transparent text-fos-ink/65 hover:text-fos-ink",
       )}
       onClick={onClick}
     >
@@ -1058,15 +992,21 @@ function ModeButton({ active, label, onClick }: { active: boolean; label: string
   );
 }
 
-function EmptyState() {
+function EmptyState({ onClear }: { onClear: () => void }) {
   return (
-    <div className="mt-5 border-2 border-dashed border-fos-ink/20 bg-white px-6 py-14 text-center">
-      <BookOpen className="mx-auto h-10 w-10 text-fos-primary" aria-hidden="true" />
-      <p className="mt-4 text-lg font-extrabold uppercase tracking-[0.02em]">No matching resources</p>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-fos-ink/65">
-        Try clearing a feature checkbox, changing the specialty, or searching a broader topic like calculus, circuits,
-        design, Canvas, or advising.
+    <div className="mt-6 max-w-xl">
+      <p className="m-0 font-heading text-xl font-bold">No classes match these filters.</p>
+      <p className="mt-2 text-base leading-7 text-fos-ink/75">
+        Try removing a filter or searching a broader topic like calculus, circuits, design, Canvas or advising.
       </p>
+      <button type="button" onClick={onClear} className="mt-3 min-h-11 font-semibold text-fos-primary underline underline-offset-4 hover:text-fos-ink">
+        Clear all filters
+      </button>
     </div>
   );
+}
+
+function listInWords(items: string[]) {
+  if (items.length <= 1) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }

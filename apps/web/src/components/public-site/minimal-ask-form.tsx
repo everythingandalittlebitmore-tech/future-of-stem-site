@@ -148,7 +148,7 @@ export function MinimalAskForm({ majors, initialMajorId, initialQuestion = "", r
             <span className="block text-base font-semibold text-fos-ink">{selectedName}</span>
             <span className="block text-sm text-fos-ink/65">{selectedAffiliation}</span>
           </span>
-          <ChevronDown className="size-4 shrink-0 text-fos-ink/60 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
+          <ChevronDown className="size-4 shrink-0 text-fos-ink/70 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" />
         </summary>
         <div className="rounded-b-lg border-2 border-t-0 border-fos-ink/45 bg-white">
           <label className="relative block border-b border-fos-ink/15 p-3">

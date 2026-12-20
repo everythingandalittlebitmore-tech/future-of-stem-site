@@ -120,7 +120,7 @@ test("launch pages have no serious accessibility violations or horizontal overfl
   await expect(page.locator(":focus")).toBeVisible();
 
   await page.evaluate(() => { document.documentElement.style.zoom = ""; });
-  for (const path of ["/ask", "/chapters/new", "/tools"] as const) {
+  for (const path of ["/ask", "/chapters/new", "/tools", "/resources/classes", "/stem-majors"] as const) {
     await page.goto(path);
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact ?? ""))).toEqual([]);
