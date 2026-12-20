@@ -19,7 +19,9 @@ Every photo of a real place on the site is listed here with its author, licence 
 
 ## Screenshots
 
-screens/clemson-majors.webp is a screenshot of this site's own Clemson majors page.
+screens/clemson-majors.webp is a screenshot of this site's own Clemson majors page. public/tools/screens/semester.webp, grades.webp and registration.webp are screenshots of this site's own tool pages.
+
+The Privacy page lists the same photo credits, built from src/lib/public-site/photo-credits.ts.
 
 ## Future of STEM's own materials
 
