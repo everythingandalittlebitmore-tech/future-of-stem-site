@@ -1,0 +1,59 @@
+@media (min-width: 1280px) and (max-height: 950px) {
+  .clemsonGuide .guideFrame {
+    padding-top: 8px;
+  }
+
+  .clemsonGuide .guideIntro {
+    max-width: none;
+    margin-top: 8px;
+  }
+
+  .clemsonGuide .guideTitle {
+    margin-top: 0;
+    font-size: 44px;
+    line-height: 0.94;
+  }
+
+  .clemsonGuide .openingSnapshot {
+    margin-top: 4px;
+  }
+
+  .clemsonGuide .majorBanner {
+    min-height: 155px;
+  }
+
+  .clemsonGuide .evidenceCard {
+    padding: 8px;
+  }
+
+  .clemsonGuide .requirementsAction {
+    margin-top: 4px;
+  }
+
+  .clemsonGuide .requirementsTrigger {
+    min-height: 40px;
+  }
+
+  .clemsonGuide .evidenceSheetIntro {
+    margin-top: 2px;
+  }
+
+  .clemsonGuide .evidenceBox {
+    margin-top: 4px;
+  }
+
+  .clemsonGuide .evidenceFooter {
+    grid-template-columns: 168px minmax(0, 1fr);
+  }
+
+  .clemsonGuide .evidenceFooterSummary {
+    min-height: 40px;
+    padding-block: 8px;
+  }
+
+  .clemsonGuide .evidenceNote {
+    padding-block: 4px;
+    font-size: 10px;
+    line-height: 16px;
+  }
+}

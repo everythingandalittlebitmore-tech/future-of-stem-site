@@ -1,0 +1,57 @@
+diff --git a/apps/web/src/app/schools/clemson/page.tsx b/apps/web/src/app/schools/clemson/page.tsx
+index 5d152c6..006e704 100644
+--- a/apps/web/src/app/schools/clemson/page.tsx
++++ b/apps/web/src/app/schools/clemson/page.tsx
+@@ -5,7 +5,7 @@ import { ChapterPage } from "@/components/public-site/chapter-page";
+ import { ChapterLeadership, type ChapterLeader } from "@/components/public-site/chapter-leadership";
+ import { presentationHref } from "@/components/public-site/presentation-action";
+ 
+-const join = {label: "Open TigerQuest", href: "https://tigerquest.clemson.edu/"};
++const join = {label: "Join on TigerQuest", href: "https://clemson.campuslabs.com/engage/organization/futureofstem"};
+ const leaders: ChapterLeader[] = [
+   {name: "Niels Restrepo", role: "President", portrait: "/leadership/niels-restrepo.webp", contribution: "Founded Future of STEM and leads school outreach, presentations, and work on the website and student resources."},
+   {name: "Caleb Milam", role: "Vice President", portrait: "/leadership/caleb-milam.webp", contribution: "Co-founded Future of STEM, presents to schools, and helps keep members informed."},
+@@ -27,7 +27,7 @@ export default function ClemsonSchoolPage() {
+     </div>
+     <section className="audiences" id="get-involved" tabIndex={-1}>
+       <div className="wrap"><h2><span className="rule">Get involved</span></h2><div className="audience-grid">
+-        <article className="audience-card"><img className="audience-art" src="/chapters/student-art.jpg" width={290} height={346} alt="" loading="lazy" /><div><h3>For students</h3><p>Help give a presentation, reach out to schools, or work on a student resource. To get started, search for Future of STEM under Organizations in Clemson’s TigerQuest.</p><a className="action primary" href={join.href}>{join.label}</a></div></article>
++        <article className="audience-card"><img className="audience-art" src="/chapters/student-art.jpg" width={290} height={346} alt="" loading="lazy" /><div><h3>For students</h3><p>Help give a presentation, reach out to schools, or work on a student resource.</p><a className="action primary" href={join.href}>{join.label}</a></div></article>
+         <article className="audience-card"><img className="audience-art" src="/chapters/teacher-art.jpg" width={242} height={274} alt="" loading="lazy" /><div><h3>For teachers</h3><p>Tell us about your class and when a visit might work. We’ll discuss the topics, dates, and school requirements with you before confirming.</p><a className="action" href={presentation.href}>{presentation.label}</a></div></article>
+       </div></div>
+     </section>
+@@ -55,9 +55,6 @@ export default function ClemsonSchoolPage() {
+       <div className="row-media"><img className="row-photo chapter-document" src="/chapters/fos-toolkit.webp" width={1200} height={583} alt="Student Semester Toolkit preview showing a course review with fictional entries" loading="lazy" /></div>
+       <div className="row-copy"><h2><span className="rule">Student projects</span></h2><p>Use the Student Semester Toolkit to organize your class schedule, exam dates, and reminders in one Excel workbook.</p><a className="action" href="/tools/download/student-semester-toolkit" download>Download the toolkit</a></div>
+     </article></div>
+-    <section className="impact wrap"><div><h2><span className="rule">Chapter impact</span></h2><p className="metric-note">Fall 2026</p></div>
+-      <dl><div><dt>Presentations</dt><dd>15+</dd></div><div><dt>Schools in our network</dt><dd>About 10</dd></div><div><dt>Attendees</dt><dd>200+</dd></div></dl>
+-    </section>
+     <ChapterLeadership leaders={leaders} />
+   </ChapterPage>;
+ }
+diff --git a/apps/web/src/components/public-site/campus-cards.tsx b/apps/web/src/components/public-site/campus-cards.tsx
+index ceb136a..6772ba7 100644
+--- a/apps/web/src/components/public-site/campus-cards.tsx
++++ b/apps/web/src/components/public-site/campus-cards.tsx
+@@ -43,7 +43,6 @@ export function ChaptersSection() {
+         <h2 id="chapters-heading" className="text-3xl font-bold tracking-tight md:text-4xl">Chapters</h2>
+         <div className="flex max-w-sm flex-col items-start gap-2 sm:items-end sm:text-right">
+           <Link href="/chapters/new" className="inline-flex min-h-11 items-center rounded px-4 text-sm font-bold text-white no-underline bg-[#123f3b]">Start a chapter →</Link>
+-          <p className="text-sm leading-5 text-fos-ink/80">Tell us about your campus. We can help you navigate student organization registration, share materials, and prepare for a first school visit.</p>
+         </div>
+       </div>
+       <CampusCards />
+diff --git a/apps/web/src/components/public-site/chapter-request-form.tsx b/apps/web/src/components/public-site/chapter-request-form.tsx
+index 8315418..75644ad 100644
+--- a/apps/web/src/components/public-site/chapter-request-form.tsx
++++ b/apps/web/src/components/public-site/chapter-request-form.tsx
+@@ -162,7 +162,7 @@ export function ChapterRequestForm() {
+         <Mail className="h-4 w-4" aria-hidden="true" />
+         Chapter request
+       </div>
+-      <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-fos-ink">Tell us about your school.</h2>
++      <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-fos-ink">Chapter request</h2>
+ 
+       <div className="mt-6 grid gap-5">
+         <div className="grid gap-1.5">

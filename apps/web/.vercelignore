@@ -1,0 +1,16 @@
+.git
+.next
+.vercel
+coverage
+e2e
+output
+playwright-report
+test-results
+tests
+tmp
+*.log
+*.inspect.ndjson
+.env*
+node_modules
+artifacts
+.codex-*.png

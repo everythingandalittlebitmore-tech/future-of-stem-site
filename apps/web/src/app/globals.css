@@ -1,0 +1,979 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../styles/shadcn-tailwind.css";
+
+/* ---------------------------------------------------------------------------
+   Future of STEM type system
+   Display + headings: Bricolage Grotesque (variable, self-hosted)
+   Body + UI:          Instrument Sans (variable, self-hosted)
+   Labels + data:      Roboto Mono / IBM Plex Mono (self-hosted)
+--------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-grotesque-var.woff2") format("woff2");
+  font-weight: 300 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans-var.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Sans";
+  src: url("/fonts/instrument-sans-italic-var.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Roboto Mono";
+  src: url("/fonts/roboto-mono-400.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Roboto Mono";
+  src: url("/fonts/roboto-mono-600.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Roboto Mono";
+  src: url("/fonts/roboto-mono-700.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-600.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/ibm-plex-mono-700.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+  --font-heading: "Bricolage Grotesque", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-fos-primary: var(--fos-primary);
+  --color-fos-primary-foreground: var(--fos-primary-foreground);
+  --color-fos-accent: var(--fos-accent);
+  --color-fos-red: var(--fos-red);
+  --color-fos-gold: var(--fos-gold);
+  --color-fos-mint: var(--fos-mint);
+  --color-fos-mint-deep: var(--fos-mint-deep);
+  --color-fos-ink: var(--fos-ink);
+  --color-fos-paper: var(--fos-paper);
+  --color-fos-cream: var(--fos-cream);
+  --color-fos-page: var(--fos-page);
+  --color-status-reviewed: var(--status-reviewed);
+  --color-status-review: var(--status-review);
+  --color-status-missing: var(--status-missing);
+  --color-status-draft: var(--status-draft);
+  --color-status-planned: var(--status-planned);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ---------------------------------------------------------------------------
+   Future of STEM "field journal" palette
+   Warm paper surfaces, pine-teal ink, scarlet + gold + mint signal colors.
+--------------------------------------------------------------------------- */
+
+:root {
+  /* Concrete font stacks (also exposed for plain CSS references) */
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, monospace;
+  --font-heading: "Bricolage Grotesque", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* Brand primitives */
+  --fos-ink: oklch(0.235 0.016 192);          /* #16211f deep pine ink */
+  --fos-paper: oklch(0.955 0.019 88);         /* #f6efe1 warm paper */
+  --fos-cream: oklch(0.981 0.013 88);         /* #fdf8ee bright cream */
+  --fos-primary: oklch(0.46 0.088 183);       /* #006b63 pine teal */
+  --fos-primary-foreground: oklch(0.99 0.01 180);
+  --fos-accent: oklch(0.72 0.14 75);          /* #d7a23a brass gold */
+  --fos-gold: oklch(0.72 0.14 75);
+  --fos-red: oklch(0.55 0.22 27);             /* #d9001b signal scarlet */
+  --fos-mint: oklch(0.915 0.055 185);         /* #c8eee9 chalk mint */
+  --fos-mint-deep: oklch(0.82 0.095 185);     /* #83d7cf */
+  --fos-page: var(--fos-paper);
+
+  /* Status */
+  --status-reviewed: oklch(0.48 0.13 150);
+  --status-review: oklch(0.56 0.19 28);
+  --status-missing: oklch(0.52 0.22 24);
+  --status-draft: oklch(0.5 0.04 260);
+  --status-planned: oklch(0.66 0.16 75);
+
+  /* shadcn surface mapping */
+  --background: var(--fos-cream);
+  --foreground: var(--fos-ink);
+  --card: oklch(0.995 0.006 90);
+  --card-foreground: var(--fos-ink);
+  --popover: oklch(0.995 0.006 90);
+  --popover-foreground: var(--fos-ink);
+  --primary: var(--fos-primary);
+  --primary-foreground: var(--fos-primary-foreground);
+  --secondary: oklch(0.93 0.04 185);
+  --secondary-foreground: oklch(0.32 0.05 190);
+  --muted: oklch(0.936 0.018 88);
+  --muted-foreground: oklch(0.465 0.022 185);
+  --accent: oklch(0.93 0.055 85);
+  --accent-foreground: oklch(0.33 0.05 75);
+  --destructive: oklch(0.55 0.22 27);
+  --border: oklch(0.884 0.024 88);
+  --input: oklch(0.884 0.024 88);
+  --ring: var(--fos-primary);
+  --chart-1: var(--fos-primary);
+  --chart-2: var(--fos-gold);
+  --chart-3: var(--fos-red);
+  --chart-4: var(--fos-mint-deep);
+  --chart-5: var(--fos-ink);
+  --radius: 0.625rem;
+  --font-mlh: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --font-mlh-banner: "IBM Plex Mono", "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --sidebar: oklch(0.968 0.016 88);
+  --sidebar-foreground: var(--fos-ink);
+  --sidebar-primary: var(--fos-primary);
+  --sidebar-primary-foreground: var(--fos-primary-foreground);
+  --sidebar-accent: oklch(0.92 0.035 130);
+  --sidebar-accent-foreground: oklch(0.3 0.045 190);
+  --sidebar-border: oklch(0.884 0.024 88);
+  --sidebar-ring: var(--fos-primary);
+}
+
+.dark {
+  --background: oklch(0.2 0.015 192);
+  --foreground: oklch(0.965 0.012 90);
+  --card: oklch(0.25 0.018 192);
+  --card-foreground: oklch(0.965 0.012 90);
+  --popover: oklch(0.25 0.018 192);
+  --popover-foreground: oklch(0.965 0.012 90);
+  --primary: oklch(0.82 0.095 185);
+  --primary-foreground: oklch(0.22 0.03 192);
+  --secondary: oklch(0.3 0.025 192);
+  --secondary-foreground: oklch(0.965 0.012 90);
+  --muted: oklch(0.3 0.025 192);
+  --muted-foreground: oklch(0.72 0.02 185);
+  --accent: oklch(0.3 0.025 192);
+  --accent-foreground: oklch(0.965 0.012 90);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.82 0.095 185);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.25 0.018 192);
+  --sidebar-foreground: oklch(0.965 0.012 90);
+  --sidebar-primary: oklch(0.82 0.095 185);
+  --sidebar-primary-foreground: oklch(0.22 0.03 192);
+  --sidebar-accent: oklch(0.3 0.025 192);
+  --sidebar-accent-foreground: oklch(0.965 0.012 90);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+    min-width: 0;
+    overflow-x: clip;
+  }
+  html {
+    @apply font-sans;
+    overflow-x: clip;
+    scroll-padding-top: calc(4rem + env(safe-area-inset-top));
+  }
+  :where(a, button, summary, label[for], input[type="button"], input[type="submit"], input[type="checkbox"], input[type="radio"]) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: rgb(0 107 99 / 18%);
+  }
+  [data-slot="sheet-content"] {
+    overscroll-behavior: contain;
+  }
+  @media (max-width: 1023px) {
+    :where(input, select, textarea) {
+      font-size: 16px;
+    }
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
+  }
+  a {
+    @apply underline-offset-4;
+  }
+  button,
+  input,
+  textarea,
+  select {
+    letter-spacing: 0;
+  }
+  ::selection {
+    background: oklch(0.85 0.11 85 / 0.85);
+    color: var(--fos-ink);
+  }
+
+  /* Focus that stays visible on paper, teal, and ink surfaces:
+     a light inner line plus a strong brand ring. */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid var(--fos-primary);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--fos-cream);
+  }
+
+  :where([data-surface="dark"]) :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline-color: var(--fos-gold);
+    box-shadow: 0 0 0 2px var(--fos-ink);
+  }
+}
+
+/* Compact layouts must override component-level md:text-sm defaults so iOS
+   never zooms a focused editable field in portrait or landscape. */
+@media (max-width: 1023px) {
+  :where(input, select, textarea) {
+    font-size: 16px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Shared Future of STEM identity utilities
+--------------------------------------------------------------------------- */
+
+/* Mono uppercase kicker used above headings across the site */
+.fos-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------------------------
+   Display type system — three named sizes so pages share one voice.
+   XL: home masthead. LG: page titles. NUM: oversized ledger numerals.
+--------------------------------------------------------------------------- */
+
+.fos-display-xl,
+.fos-display-lg {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.88;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.fos-display-xl {
+  font-size: clamp(4.3rem, 11vw, 10.2rem);
+  line-height: 0.84;
+}
+
+.fos-display-lg {
+  font-size: clamp(2.9rem, 7vw, 5.4rem);
+}
+
+/* Public route titles: expressive, but compact enough to reveal the page's useful content. */
+.fos-page-title,
+.fos-start-year,
+.fos-start-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.fos-page-title { font-size: clamp(2.625rem, 5.4vw, 4.75rem); line-height: 0.9; }
+.fos-start-year { font-size: clamp(4rem, 7vw, 6.75rem); line-height: 0.82; }
+.fos-start-title { font-size: clamp(2.6rem, 4.8vw, 4.25rem); line-height: 0.9; }
+
+.fos-display-num {
+  font-family: var(--font-display);
+  font-size: clamp(2.6rem, 5vw, 3.6rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Graph-paper texture: quiet lab-notebook grid on warm paper */
+.fos-graph-paper {
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0, 107, 99, 0.05) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, rgba(0, 107, 99, 0.05) 0 1px, transparent 1px 32px);
+}
+
+.fos-graph-paper-fade {
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.25) 60%, transparent 100%);
+}
+
+/* Hard offset "zine" shadows in brand colors */
+.fos-shadow-ink {
+  box-shadow: 6px 6px 0 rgba(22, 33, 31, 0.16);
+}
+
+.fos-shadow-red {
+  box-shadow: 5px 5px 0 #d9001b;
+}
+
+.fos-shadow-gold {
+  box-shadow: 6px 6px 0 #d7a23a;
+}
+
+.fos-shadow-teal {
+  box-shadow: 6px 6px 0 rgba(0, 107, 99, 0.22);
+}
+
+/* Sticker-style chip */
+.fos-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1.5px solid rgba(22, 33, 31, 0.85);
+  border-radius: 999px;
+  background: #fff;
+  padding: 0.3rem 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 2.5px 2.5px 0 rgba(22, 33, 31, 0.9);
+}
+
+@keyframes fos-hero-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fos-preview-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes fos-drop-stack-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-0.5deg);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0) rotate(0.5deg);
+  }
+}
+
+@keyframes fos-drop-card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fos-drop-menu-in {
+  from {
+    transform: translate3d(0, -8px, 0) scale(0.98);
+  }
+  to {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fos-drop-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fos-hero-reveal {
+  animation: fos-hero-rise 780ms cubic-bezier(0.2, 0.75, 0.18, 1) both;
+  animation-delay: var(--hero-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.fos-scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, var(--reveal-offset, 28px), 0);
+  transition:
+    opacity 760ms cubic-bezier(0.2, 0.75, 0.18, 1),
+    transform 760ms cubic-bezier(0.2, 0.75, 0.18, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.fos-scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.fos-preview-drift {
+  animation: fos-preview-float 7s ease-in-out 1200ms infinite;
+}
+
+.fos-drop-stack {
+  animation: fos-drop-stack-float 4.8s ease-in-out infinite;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.fos-drop-card {
+  animation: fos-drop-card-in 420ms cubic-bezier(0.2, 0.75, 0.18, 1) both;
+}
+
+.fos-drop-card:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.fos-drop-card:nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.fos-drop-card:nth-child(4) {
+  animation-delay: 200ms;
+}
+
+.fos-drop-menu {
+  animation: fos-drop-menu-in 180ms ease-out both;
+  transform-origin: top right;
+}
+
+.fos-drop-spin {
+  animation: fos-drop-spin 940ms linear infinite;
+}
+
+.fos-landing-page {
+  background:
+    linear-gradient(180deg, #f4eee3 0%, #f7f1e7 48%, #fbf7ef 100%),
+    #f4eee3;
+}
+
+.fos-landing-hero {
+  background:
+    linear-gradient(180deg, #f4eee3 0%, #f7f1e7 55%, #fbf7ef 100%),
+    #f4eee3;
+}
+
+.fos-landing-color-field {
+  background:
+    linear-gradient(
+      118deg,
+      rgba(0, 132, 150, 0.17) 0%,
+      rgba(0, 132, 150, 0.05) 28%,
+      rgba(244, 238, 227, 0) 48%,
+      rgba(217, 0, 27, 0.12) 76%,
+      rgba(244, 238, 227, 0) 100%
+    ),
+    radial-gradient(circle at 62% 28%, rgba(131, 215, 207, 0.16), transparent 24%),
+    linear-gradient(64deg, rgba(201, 139, 44, 0.12) 0%, rgba(244, 238, 227, 0) 38%, rgba(0, 107, 99, 0.07) 100%);
+}
+
+.fos-landing-ruled {
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 107, 99, 0.035) 0 1px, transparent 1px 84px),
+    repeating-linear-gradient(0deg, rgba(95, 80, 54, 0.03) 0 1px, transparent 1px 72px);
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.2) 64%, transparent 100%);
+}
+
+.fos-landing-color-rail {
+  background: linear-gradient(90deg, #006b63 0%, #008496 28%, #c98b2c 50%, #d9001b 74%, #006b63 100%);
+  opacity: 0.72;
+}
+
+.fos-gwc-color-wash {
+  background:
+    radial-gradient(circle at 82% 12%, rgba(215, 162, 58, 0.34), transparent 24%),
+    radial-gradient(circle at 78% 72%, rgba(217, 0, 27, 0.24), transparent 28%),
+    linear-gradient(115deg, rgba(131, 215, 207, 0.22) 0%, rgba(0, 107, 99, 0) 42%, rgba(255, 249, 239, 0.1) 100%);
+}
+
+.fos-gwc-title {
+  display: grid;
+  gap: 0.04em;
+  margin: 0;
+  max-width: 44rem;
+  font-family: var(--font-display);
+  font-size: 5.2rem;
+  font-weight: 800;
+  line-height: 0.84;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.fos-gwc-title span {
+  display: block;
+  text-shadow: 7px 7px 0 rgba(18, 28, 27, 0.22);
+}
+
+.fos-gwc-title span:nth-child(2) {
+  color: #c8eee9;
+}
+
+.fos-gwc-title span:nth-child(3) {
+  color: #fff9ef;
+}
+
+.fos-orion-hero {
+  isolation: isolate;
+  user-select: none;
+}
+
+.fos-orion-hero svg,
+.fos-orion-logo,
+.fos-orion-logo-lockup {
+  pointer-events: none;
+}
+
+.fos-orion-orbit-echo,
+.fos-orion-orbit-spark,
+.fos-orion-star-glow,
+.fos-orion-logo-node-glow,
+.fos-orion-logo-node-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    opacity 420ms ease,
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fos-orion-orbit-echo {
+  opacity: 0.25;
+}
+
+.fos-orion-orbit-spark {
+  opacity: 0.58;
+}
+
+.fos-orion-star-glow {
+  opacity: 0.12;
+  transform: scale(0.82);
+}
+
+.fos-orion-logo-node-glow {
+  opacity: 0.12;
+  transform: scale(0.82);
+}
+
+.fos-orion-logo-node-ring {
+  opacity: 0.22;
+  transform: scale(1);
+}
+
+.fos-orion-logo {
+  filter: drop-shadow(5px 6px 0 rgba(18, 28, 27, 0.2));
+}
+
+
+@media (hover: hover) and (pointer: fine) {
+  .fos-orion-hero:hover .fos-orion-orbit-echo {
+    opacity: 0.5;
+    transform: scale(1.015);
+  }
+
+  .fos-orion-hero:hover .fos-orion-orbit-spark {
+    opacity: 0.9;
+    transform: translate3d(0, -2px, 0) scale(1.08);
+  }
+
+  .fos-orion-hero:hover .fos-orion-star-glow {
+    opacity: 0.58;
+    transform: scale(1.22);
+  }
+
+  .fos-orion-hero:hover .fos-orion-logo-node-glow {
+    opacity: 0.58;
+    transform: scale(1.22);
+  }
+
+  .fos-orion-hero:hover .fos-orion-logo-node-ring {
+    opacity: 0.78;
+    transform: scale(1.08);
+  }
+}
+.fos-orion-star {
+  animation: fos-orion-breathe 12s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.fos-orion-star-two {
+  animation-delay: -4s;
+  animation-duration: 15s;
+}
+
+.fos-orion-star-three {
+  animation-delay: -8s;
+  animation-duration: 13s;
+}
+
+.fos-orion-nebula {
+  animation: fos-orion-nebula-drift 16s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes fos-orion-breathe {
+  0%,
+  100% {
+    opacity: 0.76;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.045);
+  }
+}
+
+@keyframes fos-orion-nebula-drift {
+  0%,
+  100% {
+    opacity: 0.82;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(2px, -3px, 0);
+  }
+}
+
+.fos-photo-gold {
+  background:
+    linear-gradient(155deg, rgba(18, 28, 27, 0.06), rgba(18, 28, 27, 0.34)),
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.64), transparent 20%),
+    linear-gradient(135deg, #d7a23a 0%, #ffd782 48%, #006b63 100%);
+}
+
+.fos-photo-mint {
+  background:
+    linear-gradient(155deg, rgba(18, 28, 27, 0.02), rgba(18, 28, 27, 0.28)),
+    radial-gradient(circle at 70% 22%, rgba(255, 255, 255, 0.68), transparent 20%),
+    linear-gradient(135deg, #83d7cf 0%, #c8eee9 50%, #d9001b 100%);
+}
+
+.fos-photo-red {
+  background:
+    linear-gradient(155deg, rgba(18, 28, 27, 0.02), rgba(18, 28, 27, 0.3)),
+    radial-gradient(circle at 26% 28%, rgba(255, 255, 255, 0.64), transparent 18%),
+    linear-gradient(135deg, #d9001b 0%, #ff8c6b 45%, #006b63 100%);
+}
+
+.fos-team-photo-field {
+  background:
+    radial-gradient(circle at 78% 15%, rgba(215, 162, 58, 0.36), transparent 18%),
+    radial-gradient(circle at 18% 76%, rgba(131, 215, 207, 0.42), transparent 22%),
+    linear-gradient(145deg, #0f3531, #143f3a 52%, #2b1f1e);
+}
+
+.fos-mlh-page {
+  font-family: var(--font-mlh);
+}
+
+.fos-mlh-banner {
+  font-family: var(--font-mlh-banner);
+}
+
+@media (min-width: 768px) {
+  .fos-gwc-title {
+    font-size: 8.4rem;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .fos-gwc-title {
+    font-size: 6.2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .fos-gwc-title {
+    font-size: 10.2rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .fos-gwc-title {
+    font-size: clamp(3.45rem, 18vw, 4rem);
+  }
+
+  .fos-orion-hero {
+    max-width: 15rem;
+  }
+
+  .fos-orion-logo-lockup {
+    width: 80%;
+  }
+
+  .fos-orion-desktop-detail {
+    display: none;
+  }
+
+  .fos-grade-planner-title {
+    font-size: clamp(2.5rem, 14vw, 3.4rem);
+  }
+}
+
+.semester-command-calendar .fc {
+  --fc-border-color: var(--border);
+  --fc-button-bg-color: #006b63;
+  --fc-button-border-color: #006b63;
+  --fc-button-hover-bg-color: #005a54;
+  --fc-button-hover-border-color: #005a54;
+  --fc-today-bg-color: rgba(201, 139, 44, 0.14);
+  font-family: var(--font-sans);
+}
+
+.semester-command-calendar .fc-toolbar-title {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 650;
+}
+
+.semester-command-calendar .fc-event {
+  border-radius: 5px;
+  padding: 1px 4px;
+  font-size: 0.72rem;
+}
+
+.uppy-Dashboard-inner {
+  border-radius: 10px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Blanket rule: no decorative animation or movement anywhere. Elements that
+     use motion to convey progress still change via text/state updates. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .fos-hero-reveal,
+  .fos-preview-drift,
+  .fos-drop-stack,
+  .fos-drop-card,
+  .fos-drop-menu,
+  .fos-drop-spin {
+    animation: none;
+  }
+
+  .fos-scroll-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .fos-orion-star,
+  .fos-orion-nebula {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fos-orion-orbit-echo,
+  .fos-orion-orbit-spark,
+  .fos-orion-star-glow,
+  .fos-orion-logo-node-glow,
+  .fos-orion-logo-node-ring {
+    transition: none !important;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .fos-orion-hero:hover .fos-orion-orbit-echo {
+    opacity: 0.25;
+    transform: none;
+  }
+
+  .fos-orion-hero:hover .fos-orion-orbit-spark {
+    opacity: 0.58;
+    transform: none;
+  }
+
+  .fos-orion-hero:hover .fos-orion-star-glow {
+    opacity: 0.12;
+    transform: scale(0.82);
+  }
+
+  .fos-orion-hero:hover .fos-orion-logo-node-glow {
+    opacity: 0.12;
+    transform: scale(0.82);
+  }
+
+  .fos-orion-hero:hover .fos-orion-logo-node-ring {
+    opacity: 0.22;
+    transform: scale(1);
+  }
+}
+.ce-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background-image: radial-gradient(circle, #f56600 0%, #522d80 100%);
+  background-position: 50%;
+  background-size: 500%;
+  box-shadow: 0 2px 12px 0 rgba(82, 45, 128, 0.24);
+  color: #fff;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 10px 24px;
+  text-align: center;
+  transition:
+    background-size 0.4s,
+    box-shadow 0.4s,
+    transform 0.4s;
+}
+
+.ce-button:hover {
+  background-size: 100%;
+  box-shadow: 0 3px 20px 0 rgba(82, 45, 128, 0.42);
+  transform: translateY(-2px);
+}
+
+.ce-button:focus-visible {
+  outline: none;
+  box-shadow:
+    0 2px 12px 0 rgba(82, 45, 128, 0.42),
+    0 0 3pt 2pt rgba(77, 144, 254, 0.99);
+}
+
+.fos-skip-link { position: fixed; left: 1rem; top: 0.75rem; z-index: 100; transform: translateY(-180%); border: 2px solid #16211f; background: #fff; color: #16211f; padding: 0.75rem 1rem; font-weight: 800; }
+.fos-skip-link:focus { transform: translateY(0); }
+.fos-tool-suite-card,
+.fos-tool-suite-icon,
+.fos-tool-suite-arrow {
+  transition: transform 260ms cubic-bezier(.2, .8, .2, 1);
+}
+
+.fos-tool-suite-card {
+  transition-property: transform, box-shadow, background-color;
+}
+
+.fos-tool-suite-card:hover,
+.fos-tool-suite-card:focus-visible {
+  background-color: #f7f7f9;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.12);
+  transform: translateY(-8px) scale(1.012);
+}
+
+.fos-tool-suite-card:hover .fos-tool-suite-icon,
+.fos-tool-suite-card:focus-visible .fos-tool-suite-icon {
+  transform: translateY(-2px) scale(1.04);
+}
+
+.fos-tool-suite-card:hover .fos-tool-suite-arrow,
+.fos-tool-suite-card:focus-visible .fos-tool-suite-arrow {
+  transform: translateX(4px);
+}
+
+.fos-tool-suite-card:active {
+  transform: translateY(-3px) scale(0.998);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fos-tool-suite-card,
+  .fos-tool-suite-card:hover,
+  .fos-tool-suite-card:focus-visible,
+  .fos-tool-suite-card:active,
+  .fos-tool-suite-card .fos-tool-suite-icon,
+  .fos-tool-suite-card .fos-tool-suite-arrow {
+    transform: none;
+    transition: none !important;
+  }
+}

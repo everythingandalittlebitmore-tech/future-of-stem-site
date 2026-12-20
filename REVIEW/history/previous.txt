@@ -1,0 +1,15 @@
+Recorded results, not a new test run. Candidate c464ff25f39ec9180582eb3ca7b6f96b9305c286 passed lint, typecheck, 311 unit tests, production build and four-width campus checks. Focused Chromium, mobile and Firefox production run exited successfully with 41 passes and 4 skips. No clean full WebKit run is claimed.
+
+Earlier baseline follows.
+# Future of STEM website review results
+
+Release candidate commit `5e376012906909a0c0745fa80d5a2a5f7f032f11` in the separate local `website-release` repository.
+
+- The **Tools** item opens Semester Setup on desktop and mobile. **Browse all student tools** returns to the existing library. The mobile menu also has an **All student tools** link.
+- The campus directory now gives every visitor a visible **Start a campus chapter** link. Search still offers the chapter request when no campuses match.
+- The clean checkout built with the normal production command. TypeScript, ESLint, and all 311 unit checks passed. The unit checks run without the private workspace documents.
+- Link crawl of 19 rendered pages and 34 same-site destinations passed at 390 and 1280 px. Campus-card navigation, search, and accessibility passed at 320, 390, 768, and 1280 px. Four production header checks passed.
+- Canonical routes and manual attachment downloads passed in production mode. Key external destinations were checked against TigerQuest, MCPHS, Clemson Registrar, and CU Boulder.
+- The first browser run scheduled 384 checks. It recorded 349 passes, 21 configured skips, and 13 failures involving the missing directory action and stale test labels. One WebKit result was incomplete. After the fixes, the affected suites recorded 102 passes and six configured skips with zero failures across all four browser profiles. The Windows WebKit runner stalled during cleanup after recording the affected results.
+- The release copy excludes credentials, private planning material, generated test evidence, and unused borrowed chapter imagery.
+

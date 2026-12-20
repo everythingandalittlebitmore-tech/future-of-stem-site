@@ -1,0 +1,21 @@
+Resource Hub Website Walkthrough QA
+
+Inputs used:
+- Five syllabus PDFs from private read-only syllabus fixtures
+- CU Navigate screenshots from private read-only schedule-image fixtures
+- Live downloads clicked from http://localhost:3000/tools and /tools/registration
+
+What worked:
+- All required downloads saved from the website.
+- Starter packet unzipped and contained the first-week files.
+- Major combined syllabus could be drafted from PDFs, with review flags.
+- Class calendar CSV could be built from CU Navigate List View screenshot.
+- Exam CSV and study reminder CSV could be built for reviewed dates.
+- Registration workbook download worked, but Clemson data/iROAR require login.
+
+Review needed:
+- Fall 2026 first instructional Monday was assumed as 08/24/2026 for the sample class calendar. A real student must confirm before import.
+- Sample syllabi are mixed Fall 2024 and Spring 2025, so sample exam dates are for QA only.
+- ENGR 2080 contains a CSWA exam date range (04/14/2025-04/18/2025), which is flagged and not used for study reminders.
+- Missing exam times/locations are marked NEEDS REVIEW or TIME NEEDS REVIEW.
+- Actual Google Calendar import and Clemson login-gated pages cannot be completed without user accounts.
