@@ -2,6 +2,7 @@ import { createHash, createHmac, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { getAskTransport, isGmailAskConfigured, sendGmailAsk, GmailAskSendError } from "@/lib/server/ask-gmail";
 import { getClemsonAskArea, getClemsonAskRecipients } from "@/lib/public-site/ask-recipients";
+import { CHAPTER_REQUEST_RECIPIENTS, getChapter, isChapterId } from "@/lib/public-site/chapters";
 import { buildClemsonAskSubject, buildClemsonAskText, normalizeAnswerAreaId, normalizeAskQuestionCode, normalizeAskRouteCode, normalizeAskUrgencyCode } from "@/lib/public-site/ask-routing";
 import { buildContactHtml, buildContactHtmlFromText, buildContactSubject, buildContactText, contactPayloadSchema, sanitizeSubjectComponent, type ContactPayload, type ContactResponse } from "@/lib/public-site/contact";
 import { buildReviewHtml, buildReviewSubject, buildReviewText, createReviewRequestId, normalizeReviewRequestId, type PresentationReviewEmailInput } from "@/lib/public-site/review-routing";
@@ -78,13 +79,18 @@ export async function POST(request: Request) {
       || process.env.FOSCLEMSONEMAIL?.trim()
       || process.env.NEXT_PUBLIC_FOS_MENTOR_EMAIL?.trim();
   const from = process.env.FOS_FROM_EMAIL?.trim();
+  // Presentation and chapter requests go to the recipient lists in src/lib/public-site/chapters.ts.
+  const fileRecipients = payload.kind === "presentation_request" && isChapterId(payload.campusCode)
+    ? getChapter(payload.campusCode).recipients.presentations
+    : payload.kind === "school_request" ? CHAPTER_REQUEST_RECIPIENTS : null;
+  const toList = fileRecipients ? [...fileRecipients] : to ? [to] : [];
   const askTransport = isClemsonAsk ? getAskTransport() : "resend";
-  if (!askTransport || !to || (askTransport === "gmail" ? !isGmailAskConfigured() : !resendApiKey || !from)) return json({ ok: false, mode: "unavailable", error: "We cannot send from the site right now. Copy the request text or use the addressed email draft." }, 503);
+  if (!askTransport || !toList.length || (askTransport === "gmail" ? !isGmailAskConfigured() : !resendApiKey || !from)) return json({ ok: false, mode: "unavailable", error: "We cannot send from the site right now. Copy the request text or use the addressed email draft." }, 503);
 
   let askRecipients: ReturnType<typeof getClemsonAskRecipients> | undefined;
   if (isClemsonAsk) {
     try {
-      askRecipients = getClemsonAskRecipients(to, payload.replyEmail, payload.answerAreaId);
+      askRecipients = getClemsonAskRecipients(to ?? "", payload.replyEmail, payload.answerAreaId);
     } catch {
       console.error(JSON.stringify({ level: "error", message: "Ask recipient configuration is invalid" }));
       return json({ ok: false, mode: "unavailable", error: "We cannot send from the site right now. Please try again later." }, 503);
@@ -131,7 +137,7 @@ export async function POST(request: Request) {
       signal: controller.signal,
       body: JSON.stringify({
         from,
-        to: [to],
+        to: toList,
         ...(askRecipients?.cc.length ? { cc: askRecipients.cc } : {}),
         subject,
         text,

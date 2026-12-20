@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { SiteBrand } from "@/components/public-site/site-brand";
-import { presentationHref } from "@/components/public-site/presentation-action";
 
 const footerLinks = [
   { label: "Home", href: "/" },
   { label: "Find your campus", href: "/start" },
-  { label: "Request a presentation", href: presentationHref() },
+  { label: "Request a presentation", href: "/presentations" },
   { label: "Ask Future of STEM", href: "/ask" },
   { label: "STEM majors", href: "/stem-majors" },
   { label: "Student tools", href: "/tools" },

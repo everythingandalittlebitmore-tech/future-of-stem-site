@@ -5,7 +5,6 @@ import { ArrowRight } from "lucide-react";
 import { OrionHeroMark } from "@/components/public-site/orion-hero-mark";
 import { SiteFooter } from "@/components/public-site/site-footer";
 import { SiteHeader } from "@/components/public-site/site-header";
-import { presentationHref } from "@/components/public-site/presentation-action";
 import { chapters } from "@/lib/public-site/chapters";
 
 const teamMembers = [
@@ -38,7 +37,7 @@ const doors = [
   {
     index: "02",
     title: "For teachers",
-    href: presentationHref(),
+    href: "/presentations",
     copy: "Free talks for high school classes: about 30 minutes, plus about 15 minutes of questions.",
     tag: "Request a presentation",
   },

@@ -7,7 +7,6 @@ import { ArrowRight, Menu, X } from "lucide-react";
 import { ResponsiveBreadcrumbs } from "@/components/public-site/responsive-breadcrumbs";
 import { SiteBrand } from "@/components/public-site/site-brand";
 import type { SiteHierarchyLink } from "@/lib/site-hierarchy";
-import { presentationHref } from "@/components/public-site/presentation-action";
 import { chapters, type ChapterId } from "@/lib/public-site/chapters";
 import { cn } from "@/lib/utils";
 
@@ -38,7 +37,10 @@ export function SiteHeader({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const cta = { label: "Request a presentation", href: presentationHref(presentationChapter) };
+  const cta = {
+    label: "Request a presentation",
+    href: presentationChapter ? `/presentations?chapter=${presentationChapter}` : "/presentations",
+  };
 
   return (
     <>

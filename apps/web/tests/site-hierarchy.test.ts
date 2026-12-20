@@ -12,6 +12,7 @@ describe("site hierarchy", () => {
     expect(Object.keys(SITE_HIERARCHY_BY_PATH)).toEqual([
       "/schools/clemson",
       "/chapters/new",
+      "/presentations",
       "/ask",
       "/resources/classes",
       "/tools/semester-command-center",

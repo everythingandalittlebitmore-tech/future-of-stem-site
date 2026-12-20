@@ -30,6 +30,12 @@ const expectedRoutes = [
       "Open the Clemson campus hub or request a Future of STEM chapter for your school.",
   },
   {
+    path: "/presentations",
+    title: "Request a presentation | Future of STEM",
+    description:
+      "Request a free talk for your high school class from college STEM students: about 30 minutes plus questions, in person, about choosing a STEM major and getting ready for college.",
+  },
+  {
     path: "/schools/clemson",
     title: "Clemson STEM Student Hub | Future of STEM",
     description:
@@ -139,10 +145,10 @@ function sourceFiles(target: string): string[] {
 }
 
 describe("public route registry and metadata", () => {
-  it("keeps the exact 13-route public canonical registry", () => {
+  it("keeps the exact 14-route public canonical registry", () => {
     const indexableRoutes = siteRouteDefinitions.filter((route) => route.indexable && route.sitemap);
 
-    expect(indexableRoutes).toHaveLength(13);
+    expect(indexableRoutes).toHaveLength(14);
     expect(indexableRoutes.map((route) => route.path)).toEqual(expectedPaths);
     expect(indexableRoutes.map((route) => route.canonicalPath)).toEqual(expectedPaths);
     expect(canonicalRoutes).toEqual(expectedPaths);

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { clemsonResources } from "@/lib/public-site/content";
 import { ChapterPage } from "@/components/public-site/chapter-page";
 import { ChapterLeadership, type ChapterLeader } from "@/components/public-site/chapter-leadership";
-import { presentationHref } from "@/components/public-site/presentation-action";
 
 const join = {label: "Join on TigerQuest", href: "https://clemson.campuslabs.com/engage/organization/futureofstem"};
 const leaders: ChapterLeader[] = [
@@ -13,7 +12,7 @@ const leaders: ChapterLeader[] = [
 ];
 
 export default function ClemsonSchoolPage() {
-  const presentation = { label: "Request a presentation", href: presentationHref("clemson") };
+  const presentation = { label: "Request a presentation", href: "/presentations?chapter=clemson" };
   return <ChapterPage campus="clemson" name="Clemson"
     intro="We’re Clemson students sharing what we wish we’d known before choosing a STEM major and starting college."
     actions={[join, presentation]}

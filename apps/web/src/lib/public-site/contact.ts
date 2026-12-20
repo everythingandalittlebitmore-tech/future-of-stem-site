@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { getChapter, isChapterId } from "@/lib/public-site/chapters";
 
 const contactResponseSchema = z.discriminatedUnion("ok", [
   z.object({
@@ -88,7 +89,7 @@ export const urgencyLevels = ["Not urgent", "This week", "Before an exam", "Befo
 const reviewSubmissionTokenPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export const contactPayloadSchema = z.object({
-  kind: z.enum(["mentor", "school_request", "review"]),
+  kind: z.enum(["mentor", "school_request", "review", "presentation_request"]),
   schoolName: z.string().trim().max(120).optional().default(""),
   schoolLabel: z.string().trim().max(80).optional().default(""),
   track: z.string().trim().max(80).optional().default("General STEM"),
@@ -116,6 +117,10 @@ export const contactPayloadSchema = z.object({
   subjectNote: z.string().trim().max(120).optional().default(""),
   requestId: z.string().trim().max(64).optional().default(""),
   majorId: z.string().trim().max(120).optional().default(""),
+  grades: z.string().trim().max(80).optional().default(""),
+  groupSize: z.string().trim().max(80).optional().default(""),
+  visitDates: z.string().trim().max(500).optional().default(""),
+  visitNotes: z.string().trim().max(1000).optional().default(""),
 }).strict().superRefine((payload, context) => {
   if (payload.kind !== "review" && !payload.replyEmail) context.addIssue({ code: "custom", path: ["replyEmail"], message: "A reply email is required." });
   if (payload.kind === "review" && !payload.rating) context.addIssue({ code: "custom", path: ["rating"], message: "A rating is required." });
@@ -123,6 +128,9 @@ export const contactPayloadSchema = z.object({
   if (payload.kind === "mentor" && !payload.question) context.addIssue({ code: "custom", path: ["question"], message: "A question is required." });
   if (payload.kind === "school_request" && !payload.schoolRequestNote && !payload.question) context.addIssue({ code: "custom", path: ["schoolRequestNote"], message: "A request note is required." });
   if (payload.kind === "school_request" && !payload.schoolName) context.addIssue({ code: "custom", path: ["schoolName"], message: "A school name is required." });
+  if (payload.kind === "presentation_request" && !payload.schoolName) context.addIssue({ code: "custom", path: ["schoolName"], message: "A school name is required." });
+  if (payload.kind === "presentation_request" && !payload.name) context.addIssue({ code: "custom", path: ["name"], message: "A name is required." });
+  if (payload.kind === "presentation_request" && !isChapterId(payload.campusCode)) context.addIssue({ code: "custom", path: ["campusCode"], message: "Choose a chapter." });
 });
 
 export type ContactPayload = z.infer<typeof contactPayloadSchema>;
@@ -132,6 +140,11 @@ export function sanitizeSubjectComponent(value: string) {
 }
 
 export function buildContactSubject(payload: ContactPayload) {
+  if (payload.kind === "presentation_request") {
+    const school = sanitizeSubjectComponent(payload.schoolName);
+    const chapter = isChapterId(payload.campusCode) ? getChapter(payload.campusCode).name : "";
+    return `[Future of STEM] Presentation request${school ? ` - ${school}` : ""}${chapter ? ` (${chapter} chapter)` : ""}`;
+  }
   if (payload.kind === "school_request") {
     const school = sanitizeSubjectComponent(payload.schoolName);
     return `[Future of STEM] School request${school ? ` - ${school}` : ""}`;
@@ -144,6 +157,23 @@ export function buildContactSubject(payload: ContactPayload) {
 }
 
 export function buildContactText(payload: ContactPayload) {
+  if (payload.kind === "presentation_request") return [
+    "Future of STEM presentation request",
+    "",
+    `Chapter: ${isChapterId(payload.campusCode) ? getChapter(payload.campusCode).name : "[not selected]"}`,
+    `School and town: ${payload.schoolName}`,
+    `Teacher or counsellor: ${payload.name}`,
+    `Reply email: ${payload.replyEmail}`,
+    `Grades: ${payload.grades || "[not provided]"}`,
+    `Group: ${payload.groupSize || "[not provided]"}`,
+    `Dates or weeks that work: ${payload.visitDates || "[not provided]"}`,
+    `Source page: ${payload.sourcePath || "[unknown]"}`,
+    "",
+    "Anything we should know (parking, check-in, room, topics):",
+    payload.visitNotes || "[not provided]",
+    "",
+    "Nothing is booked yet. Reply to this teacher to agree on a date.",
+  ].join("\n");
   if (payload.kind === "school_request") return ["Future of STEM school request", "", `School: ${payload.schoolName}`, `Requester name: ${payload.name}`, `Reply email: ${payload.replyEmail}`, `Source page: ${payload.sourcePath || "[unknown]"}`, "", "Request note:", payload.schoolRequestNote || payload.question].join("\n");
   return ["Future of STEM question", "", `School: ${payload.schoolName || "[not selected]"}`, `Track: ${payload.track}`, `Question type: ${payload.questionType}`, `Urgency: ${payload.urgency}`, `Name: ${payload.name || "[not provided]"}`, `Reply email: ${payload.replyEmail}`, `Course / professor / major: ${payload.course || "[not provided]"}`, `Deadline: ${payload.deadline || "[not provided]"}`, `Source page: ${payload.sourcePath || "[unknown]"}`, "", "Question:", payload.question, "", "What the student already tried / context:", payload.tried || "[not provided]"].join("\n");
 }

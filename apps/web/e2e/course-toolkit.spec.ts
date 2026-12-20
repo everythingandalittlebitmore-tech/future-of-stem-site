@@ -8,7 +8,7 @@ test("public homepage routes students into the school flow", async ({ page, isMo
   await expect(page.getByRole("link", { name: "Open Tools" })).toHaveAttribute("href", "/tools");
   if (!isMobile) {
     await expect(page.getByRole("button", { name: "Explore" })).toHaveCount(0);
-    await expect(page.locator("header").getByRole("link", { name: "Request a presentation" })).toHaveAttribute("href", /^mailto:/);
+    await expect(page.locator("header").getByRole("link", { name: "Request a presentation" })).toHaveAttribute("href", "/presentations");
   }
   await expect(page.getByRole("heading", { name: "Meet the founders." })).toBeVisible();
   await expect(page.locator("[data-founder-card]")).toHaveCount(2);

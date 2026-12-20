@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { POST } from "@/app/api/contact/route";
+import { CHAPTER_REQUEST_RECIPIENTS } from "@/lib/public-site/chapters";
 
 function contactRequest(body: unknown, address: string) {
   return new Request("https://futureofstem.test/api/contact", {
@@ -106,7 +107,7 @@ describe("existing contact email regression contract", () => {
     const body = JSON.parse(String(options.body));
     expect(body).toMatchObject({
       from: "Future of STEM <existing-sender@example.com>",
-      to: ["mentor-existing@example.com"],
+      to: [...CHAPTER_REQUEST_RECIPIENTS],
       subject: "[Future of STEM] School request - Example University",
       reply_to: "student@example.edu",
     });

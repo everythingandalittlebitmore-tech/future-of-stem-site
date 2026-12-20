@@ -14,6 +14,7 @@ const more = { label: "More", href: "/more" } as const;
 export const SITE_HIERARCHY_BY_PATH = {
   "/schools/clemson": [home, findYourCampus],
   "/chapters/new": [home, findYourCampus],
+  "/presentations": [home],
   "/ask": [home, findYourCampus, clemson],
   "/resources/classes": [home, findYourCampus, clemson],
   "/tools/semester-command-center": [home, studentTools],
