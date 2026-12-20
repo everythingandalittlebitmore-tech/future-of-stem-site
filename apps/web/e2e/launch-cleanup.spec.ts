@@ -64,31 +64,38 @@ test("Clemson cards and official links keep their launch destinations", async ({
 });
 test("chapter form validates required fields, handles success and failure", async ({ page }) => {
   await page.route("**/api/contact", async (route) => {
-    const request = route.request();
-    const body = request.postDataJSON();
+    const body = route.request().postDataJSON();
     expect(body.kind).toBe("school_request");
+    expect(body.schoolName).toBe("Georgia Tech");
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, mode: "sent" }) });
   });
   await page.goto("/chapters/new");
+  await expect(page.getByRole("heading", { name: "Tell us about your school." })).toBeVisible();
   await page.getByRole("button", { name: "Send chapter request" }).click();
-  await expect(page.getByText("Tell us which school this is for.")).toBeVisible();
-  await page.getByLabel("School").fill("Georgia Tech");
+  await expect(page.getByText("Enter your name.")).toBeVisible();
+  await expect(page.getByLabel("Your name")).toBeFocused();
+  await page.getByLabel("Your name").fill("Sam Student");
+  await page.getByLabel("College email").fill("not-an-email");
+  await page.getByLabel("College or university").fill("Georgia Tech");
   await page.getByLabel("Why do you want a chapter?").fill("Students need a shared STEM support chapter.");
-  await page.getByLabel("Reply email").fill("not-an-email");
   await page.getByRole("button", { name: "Send chapter request" }).click();
-  await expect(page.getByText("Enter a valid email address.")).toBeVisible();
-  await page.getByLabel("Reply email").fill("student@example.com");
+  await expect(page.getByText("Enter an email address like name@college.edu.")).toBeVisible();
+  await page.getByLabel("College email").fill("student@example.com");
   await page.getByRole("button", { name: "Send chapter request" }).click();
-  await expect(page.getByText("Chapter request sent.")).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Chapter request sent" })).toBeVisible();
+  await expect(page.getByText("We'll reply to student@example.com to talk it through.")).toBeVisible();
 
+  await page.reload();
   await page.unroute("**/api/contact");
   await page.route("**/api/contact", (route) => route.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ ok: false, mode: "send_failed" }) }));
-  await page.getByLabel("School").fill("Georgia Tech");
+  await page.getByLabel("Your name").fill("Sam Student");
+  await page.getByLabel("College email").fill("student@example.com");
+  await page.getByLabel("College or university").fill("Georgia Tech");
   await page.getByLabel("Why do you want a chapter?").fill("Please keep my text if delivery fails.");
-  await page.getByLabel("Reply email").fill("student@example.com");
   await page.getByRole("button", { name: "Send chapter request" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: /could not confirm whether the request was sent/i })).toBeVisible();
+  await expect(page.locator("form").getByRole("alert")).toBeVisible();
   await expect(page.getByLabel("Why do you want a chapter?")).toHaveValue("Please keep my text if delivery fails.");
+  await expect(page.getByRole("link", { name: "Open in your email app" })).toHaveAttribute("href", /^mailto:nielsr@clemson\.edu\?subject=Chapter%20request%20-%20Georgia%20Tech/);
 });
 
 test("launch pages have no serious accessibility violations or horizontal overflow", async ({ page }) => {

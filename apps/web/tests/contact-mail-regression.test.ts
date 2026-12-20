@@ -108,19 +108,20 @@ describe("existing contact email regression contract", () => {
     expect(body).toMatchObject({
       from: "Future of STEM <existing-sender@example.com>",
       to: [...CHAPTER_REQUEST_RECIPIENTS],
-      subject: "[Future of STEM] School request - Example University",
+      subject: "[Future of STEM] Chapter request - Example University",
       reply_to: "student@example.edu",
     });
     expect(body.text).toBe([
-      "Future of STEM school request",
+      "Future of STEM chapter request",
       "",
-      "School: Example University",
-      "Requester name: Student",
+      "College: Example University",
+      "Student: Student",
       "Reply email: student@example.edu",
       "Source page: /ask",
       "",
-      "Request note:",
       "Please add our school.",
+      "",
+      "Reply to this student to talk it through.",
     ].join("\n"));
     expect(body.html).toContain("<pre");
     expect(body.tags).toEqual([

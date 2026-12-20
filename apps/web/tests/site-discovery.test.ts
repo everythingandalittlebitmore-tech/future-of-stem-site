@@ -27,7 +27,7 @@ const expectedRoutes = [
     path: "/start",
     title: "Find Your Campus | Future of STEM",
     description:
-      "Open the Clemson campus hub or request a Future of STEM chapter for your school.",
+      "Find the Future of STEM chapter at Clemson, MCPHS Boston, UMass Lowell or CU Boulder, or ask to start one at your college.",
   },
   {
     path: "/presentations",
@@ -62,7 +62,7 @@ const expectedRoutes = [
     path: "/chapters/new",
     title: "Start a Future of STEM Chapter",
     description:
-      "Request a Future of STEM chapter for your school.",
+      "Ask to start a Future of STEM chapter at your college.",
   },
   {
     path: "/ask",

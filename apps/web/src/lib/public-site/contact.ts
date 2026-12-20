@@ -147,7 +147,7 @@ export function buildContactSubject(payload: ContactPayload) {
   }
   if (payload.kind === "school_request") {
     const school = sanitizeSubjectComponent(payload.schoolName);
-    return `[Future of STEM] School request${school ? ` - ${school}` : ""}`;
+    return `[Future of STEM] Chapter request${school ? ` - ${school}` : ""}`;
   }
   const school = sanitizeSubjectComponent(payload.schoolLabel || payload.schoolName || "Student");
   const track = sanitizeSubjectComponent(payload.track || "General STEM");
@@ -174,7 +174,7 @@ export function buildContactText(payload: ContactPayload) {
     "",
     "Nothing is booked yet. Reply to this teacher to agree on a date.",
   ].join("\n");
-  if (payload.kind === "school_request") return ["Future of STEM school request", "", `School: ${payload.schoolName}`, `Requester name: ${payload.name}`, `Reply email: ${payload.replyEmail}`, `Source page: ${payload.sourcePath || "[unknown]"}`, "", "Request note:", payload.schoolRequestNote || payload.question].join("\n");
+  if (payload.kind === "school_request") return ["Future of STEM chapter request", "", `College: ${payload.schoolName}`, `Student: ${payload.name || "[not provided]"}`, `Reply email: ${payload.replyEmail}`, `Source page: ${payload.sourcePath || "[unknown]"}`, "", payload.schoolRequestNote || payload.question, "", "Reply to this student to talk it through."].join("\n");
   return ["Future of STEM question", "", `School: ${payload.schoolName || "[not selected]"}`, `Track: ${payload.track}`, `Question type: ${payload.questionType}`, `Urgency: ${payload.urgency}`, `Name: ${payload.name || "[not provided]"}`, `Reply email: ${payload.replyEmail}`, `Course / professor / major: ${payload.course || "[not provided]"}`, `Deadline: ${payload.deadline || "[not provided]"}`, `Source page: ${payload.sourcePath || "[unknown]"}`, "", "Question:", payload.question, "", "What the student already tried / context:", payload.tried || "[not provided]"].join("\n");
 }
 

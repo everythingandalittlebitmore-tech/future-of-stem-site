@@ -11,12 +11,11 @@ export default function StartPage() {
         <div className="pointer-events-none absolute inset-0 fos-graph-paper fos-graph-paper-fade" aria-hidden="true" />
 
         <div className="relative mx-auto max-w-7xl text-center">
-          <p className="fos-eyebrow text-fos-primary">Future of STEM campuses</p>
-          <h1 className="mt-1">
+          <h1>
             <span className="fos-start-title block">Find your campus</span>
           </h1>
           <p className="mx-auto mt-3 max-w-3xl text-base leading-7 text-fos-ink/80 md:mt-4 md:text-lg md:leading-7">
-            Choose a campus to see the tools, resources, and question form available there.
+            Choose a campus to meet its chapter, see how to join, and request a presentation.
           </p>
         </div>
 

@@ -84,15 +84,13 @@ test("the current campuses and chapter request are discoverable", async ({ page 
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 
   await page.goto("/chapters/new");
-  await expect(page.getByRole("heading", { name: "Build Your Own Chapter" })).toBeVisible();
-  await page.getByLabel("School").fill("Georgia Tech");
+  await expect(page.getByRole("heading", { level: 1, name: "Build Your Own Chapter" })).toBeVisible();
+  await page.getByLabel("Your name").fill("Taylor Student");
+  await page.getByLabel("College email").fill("taylor@example.com");
+  await page.getByLabel("College or university").fill("Georgia Tech");
   await page.getByLabel("Why do you want a chapter?").fill("Please help us start a Future of STEM chapter.");
-  await page.getByLabel("Reply email").fill("taylor@example.com");
-  await page.locator("summary").filter({ hasText: "Add context" }).click();
-  await page.getByLabel("Name").fill("Taylor Student");
-  await page.getByRole("button", { name: "Interested students" }).click();
-  await expect(page.getByRole("button", { name: "Interested students" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("button", { name: "Copy request text" })).toBeVisible();
+  await page.getByLabel("Other students who are interested").fill("Jordan Lee");
+  await expect(page.getByRole("button", { name: "Copy the request" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Send chapter request" })).toBeEnabled();
 });
 
