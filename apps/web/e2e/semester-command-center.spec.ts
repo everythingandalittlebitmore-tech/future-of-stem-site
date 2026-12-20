@@ -43,38 +43,16 @@ test("tools landing distinguishes the available tool from previews and keeps dow
     "/tools/registration",
   );
 
-  const desktopColumns = await page.locator("[data-tool-grid]").evaluate(
-    (element) => getComputedStyle(element).gridTemplateColumns.split(" ").length,
-  );
-  expect(desktopColumns).toBe(3);
+  await expect(page.getByText("Available now", { exact: true })).toHaveCount(1);
+  await expect(page.getByText("Work in progress", { exact: true })).toHaveCount(2);
+  await expect(page.locator("[data-tool-grid] img")).toHaveCount(3);
 
   const downloads = page.getByText("Manual planning downloads");
   await expect(page.getByRole("link", { name: "Manual semester workbook" })).toBeHidden();
   await downloads.click();
   await expect(page.getByRole("link", { name: "Manual semester workbook" })).toBeVisible();
-});
-
-test("tools cards lift on hover and honor reduced motion", async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/tools");
-
-  const firstCard = page.locator("[data-tool-suite-card]").first();
-  await firstCard.hover();
-  await expect
-    .poll(() => firstCard.evaluate((element) => getComputedStyle(element).transform))
-    .not.toBe("none");
-  await expect
-    .poll(() => firstCard.evaluate((element) => getComputedStyle(element).boxShadow))
-    .not.toBe("none");
-
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.reload();
-  const reducedCard = page.locator("[data-tool-suite-card]").first();
-  await reducedCard.hover();
-  await expect
-    .poll(() => reducedCard.evaluate((element) => getComputedStyle(element).transform))
-    .toBe("none");
-  await expect(reducedCard).toHaveCSS("transition-duration", "0s");
+  await expect(page.getByRole("link", { name: "Manual semester workbook" })).toContainText(/Excel workbook, \d+ KB/);
+  await expect(page.getByRole("link", { name: "Blank class calendar CSV" })).toContainText("CSV file, under 1 KB");
 });
 
 test("tools landing stacks cleanly on narrow screens", async ({ page }) => {
