@@ -161,8 +161,7 @@ export function MultiSchoolMajorDiscoveryApp({
       <section className="relative flex-1">
         <div className="pointer-events-none absolute inset-0 h-[430px] fos-graph-paper fos-graph-paper-fade" aria-hidden="true" />
         <div className="relative mx-auto max-w-[1248px] px-5 pb-16 pt-9 md:px-8 md:pt-12">
-          <p className="fos-eyebrow text-fos-primary">Future of STEM major finder</p>
-          <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <h1 className="text-[clamp(2.35rem,6vw,3.9rem)] font-extrabold leading-[0.95] tracking-tight">Major Discovery</h1>
               <p className="mt-3 max-w-2xl border-l-4 border-fos-gold pl-4 text-base font-medium leading-7 text-fos-ink/70">
@@ -313,7 +312,14 @@ function MajorGuide({ major }: { major: MajorDirectoryItem }) {
       <section className="relative flex-1">
         <div className="pointer-events-none absolute inset-0 h-[360px] fos-graph-paper fos-graph-paper-fade" aria-hidden="true" />
         <div data-testid={isCompactClemsonGuide ? "major-guide-frame" : undefined} className={cn("relative mx-auto max-w-[1248px] px-5 pb-16 pt-4 md:px-8 md:pt-5", isCompactClemsonGuide && "lg:pt-2", isCompactClemsonGuide && styles.guideFrame)}>
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+            <nav aria-label="On this page" className="text-sm">
+              <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0">
+                {guideContents(isCompactClemsonGuide).map((item) => (
+                  <li key={item.href}><a href={item.href} className="inline-flex min-h-8 items-center font-semibold text-fos-primary underline decoration-fos-primary/40 underline-offset-4 hover:text-fos-ink hover:decoration-current">{item.label}</a></li>
+                ))}
+              </ul>
+            </nav>
             <span className="border-2 border-fos-primary bg-white px-2.5 py-1 font-mono text-[0.68rem] font-bold uppercase tracking-[0.08em] text-fos-primary">Reviewed {major.checkedAt}</span>
           </div>
           <header className={cn("mt-3 max-w-5xl", isCompactClemsonGuide && "mt-2 lg:mt-2", isCompactClemsonGuide && styles.guideIntro)}>
@@ -457,6 +463,17 @@ function EvidenceBand({ presentation }: { presentation: MajorDiscoveryPresentati
       <p className="mt-5 border-t border-fos-ink/15 pt-4 text-sm leading-6 text-fos-ink/65">Future of STEM is independent and is not endorsed by {presentation.program.schoolName}. Program and national evidence are reviewed separately.</p>
     </section>
   );
+}
+
+function guideContents(isClemson: boolean) {
+  return [
+    { label: "About this major", href: "#about-this-major-title" },
+    { label: "Careers and pay", href: "#at-a-glance-title" },
+    isClemson
+      ? { label: "Before you choose", href: "#before-you-choose-title" }
+      : { label: "What may appeal", href: "#decision-positive-title" },
+    { label: "Sources", href: isClemson ? "#clemson-guide-sources" : "#guide-sources" },
+  ];
 }
 
 function formatLocations(locations: readonly string[]) {

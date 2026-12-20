@@ -1,6 +1,6 @@
 import type { EvidenceMatch } from "@/content/major-discovery-evidence-data";
 
-export type SchoolId = "clemson" | "penn-state" | "umass-lowell";
+export type SchoolId = "clemson" | "umass-lowell";
 export type MajorDirectoryCategory =
   | "Science"
   | "Technology"

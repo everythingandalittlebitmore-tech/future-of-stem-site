@@ -1,6 +1,6 @@
 import { ToolsLandingPage } from "@/components/tools/tools-landing-page";
 
-const supportedSchools = new Set(["clemson", "penn-state", "umass-lowell"]);
+const supportedSchools = new Set(["clemson", "umass-lowell"]);
 
 export default async function ToolsPage({
   searchParams,

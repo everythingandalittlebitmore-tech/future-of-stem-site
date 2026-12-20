@@ -640,7 +640,7 @@ export const contentClaims: ContentClaim[] = [
   {
     id: "campus-support-availability",
     label: "Campus mentor and responder availability",
-    routes: ["/", "/start", "/ask", "/schools/clemson", "/schools/penn-state", "/schools/umass-lowell"],
+    routes: ["/", "/start", "/ask", "/schools/clemson", "/schools/mcphs", "/schools/umass-lowell", "/schools/cu-boulder"],
     sourceIds: [],
     owner: CONTENT_OWNER,
     status: "needs-review",

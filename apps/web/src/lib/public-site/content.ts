@@ -58,16 +58,6 @@ export const schools = [
     description: "Question form, student tools, and Clemson resources.",
   },
   {
-    id: "penn-state",
-    availability: "hidden",
-    name: "Penn State University",
-    shortName: "Penn State",
-    href: "/schools/penn-state",
-    status: "Local team growing",
-    location: "State College, PA",
-    description: "Student tools and questions reviewed by the founding team while a local team grows.",
-  },
-  {
     id: "umass-lowell",
     availability: "hidden",
     name: "UMass Lowell",
@@ -256,52 +246,6 @@ export const schoolHubs = {
       },
     ],
   },
-  "penn-state": {
-    slug: "penn-state",
-    title: "Penn State University",
-    shortTitle: "Penn State",
-    subtitle:
-      "Future of STEM tools are available for Penn State students. The founding team reviews questions while verified local responders are recruited.",
-    yearLabel: "2026",
-    sectionTitle: "Penn State Home",
-    navLabel: "Penn State home navigation",
-    fieldNote: "Chapter no. 02 · Local team growing · Questions are reviewed by the Future of STEM team",
-    cards: [
-      {
-        title: "Ask a question",
-        line: "Send a STEM question with the class, subject, and deadline.",
-        href: "/ask?school=penn-state",
-        mark: "ASK",
-        eyebrow: "Advice desk",
-        icon: MessageSquareText,
-        imageClass:
-          "bg-[linear-gradient(135deg,rgba(0,107,99,0.96),rgba(0,132,150,0.82)),linear-gradient(90deg,#006b63,#83d7cf)]",
-        markClass: "bg-[#006b63] text-white",
-      },
-      {
-        title: "Major Discovery",
-        line: "Compare STEM paths, class links, resources, and fit before asking for chapter-specific help.",
-        href: "/stem-majors?school=penn-state",
-        mark: "MAJ",
-        eyebrow: "STEM paths",
-        icon: Compass,
-        imageClass:
-          "bg-[linear-gradient(135deg,rgba(82,45,128,0.94),rgba(0,107,99,0.82)),linear-gradient(90deg,#522d80,#006b63)]",
-        markClass: "bg-[#522d80] text-white",
-      },
-      {
-        title: "Student tools",
-        line: "Choose a tool for schedules, grades, or registration.",
-        href: "/tools?school=penn-state",
-        mark: "FOS",
-        eyebrow: "Student tools",
-        icon: Sparkles,
-        imageClass:
-          "bg-[linear-gradient(135deg,rgba(245,102,0,0.96),rgba(217,0,27,0.72)),linear-gradient(90deg,#f56600,#d9001b)]",
-        markClass: "bg-[#f56600] text-white",
-      },
-    ],
-  },
 } as const satisfies Record<string, SchoolHubContent>;
 
 export const clemsonResources = [
@@ -338,33 +282,6 @@ export const clemsonResources = [
   {
     title: "Future Chapter Kit",
     description: "Adapt the Clemson structure for another school: tools, resources, an advice workflow, and local leaders.",
-    href: "/chapters/new",
-    icon: Users,
-  },
-] as const;
-
-export const pennStateResources = [
-  {
-    title: "Academic Calendar",
-    description: "Check official semester dates, deadlines, holidays, and exam windows before finalizing exports.",
-    href: "https://www.registrar.psu.edu/academic-calendars/",
-    icon: CalendarDays,
-  },
-  {
-    title: "Canvas",
-    description: "Copy syllabus text, due dates, modules, and course-calendar details into the toolkit.",
-    href: "https://canvas.psu.edu/",
-    icon: BookOpen,
-  },
-  {
-    title: "Academic Advising",
-    description: "Use advising resources when the toolkit reveals course sequence, major, or prerequisite questions.",
-    href: "https://advising.psu.edu/",
-    icon: GraduationCap,
-  },
-  {
-    title: "Future Chapter Kit",
-    description: "Request a Penn State chapter lead and swap this template with real local people and resources.",
     href: "/chapters/new",
     icon: Users,
   },

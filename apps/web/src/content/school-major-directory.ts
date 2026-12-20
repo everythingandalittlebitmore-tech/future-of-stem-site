@@ -34,13 +34,6 @@ export const schoolDirectoryDefinitions: Record<SchoolId, SchoolDirectoryDefinit
     inventoryUrl: "https://www.clemson.edu/degrees/",
     sourceId: "clemson-major-inventory-2026-27",
   },
-  "penn-state": {
-    id: "penn-state",
-    name: "The Pennsylvania State University",
-    shortName: "Penn State",
-    inventoryUrl: "https://bulletins.psu.edu/programs/",
-    sourceId: "penn-state-bulletin-programs-2026-27",
-  },
   "umass-lowell": {
     id: "umass-lowell",
     name: "University of Massachusetts Lowell",

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { MajorsSchoolChooser } from "@/components/major-discovery/majors-school-chooser";
 import { MultiSchoolMajorDiscoveryApp } from "@/components/major-discovery/multi-school-major-discovery-app";
 import {
   getSchoolDirectoryHref,
@@ -45,12 +46,14 @@ export default async function StemMajorsPage({
   let schoolId: SchoolId;
 
   if (requestedSchool) {
-    if (!isSchoolId(requestedSchool)) redirect("/start");
+    if (!isSchoolId(requestedSchool)) redirect("/stem-majors");
     schoolId = requestedSchool;
   } else if (requestedMajor && getSchoolMajorRecord("clemson", requestedMajor)) {
     schoolId = "clemson";
+  } else if (requestedMajor) {
+    redirect("/stem-majors");
   } else {
-    redirect("/start");
+    return <MajorsSchoolChooser />;
   }
 
   if (requestedMajor && !getSchoolMajorRecord(schoolId, requestedMajor)) {

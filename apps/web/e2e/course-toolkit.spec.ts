@@ -80,8 +80,7 @@ test("the current campuses and chapter request are discoverable", async ({ page 
   await expect(page.getByRole("link", { name: "Start a campus chapter" })).toBeVisible();
 
   await page.goto("/schools/penn-state");
-  await expect(page.getByRole("heading", { name: "Penn State University" })).toBeVisible();
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expect(page).toHaveURL(/\/start$/);
 
   await page.goto("/chapters/new");
   await expect(page.getByRole("heading", { level: 1, name: "Build Your Own Chapter" })).toBeVisible();

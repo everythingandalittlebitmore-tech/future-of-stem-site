@@ -1,6 +1,6 @@
-import { SchoolResourceHubPage } from "@/components/resources/school-resource-hub-page";
-import { schoolHubs } from "@/lib/public-site/content";
+import { permanentRedirect } from "next/navigation";
 
-export default function PennStateSchoolPage() {
-  return <SchoolResourceHubPage hub={schoolHubs["penn-state"]} />;
+// Penn State is not a Future of STEM chapter. Old links go to Find your campus.
+export default function PennStateRedirect() {
+  permanentRedirect("/start");
 }

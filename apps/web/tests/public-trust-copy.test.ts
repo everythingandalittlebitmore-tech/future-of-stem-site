@@ -45,8 +45,6 @@ describe("public trust copy", () => {
     expect(campusSupportCopy).toEqual({
       clemson:
         "Clemson tools are available now. Future of STEM reviews questions and routes them to a verified campus responder when one is available.",
-      "penn-state":
-        "Penn State tools are available now. Until verified Penn State responders join, the Future of STEM founding team reviews questions.",
       "umass-lowell":
         "UMass Lowell tools are available now. Verified local responders are still being recruited, so the founding team reviews questions.",
     });

@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 
 const schools = [
   { id: "clemson", hub: "/schools/clemson", count: 39, major: "computer-science", heading: "Computer Science at Clemson" },
-  { id: "penn-state", hub: "/schools/penn-state", count: 83, major: "nursing", heading: "Nursing at Penn State" },
   { id: "umass-lowell", hub: "/schools/umass-lowell", count: 28, major: "plastics-engineering", heading: "Plastics Engineering at UMass Lowell" },
 ] as const;
 
@@ -18,7 +17,7 @@ async function revealAllMajors(page: import("@playwright/test").Page) {
 test("each campus hub opens only its own Major Discovery directory", async ({ page }) => {
   for (const school of schools) {
     await page.goto(school.hub);
-    await page.getByRole("link", { name: school.id === "penn-state" ? /Major Discovery/ : "Explore STEM majors" }).first().click();
+    await page.getByRole("link", { name: "Explore STEM majors" }).first().click();
     await expect(page).toHaveURL(`/stem-majors?school=${school.id}`);
     await expect(page.getByRole("heading", { level: 1, name: "Major Discovery" })).toBeVisible();
     await revealAllMajors(page);
@@ -60,31 +59,43 @@ test("representative guides preserve the approved template at every school", asy
 });
 
 test("school and major query state survives history and invalid values", async ({ page }) => {
-  await page.goto("/stem-majors?school=penn-state");
+  await page.goto("/stem-majors?school=umass-lowell");
   await revealAllMajors(page);
-  await page.locator('main a[href="/stem-majors?school=penn-state&major=nursing"]').click();
-  await expect(page).toHaveURL(/school=penn-state&major=nursing/);
+  await page.locator('main a[href="/stem-majors?school=umass-lowell&major=nursing"]').click();
+  await expect(page).toHaveURL(/school=umass-lowell&major=nursing/);
   await page.goBack();
-  await expect(page).toHaveURL(/school=penn-state/);
+  await expect(page).toHaveURL(/school=umass-lowell/);
 
   await page.goto("/stem-majors?school=umass-lowell&major=not-a-major");
   await expect(page).toHaveURL(/\/stem-majors\?school=umass-lowell$/);
   await expect(page.getByText("28 of 28 majors", { exact: true })).toBeVisible();
 
   await page.goto("/stem-majors?school=not-a-school");
-  await expect(page).toHaveURL(/\/start$/);
-  await expect(page.getByRole("heading", { level: 1, name: "Find your campus" })).toBeVisible();
+  await expect(page).toHaveURL(/\/stem-majors$/);
+  await expect(page.getByRole("navigation", { name: "Choose a school" })).toBeVisible();
+
+  await page.goto("/stem-majors?school=penn-state");
+  await expect(page).toHaveURL(/\/stem-majors$/);
 });
 
-test("unscoped traffic chooses a campus while legacy Clemson guides remain compatible", async ({ page }) => {
+test("unscoped traffic chooses a school while legacy Clemson guides remain compatible", async ({ page }) => {
   await page.goto("/stem-majors");
-  await expect(page).toHaveURL(/\/start$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Major Discovery" })).toBeVisible();
+  const chooser = page.getByRole("navigation", { name: "Choose a school" });
+  await expect(chooser.getByRole("link")).toHaveCount(2);
+  await expect(chooser.getByRole("link", { name: /Clemson University\s*39 majors/ })).toHaveAttribute("href", "/stem-majors?school=clemson");
+  await expect(chooser.getByRole("link", { name: /University of Massachusetts Lowell\s*28 majors/ })).toHaveAttribute("href", "/stem-majors?school=umass-lowell");
+  await expect(page.getByText("Majors for MCPHS Boston and CU Boulder aren't listed yet.")).toBeVisible();
 
   await page.goto("/stem-majors?major=computer-science");
   await expect(page.getByRole("heading", { level: 1, name: "Computer Science at Clemson" })).toBeVisible();
+  const contents = page.getByRole("navigation", { name: "On this page" });
+  await expect(contents.getByRole("link")).toHaveText(["About this major", "Careers and pay", "Before you choose", "Sources"]);
+  await contents.getByRole("link", { name: "Before you choose" }).click();
+  await expect(page.getByRole("heading", { name: "Before You Choose" })).toBeInViewport();
 
   await page.goto("/stem-majors?major=not-a-real-major");
-  await expect(page).toHaveURL(/\/start$/);
+  await expect(page).toHaveURL(/\/stem-majors$/);
 });
 
 test("mobile filters collapse after a category is selected", async ({ page }) => {
@@ -103,7 +114,7 @@ test("mobile filters collapse after a category is selected", async ({ page }) =>
 test("small screens do not overflow and retain both opening actions", async ({ page }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/stem-majors?school=penn-state&major=nursing");
+    await page.goto("/stem-majors?school=umass-lowell&major=nursing");
     await expect(page.getByRole("link", { name: "Ask about Nursing" })).toBeVisible();
     await expect(page.getByRole("link", { name: "View degree requirements" })).toBeVisible();
     const overflows = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -252,8 +263,8 @@ test("Clemson career and related-major links open useful specific destinations",
 });
 
 test("school-aware Ask tracks remain explicit", async ({ page }) => {
-  await page.goto("/stem-majors?school=penn-state&major=nursing");
-  await expect(page.getByRole("link", { name: "Ask about Nursing" })).toHaveAttribute("href", "/ask?school=penn-state&major=Nursing&track=Nursing&source=major-discovery");
+  await page.goto("/stem-majors?school=umass-lowell&major=nursing");
+  await expect(page.getByRole("link", { name: "Ask about Nursing" })).toHaveAttribute("href", "/ask?school=umass-lowell&major=Nursing&track=Nursing&source=major-discovery");
 
   await page.goto("/stem-majors?school=clemson&major=agribusiness");
   await expect(page.getByRole("link", { name: "Ask about Agribusiness" })).toHaveAttribute("href", "/ask?school=clemson&major=Agribusiness&track=Agriculture%20and%20food%20systems&source=major-discovery");

@@ -43,20 +43,22 @@ const expectedRoutes = [
     reviewedAt: "2026-07-24",
   },
   {
-    path: "/schools/penn-state",
-    title: "Penn State STEM Student Hub | Future of STEM",
-    description: "Development preview for future Penn State resources.",
-    indexable: false,
-    sitemap: false,
-    reviewedAt: "2026-07-24",
+    path: "/schools/mcphs",
+    title: "Future of STEM at MCPHS Boston",
+    description: "Join the Future of STEM chapter at MCPHS Boston or request a free presentation for your high school class.",
+    reviewedAt: "2026-12-20",
   },
   {
     path: "/schools/umass-lowell",
-    title: "UMass Lowell STEM Student Hub | Future of STEM",
-    description: "Development preview for future UMass Lowell resources.",
-    indexable: false,
-    sitemap: false,
+    title: "Future of STEM at UMass Lowell",
+    description: "Join the Future of STEM chapter at UMass Lowell or request a free presentation for your high school class.",
     reviewedAt: "2026-07-24",
+  },
+  {
+    path: "/schools/cu-boulder",
+    title: "Future of STEM at CU Boulder",
+    description: "Join the Future of STEM chapter at CU Boulder or request a free presentation for your high school class.",
+    reviewedAt: "2026-12-20",
   },
   {
     path: "/chapters/new",
@@ -145,10 +147,10 @@ function sourceFiles(target: string): string[] {
 }
 
 describe("public route registry and metadata", () => {
-  it("keeps the exact 14-route public canonical registry", () => {
+  it("keeps the exact 17-route public canonical registry", () => {
     const indexableRoutes = siteRouteDefinitions.filter((route) => route.indexable && route.sitemap);
 
-    expect(indexableRoutes).toHaveLength(14);
+    expect(indexableRoutes).toHaveLength(17);
     expect(indexableRoutes.map((route) => route.path)).toEqual(expectedPaths);
     expect(indexableRoutes.map((route) => route.canonicalPath)).toEqual(expectedPaths);
     expect(canonicalRoutes).toEqual(expectedPaths);
@@ -223,7 +225,7 @@ describe("public discovery endpoints", () => {
   it("publishes exact robots, sitemap, host, and crawler rules", () => {
     expect(robots()).toEqual({
       rules: [
-        { userAgent: "*", allow: "/", disallow: ["/stem-majors/design-lab", "/workspace/print/", "/schools/penn-state", "/schools/umass-lowell"] },
+        { userAgent: "*", allow: "/", disallow: ["/stem-majors/design-lab", "/workspace/print/"] },
         { userAgent: "GPTBot", disallow: "/" },
         { userAgent: "Google-Extended", disallow: "/" },
         { userAgent: "OAI-SearchBot", allow: "/" },
@@ -257,7 +259,6 @@ describe("public discovery endpoints", () => {
     );
     expect(body).not.toMatch(/\/stem-majors\/[^/\s]+/u);
     expect(body).not.toContain("/schools/penn-state");
-    expect(body).not.toContain("/schools/umass-lowell");
   });
 });
 

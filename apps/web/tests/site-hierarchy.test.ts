@@ -13,6 +13,7 @@ describe("site hierarchy", () => {
       "/schools/clemson",
       "/chapters/new",
       "/presentations",
+      "/stem-majors",
       "/ask",
       "/resources/classes",
       "/tools/semester-command-center",
@@ -36,9 +37,9 @@ describe("site hierarchy", () => {
       { label: "Home", href: "/" },
       { label: "Find your campus", href: "/start" },
     ]);
-    expect(schoolParentHierarchy("penn-state", "Penn State").at(-1)).toEqual({
-      label: "Penn State",
-      href: "/schools/penn-state",
+    expect(schoolParentHierarchy("mcphs", "MCPHS Boston").at(-1)).toEqual({
+      label: "MCPHS Boston",
+      href: "/schools/mcphs",
     });
   });
 

@@ -128,7 +128,7 @@ test("Major Discovery distinguishes registered sources, empty sources, and inval
   await expect(page.getByRole("heading", { name: "Career preparation" })).toBeVisible();
 
   await page.goto("/stem-majors?major=not-a-real-major");
-  await expect(page.getByRole("heading", { level: 1, name: "Find your campus" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Choose a school" })).toBeVisible();
 });
 
 test("Major Discovery puts the Ask action first and keeps laptop actions above the fold", async ({ page }) => {

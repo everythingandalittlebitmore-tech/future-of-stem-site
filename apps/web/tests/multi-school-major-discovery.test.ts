@@ -17,15 +17,6 @@ import {
 } from "@/content/school-major-directory";
 
 const wordCount = (value: string) => value.trim().split(/\s+/).length;
-const closedPennStateCampuses = [
-  "DuBois",
-  "Fayette",
-  "New Kensington",
-  "Mont Alto",
-  "Shenango",
-  "Wilkes-Barre",
-  "York",
-];
 
 const expectedClemsonMajorsByCollege = {
   "College of Agriculture, Forestry and Life Sciences": [
@@ -79,9 +70,8 @@ const expectedClemsonMajorsByCollege = {
 describe("three-school Major Discovery inventory", () => {
   it("contains the reviewed official inventory totals", () => {
     expect(schoolMajorDirectoryBySchool.clemson).toHaveLength(39);
-    expect(schoolMajorDirectoryBySchool["penn-state"]).toHaveLength(83);
     expect(schoolMajorDirectoryBySchool["umass-lowell"]).toHaveLength(28);
-    expect(schoolMajorDirectory).toHaveLength(150);
+    expect(schoolMajorDirectory).toHaveLength(67);
   });
 
   it("matches Clemson's 2026-27 official college affiliations and direct degree links", () => {
@@ -160,7 +150,7 @@ describe("three-school Major Discovery inventory", () => {
     expect(new Set(requirementUrls)).toHaveLength(requirementUrls.length);
     expect(getSchoolMajorRecord("clemson", "environmental-engineering")?.officialName).toBe("Environmental Engineering");
     expect(getSchoolMajorRecord("clemson", "geology")?.credential).toBe("B.S.");
-    for (const schoolId of ["penn-state", "umass-lowell"] as const) {
+    for (const schoolId of ["umass-lowell"] as const) {
       expect(schoolMajorDirectoryBySchool[schoolId].every((record) => !record.variants.some((variant) => variant.requirementsUrl.includes("catalog.clemson.edu")))).toBe(true);
     }
   });
@@ -201,7 +191,7 @@ describe("three-school Major Discovery inventory", () => {
 
     expect(studyCopy).toHaveLength(39);
     expect(realityCopy).toHaveLength(39);
-    for (const schoolId of ["penn-state", "umass-lowell"] as const) {
+    for (const schoolId of ["umass-lowell"] as const) {
       for (const record of schoolMajorDirectoryBySchool[schoolId]) expect(buildMajorDiscoveryPresentation(record).studentLens, record.key).toBeUndefined();
     }
   });
@@ -254,10 +244,9 @@ describe("three-school Major Discovery inventory", () => {
     expect(relatedHrefs).toHaveLength(117);
   });
 
-  it("removes Penn State campuses that are not accepting new students", () => {
-    const campuses = schoolMajorDirectoryBySchool["penn-state"].flatMap((record) => record.locations);
-    for (const campus of closedPennStateCampuses) expect(campuses).not.toContain(campus);
-    expect(getSchoolMajorRecord("penn-state", "surveying-engineering")).toBeUndefined();
+  it("lists majors only for schools with a Future of STEM chapter", () => {
+    expect(Object.keys(schoolMajorDirectoryBySchool).sort()).toEqual(["clemson", "umass-lowell"]);
+    expect(schoolMajorDirectory.some((record) => (record.schoolId as string) === "penn-state")).toBe(false);
   });
 
   it("preserves legacy Clemson query ids while adding the school parameter", () => {
