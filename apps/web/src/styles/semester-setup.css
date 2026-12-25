@@ -110,6 +110,7 @@
   box-shadow: 0 0 0 4px var(--mint-2);
 }
 .fos-semester-setup fieldset {
+  min-width: 0;
   margin-top: 26px;
 }
 .fos-semester-setup legend {
@@ -118,7 +119,7 @@
 }
 .fos-semester-setup .choices {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
   gap: 10px;
 }
 .fos-semester-setup .choice {

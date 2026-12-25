@@ -1,0 +1,120 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { pages } from "../src/lib/site";
+
+const addresses = [...pages.map((page) => page.path), "/majors/clemson/computer-science", "/majors/umass-lowell/plastics-engineering", "/majors/clemson/bioengineering"];
+
+for (const address of addresses) {
+  test(`${address} loads cleanly, fits, and passes accessibility checks`, async ({ page }) => {
+    const problems: string[] = [];
+    page.on("pageerror", (error) => problems.push(error.message));
+    page.on("console", (message) => { if (message.type() === "error") problems.push(message.text()); });
+    const response = await page.goto(address);
+    expect(response?.status()).toBe(200);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator("main")).toHaveCount(1);
+    expect(await page.title()).toContain("Future of STEM");
+    // Load everything further down before measuring.
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((done) => setTimeout(done, 30)); } });
+    expect(await page.evaluate(() => [...document.images].filter((image) => image.complete && !image.naturalWidth).map((image) => image.currentSrc))).toEqual([]);
+    for (const width of [320, 360, 390, 768, 1280, 1536]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `sideways scroll at ${width}`).toBeLessThanOrEqual(0);
+    }
+    // A picture request cut off halfway can leave `next start` stuck on that picture. Vercel resizes pictures itself, so this is only for local runs.
+    await page.waitForLoadState("networkidle");
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+    expect(violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target).join(", ")}`)).toEqual([]);
+    expect(problems).toEqual([]);
+  });
+}
+
+test("the page not found screen helps people back", async ({ page }) => {
+  expect((await page.goto("/no-such-page"))?.status()).toBe(404);
+  await page.getByRole("link", { name: "Go to the home page" }).click();
+  await expect(page).toHaveURL("/");
+  expect((await page.request.get("/schools/penn-state", { maxRedirects: 0 })).status()).toBe(308);
+  expect((await page.request.get("/majors/clemson/nothing")).status()).toBe(404);
+});
+
+test("old links land on the new pages", async ({ request }) => {
+  for (const [from, to] of [
+    ["/presentations", "/request"], ["/start", "/#chapters"], ["/stem-majors", "/majors"], ["/stem-majors/computer-science", "/majors/clemson/computer-science"],
+    ["/stem-majors?school=umass-lowell&major=plastics-engineering", "/majors/umass-lowell/plastics-engineering"], ["/resources/classes", "/tools/class-help"],
+    ["/tools/semester-command-center?school=uml", "/tools/semester-setup?school=uml"], ["/tools/grade-planner", "/tools"], ["/tools/registration", "/tools"],
+  ]) {
+    const response = await request.get(from, { maxRedirects: 0 });
+    expect([307, 308], from).toContain(response.status());
+    expect(response.headers().location.replace(/([?&])(school|major)=[a-z-]+(?=&|$)/g, (part) => (to.includes("?") ? part : "")), from).toBe(to);
+  }
+});
+
+test("the phone menu opens, closes with Escape, and goes places", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "Phones only");
+  await page.goto("/request");
+  const menu = page.getByRole("button", { name: "Open menu" });
+  await menu.click();
+  await expect(page.getByRole("link", { name: "Start a chapter" }).first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await menu.click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Majors" }).click();
+  await expect(page).toHaveURL("/majors");
+  await expect(page.getByRole("button", { name: "Open menu" })).toHaveAttribute("aria-expanded", "false");
+});
+
+test("home leads a teacher to the form in one tap", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("[data-hero-action]").getByRole("link", { name: "Request a talk" }).click();
+  await expect(page).toHaveURL("/request");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Request");
+});
+
+test("the skip link goes to the page", async ({ page, isMobile }) => {
+  test.skip(isMobile, "No keyboard");
+  await page.goto("/majors");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+});
+
+test("majors can be found by the words a student would use, and the search survives the back button", async ({ page }) => {
+  await page.goto("/majors");
+  const search = page.getByRole("searchbox");
+  for (const [words, major] of [["coding", "Computer Science"], ["doctor", "Biological Sciences"], ["bridges", "Civil Engineering"]]) {
+    await search.fill(words);
+    await expect(page.locator("main").getByRole("link", { name: major }).first(), words).toBeVisible();
+  }
+  await search.fill("coding");
+  await page.locator("main").getByRole("link", { name: "Computer Science" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Computer Science");
+  await page.goBack();
+  await expect(search).toHaveValue("coding");
+  await search.fill("zzzz");
+  await expect(page.locator("main")).toContainText("zzzz");
+});
+
+test("classes can be found by number, however it's typed", async ({ page }) => {
+  await page.goto("/tools/class-help");
+  for (const typed of ["CH 1010", "ch1010", "chem 1010", "General Chemistry"]) {
+    await page.getByRole("searchbox").fill(typed);
+    await expect(page.locator(".rows > li"), typed).toHaveCount(1);
+    await expect(page.locator(".rows")).toContainText("CH 1010");
+  }
+  await page.getByRole("searchbox").fill("underwater basket weaving");
+  await expect(page.getByRole("heading", { name: /We don’t have/ })).toBeVisible();
+});
+
+test("downloads are real files", async ({ request }) => {
+  for (const file of ["grade-calculator-template", "combined-syllabus-template", "semester-setup-pack", "student-semester-toolkit", "class-calendar-csv", "exam-calendar-csv", "study-reminders-csv"]) {
+    const response = await request.get(`/tools/download/${file}`);
+    expect(response.ok(), file).toBe(true);
+    expect(response.headers()["content-disposition"]).toContain("attachment;");
+    expect((await response.body()).length, file).toBeGreaterThan(50);
+  }
+  for (const file of ["registration-planner", "constructor", "__proto__"]) {
+    expect((await request.get(`/tools/download/${file}`, { maxRedirects: 0 })).headers().location, file).toContain("/tools");
+  }
+});

@@ -1,5 +1,7 @@
 import { absoluteUrl, publicPages } from "@/lib/site";
 
+export const dynamic = "force-static";
+
 export function GET() {
   const body = `# Future of STEM
 

@@ -420,7 +420,7 @@
   font-weight: 600;
 }
 .p-major .pay-line dd {
-  font: 800 clamp(38px, 8.4vw, 116px) / 1 var(--display);
+  font: 800 clamp(28px, 9.7vw, clamp(38px, 8.4vw, 116px)) / 1 var(--display);
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
 }
