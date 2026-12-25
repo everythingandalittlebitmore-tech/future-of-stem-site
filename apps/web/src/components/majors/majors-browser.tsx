@@ -59,6 +59,7 @@ export function MajorsBrowser({ school, schools, majors }: { school: School; sch
       }
     };
     read(input.current?.value);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only known in the browser
     setReady(true);
     const back = () => {
       opened.current = false;

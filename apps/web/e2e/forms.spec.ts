@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const forms = {
-  request: { path: "/request", send: "Send request", sent: "Request sent", fill: { "Your name": "Ms. Test", "Email": "teacher@example.org", "School, town and state": "Example High School, Greenville" } },
+  request: { path: "/request", send: "Send request", sent: "Request sent", fill: { "Your name": "Ms. Test", "Email": "teacher@example.org", "School and town": "Example High School, Greenville" } },
   start: { path: "/chapters/new", send: "Send to Niels", sent: "Sent to Niels", fill: { "Your name": "Sam Test", "Email": "sam@example.edu", "Your college": "Example College" } },
   ask: { path: "/ask", send: "Send question", sent: "Got it", fill: { "Your question": "What is statics like?", "Email for the answer": "kid@example.com" } },
 } as const;
@@ -83,7 +83,7 @@ test("a refresh or the back button loses nothing", async ({ page }) => {
   await expect(page.getByLabel("Your name")).toHaveValue("Ms. Test");
   await page.goto("/majors");
   await page.goBack();
-  await expect(page.getByLabel("School, town and state")).toHaveValue("Example High School, Greenville");
+  await expect(page.getByLabel("School and town")).toHaveValue("Example High School, Greenville");
 });
 
 test("a bad address is caught when they leave the box, and clears as they fix it", async ({ page }) => {
@@ -182,4 +182,32 @@ test("the whole form works from the keyboard", async ({ page, isMobile }) => {
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Request sent" })).toBeFocused();
   expect(sent).toHaveLength(1);
+});
+
+test("each chapter's page asks for a talk with its own college picked", async ({ page }) => {
+  for (const [chapter, college] of [["clemson", "Clemson University"], ["mcphs", "MCPHS"], ["umass-lowell", "UMass Lowell"], ["cu-boulder", "CU Boulder"]]) {
+    await page.goto(`/schools/${chapter}`);
+    for (const link of await page.getByRole("link", { name: "Request a talk", includeHidden: true }).all()) expect(await link.getAttribute("href"), chapter).toBe(`/request?college=${chapter}`);
+    await page.locator("[data-hero-action]").getByRole("link", { name: "Request a talk" }).click();
+    await expect(page.getByRole("radio", { name: college }), chapter).toBeChecked();
+  }
+  // It can be changed, and it isn't picked for anyone who comes from somewhere else.
+  await page.getByRole("radio", { name: "None of these" }).check();
+  await expect(page.getByRole("radio", { name: "CU Boulder" })).not.toBeChecked();
+});
+
+test("the college is sent when it's picked, and isn't needed", async ({ page }) => {
+  const sent = await answer(page, () => ok);
+  await page.goto("/request");
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  await fill(page, forms.request.fill);
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByRole("heading", { name: "Request sent" })).toBeVisible();
+  expect(sent[0].college ?? "").toBe("");
+  await page.locator(".after button").click();
+  await fill(page, forms.request.fill);
+  await page.getByRole("radio", { name: "UMass Lowell" }).check();
+  await page.getByRole("button", { name: "Send request" }).click();
+  await expect(page.locator(".sent")).toContainText("UMass Lowell");
+  expect(sent[1]).toMatchObject({ kind: "talk", college: "umass-lowell" });
 });

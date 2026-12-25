@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { pages } from "../src/lib/site";
 
-const addresses = [...pages.map((page) => page.path), "/majors/clemson/computer-science", "/majors/umass-lowell/plastics-engineering", "/majors/clemson/bioengineering"];
+const addresses = [...pages.map((page) => page.path), "/majors/clemson/computer-science", "/majors/umass-lowell/plastics-engineering", "/majors/clemson/bioengineering", "/majors/mcphs/pharmacy", "/majors/cu-boulder/statistics-and-data-science", "/majors?compare=civil-engineering,electrical-engineering,bioengineering"];
 
 for (const address of addresses) {
   test(`${address} loads cleanly, fits, and passes accessibility checks`, async ({ page }) => {
@@ -42,6 +42,7 @@ test("old links land on the new pages", async ({ request }) => {
   for (const [from, to] of [
     ["/presentations", "/request"], ["/start", "/#chapters"], ["/stem-majors", "/majors"], ["/stem-majors/computer-science", "/majors/clemson/computer-science"],
     ["/stem-majors?school=umass-lowell&major=plastics-engineering", "/majors/umass-lowell/plastics-engineering"], ["/resources/classes", "/tools/class-help"],
+    ["/stem-majors?school=umass-lowell", "/majors/umass-lowell"], ["/majors?school=mcphs", "/majors/mcphs"], ["/majors/clemson", "/majors"],
     ["/tools/semester-command-center?school=uml", "/tools/semester-setup?school=uml"], ["/tools/grade-planner", "/tools"], ["/tools/registration", "/tools"],
   ]) {
     const response = await request.get(from, { maxRedirects: 0 });
@@ -90,11 +91,59 @@ test("majors can be found by the words a student would use, and the search survi
   }
   await search.fill("coding");
   await page.locator("main").getByRole("link", { name: "Computer Science" }).first().click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Computer Science");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Computer Science at Clemson");
   await page.goBack();
   await expect(search).toHaveValue("coding");
   await search.fill("zzzz");
   await expect(page.locator("main")).toContainText("zzzz");
+});
+
+test("going back from a guide returns to the same card, with the same filters", async ({ page }) => {
+  await page.goto("/majors");
+  await page.getByRole("button", { name: /Show 12 more/ }).click();
+  const card = page.locator(".card", { hasText: "Genetics" });
+  await card.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => window.scrollY);
+  await card.click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Genetics at Clemson");
+  await page.getByRole("link", { name: "All Clemson majors" }).click();
+  await expect(page.locator(".card")).toHaveCount(24);
+  await expect.poll(() => page.evaluate((at) => Math.abs(window.scrollY - at), before)).toBeLessThan(40);
+});
+
+test("comparing stays out of sight until someone asks, then takes two or three", async ({ page }) => {
+  await page.goto("/majors/cu-boulder");
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  await page.getByRole("button", { name: "Compare majors" }).click();
+  const go = page.getByRole("button", { name: "Compare", exact: true });
+  await page.getByRole("checkbox", { name: "Compare Chemistry" }).check();
+  await expect(go).toBeDisabled();
+  await page.getByRole("checkbox", { name: "Compare Biochemistry" }).check();
+  await page.getByRole("checkbox", { name: "Compare Civil Engineering" }).check();
+  await expect(page.getByRole("checkbox", { name: "Compare Computer Science" })).toBeDisabled();
+  await go.click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  await expect(page.getByRole("table")).toContainText("$75,000");
+  await page.goBack();
+  await expect(page.getByText("3 picked")).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByRole("checkbox")).toHaveCount(0);
+});
+
+test("every email address opens an email with its subject filled in", async ({ page }) => {
+  for (const { path } of pages) {
+    await page.goto(path);
+    const loose = await page.evaluate(() => {
+      const found: string[] = [];
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) {
+        const parent = walk.currentNode.parentElement!;
+        if (/[\w.]+@[\w.]+\.\w+/.test(walk.currentNode.textContent!) && !parent.closest("a[href^='mailto:'][href*='subject='], script, noscript")) found.push(walk.currentNode.textContent!);
+      }
+      return found;
+    });
+    expect(loose, path).toEqual([]);
+  }
 });
 
 test("classes can be found by number, however it's typed", async ({ page }) => {

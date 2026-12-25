@@ -24,7 +24,7 @@ export default function ToolsPage() {
           <div className="copy">
             <h1 className="h1">Tools</h1>
             <h2 className="h2">Set up your whole semester at once</h2>
-            <p>Give ChatGPT your schedule and syllabi with our templates, and get back a calendar, one combined syllabus and a grade calculator. It’s free, and you don’t need an account with us.</p>
+            <p>Give ChatGPT your schedule and syllabi with our templates. You get a calendar, one combined syllabus and a grade calculator.</p>
             <div data-hero-action><Link className="btn" href="/tools/semester-setup">Open Semester Setup</Link></div>
           </div>
           <div className="papers">
@@ -39,7 +39,7 @@ export default function ToolsPage() {
         <div className="wrap">
           <div className="head">
             <h2 className="h2">Get help in a Clemson class</h2>
-            <p className="lead">Free notes, videos and practice problems for {classHelp.length} classes, plus where to find a tutor.</p>
+            <p className="lead">Free help for {classHelp.length} classes, plus where to find a tutor.</p>
           </div>
           <ul className="codes">
             {classHelp.slice(0, 12).map((item) => <li key={item.code}><Link href={`/tools/class-help?q=${encodeURIComponent(item.code.split(" / ")[0])}`}><b>{item.code}</b><span>{item.title}</span></Link></li>)}

@@ -5,7 +5,7 @@
 export interface ClassHelp {
   code: string;
   title: string;
-  /** What the class covers, in a few topics. */
+  /** What the class covers. Only for search: students know their classes, so the page doesn't repeat it. */
   covers: string;
   year: 1 | 2 | 3 | 4;
   /** Extra words people search with. */

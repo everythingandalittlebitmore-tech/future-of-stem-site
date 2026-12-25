@@ -15,7 +15,6 @@ function Rows({ classes, level: Heading }: { classes: readonly ClassHelp[]; leve
         <li key={item.code}>
           <div className="what">
             <Heading><b>{item.code}</b> {item.title}</Heading>
-            <p>{item.covers}</p>
           </div>
           <ul className="links">
             {item.links.map((link) => (

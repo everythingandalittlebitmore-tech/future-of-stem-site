@@ -1,5 +1,6 @@
 import { RequestScreen } from "@/components/forms/request-screen";
 import { ClassPeriod } from "@/components/site/class-period";
+import { OrionMark } from "@/components/site/orion-mark";
 import { SitePage } from "@/components/site/page";
 import { metadataFor } from "@/lib/site";
 import "@/styles/screen.css";
@@ -12,6 +13,7 @@ export default function RequestPage() {
       <RequestScreen>
         <p>You need a TV or projector we can plug a laptop into.</p>
         <ClassPeriod />
+        <OrionMark id="request" />
       </RequestScreen>
     </SitePage>
   );

@@ -21,7 +21,7 @@ export const majorNotes: Record<string, MajorNotes> = {
     ask: ["Do you like explaining things as much as learning them?", "Can you see yourself teaching, in a school or out in the community?"],
   },
   "agricultural-mechanization-business": {
-    know: "It’s not all engineering and it’s not all business. Look at the required classes to see how they split it.",
+    know: "It’s part engineering and part business. Look at the required classes to see how they split it.",
     ask: ["Are you into machinery and how a farm actually runs?", "Would you rather fix production problems than go deep on one kind of engineering?"],
   },
   "animal-veterinary-sciences": {
@@ -109,7 +109,7 @@ export const majorNotes: Record<string, MajorNotes> = {
     ask: ["Are you okay with problems you can’t see or touch?", "Power, controls, signals: does one of those sound like you?"],
   },
   "environmental-engineering": {
-    know: "It’s not the same as environmental science. There’s more design and math, and some people go on to get an engineering license.",
+    know: "There’s more design and math here than in environmental science. Some people go on to get an engineering license.",
     ask: ["Do you want to design the fix, not only study the problem?", "Are you okay with rules and permits being part of the job?"],
   },
   geology: {
@@ -117,7 +117,7 @@ export const majorNotes: Record<string, MajorNotes> = {
     ask: ["Do you want field trips to count as class?", "Would you like a job that moves you around?"],
   },
   "industrial-engineering": {
-    know: "It’s about systems, not one product, so you’ll work with numbers and with the people inside the process.",
+    know: "You work on whole systems, so expect a lot of numbers and a lot of talking to the people inside the process.",
     ask: ["Do slow lines and bad layouts bother you?", "Do you like data and people about equally?"],
   },
   "materials-science-engineering": {
@@ -173,7 +173,7 @@ export const majorNotes: Record<string, MajorNotes> = {
     ask: ["Do you like probability more than most of your friends do?", "Could you study for big exams alongside your classes?"],
   },
   "applied-artificial-intelligence-and-data-science": {
-    know: "A big part of it is checking a model for mistakes and for harm, not only building one.",
+    know: "A big part of it is checking a model for mistakes and for harm after you build it.",
     ask: ["Do you want to know how AI works, not just use it?", "Are you okay with a lot of math and code?"],
   },
   "applied-biomedical-sciences": {

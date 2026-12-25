@@ -38,6 +38,9 @@ const usefulness = (rating: number) => feedbackChoices.find((choice) => Number(c
 
 const chapterFor = (college?: string) => chapters.find((chapter) => chapter.id === college);
 
+/** The answer to "What college are you closest to?", in words. */
+export const closestCollege = (college: string) => chapterFor(college)?.college ?? (college ? "None of these" : "Not picked");
+
 /** Starts with the college, so requests sort themselves by chapter in an inbox. */
 export const talkSubject = (school: string, college?: string) => `${[chapterFor(college)?.short, "Talk request"].filter(Boolean).join(" ").replace(/ Talk/, " talk")}${school ? `: ${school}` : ""}`;
 
@@ -82,7 +85,7 @@ function subjectFor(payload: ContactPayload) {
 
 function rowsFor(payload: ContactPayload): [label: string, value: string][] {
   switch (payload.kind) {
-    case "talk": return [["Name", payload.name], ["Email", payload.email], ["School", payload.school], ["Closest college", chapterFor(payload.college)?.college ?? (payload.college ? "None of these" : "Not picked")], ["Anything else", payload.note || "Left blank"]];
+    case "talk": return [["Name", payload.name], ["Email", payload.email], ["School", payload.school], ["Closest college", closestCollege(payload.college)], ["Anything else", payload.note || "Left blank"]];
     case "chapter": return [["Name", payload.name], ["Email", payload.email], ["College", payload.school], ["Message", payload.note || "Left blank"]];
     case "question": return [["Question", payload.question], ["Major", payload.major || "Not picked"], ["Email", payload.email]];
     case "feedback": return [["Useful?", `${usefulness(payload.rating)} (${payload.rating} out of 5)`], ["What they wrote", payload.feedback || "Left blank"], ["High school", payload.school || "Left blank"]];
@@ -104,7 +107,7 @@ export function buildEmail(payload: ContactPayload) {
     '<body style="margin:0;padding:24px;background:#ffffff;color:#16211f;font-family:Arial,Helvetica,sans-serif;"><div style="max-width:620px;margin:0 auto;">',
     corrected ? paragraph(corrected) : "",
     '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;">',
-    ...rows.map(([label, value]) => `<tr><td style="${cell}color:#47524f;white-space:nowrap;">${escapeHtml(label)}</td><td style="${cell}font-weight:600;">${escapeHtml(value).replaceAll("\n", "<br>")}</td></tr>`),
+    ...rows.map(([label, value]) => `<tr><td style="${cell}color:#47524f;white-space:nowrap;">${escapeHtml(label)}</td><td style="${cell}font-weight:600;">${label === "Email" ? `<a href="mailto:${escapeHtml(encodeURIComponent(value).replaceAll("%40", "@"))}" style="color:#006b63;">${escapeHtml(value)}</a>` : escapeHtml(value).replaceAll("\n", "<br>")}</td></tr>`),
     "</table>",
     `<p style="margin:18px 0 0;color:#47524f;font-size:15px;line-height:1.5;">${escapeHtml(how)}</p>`,
     ...(reply ? [

@@ -19,7 +19,7 @@ export function Lost({ title, line, children }: { title: string; line: string; c
         </g>
         <circle cx="590" cy="768" r="27" stroke="#83d7cf" strokeOpacity=".7" strokeWidth="2.5" strokeDasharray="5 7" />
         <path d="M612 748C668 702 752 690 806 622" stroke="#d9001b" strokeWidth="3" strokeDasharray="2 12" strokeLinecap="round" />
-        <circle className="stray" cx="822" cy="600" r="27" fill="#d9001b" stroke="#16211f" strokeWidth="4" />
+        <circle cx="822" cy="600" r="27" fill="#d9001b" stroke="#16211f" strokeWidth="4" />
       </svg>
       <div className="wrap">
         <h1 className="h1">{title}</h1>

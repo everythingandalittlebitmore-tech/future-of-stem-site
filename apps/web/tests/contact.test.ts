@@ -26,6 +26,21 @@ describe("the emails Niels gets", () => {
     expect(buildEmail(parse({ ...talk, name: "Dana Rivera" })).text).toContain("Hi Dana,");
   });
 
+  it("starts the subject with the college, and tells new chapters' teachers when visits start", () => {
+    const lowell = buildEmail(parse({ ...talk, college: "umass-lowell" }));
+    expect(lowell.subject).toBe("UMass Lowell talk request: Example High School, Greenville");
+    expect(lowell.replyTo).toBe("teacher@example.org");
+    expect(lowell.text).toContain("Closest college: UMass Lowell");
+    expect(lowell.text).toContain("Our Lowell chapter starts its visits in spring 2027.");
+    expect(lowell.html).toContain('<a href="mailto:teacher@example.org"');
+    const clemson = buildEmail(parse({ ...talk, college: "clemson" }));
+    expect(clemson.subject).toBe("Clemson talk request: Example High School, Greenville");
+    expect(clemson.text).not.toContain("spring 2027");
+    expect(buildEmail(parse({ ...talk, college: "none" })).text).toContain("Closest college: None of these");
+    expect(buildEmail(parse(talk)).text).toContain("Closest college: Not picked");
+    expect(contactPayloadSchema.safeParse({ ...talk, college: "penn-state" }).success).toBe(false);
+  });
+
   it("names each kind of message in the subject", () => {
     expect(buildEmail(parse(samples.chapter)).subject).toBe("Start a chapter: Example College");
     expect(buildEmail(parse(samples.question)).subject).toBe("Question: What is statics like?");

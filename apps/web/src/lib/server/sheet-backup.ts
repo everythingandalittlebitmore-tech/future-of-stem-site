@@ -1,5 +1,5 @@
 import "server-only";
-import type { ContactPayload } from "@/lib/public-site/contact";
+import { closestCollege, type ContactPayload } from "@/lib/public-site/contact";
 
 const TIMEOUT_MS = 6_000;
 
@@ -21,7 +21,7 @@ export async function saveToSheet(payload: Extract<ContactPayload, { kind: "talk
         name: payload.name,
         email: payload.email,
         school: payload.school,
-        message: payload.note,
+        message: payload.kind === "talk" && payload.college ? `Closest college: ${closestCollege(payload.college)}. ${payload.note}`.trim() : payload.note,
         emailStatus: status,
       }),
     });
