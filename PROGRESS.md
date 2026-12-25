@@ -31,10 +31,18 @@ Plan and mockups: approved by Niels on 24 December 2026. Work in `apps/web`. Nee
 - [x] Tools, Semester Setup, Class help
 - [x] Privacy, Page not found, error page, share picture, tab icon
 - [x] Old code removed, unit tests and docs updated
+- [x] 40 unit tests and 95 browser tests, at 320 to 1536 px, with accessibility checks on every page
+- [x] All four forms checked: empty, bad email, refresh, slow, double tap, failed send, sent, wrong address fixed
+- [x] Safari's engine: every page, a refresh halfway through the form, and a send
+- [x] Page weight: every page is 602 KB or less, scrolled to the end. On a slow phone the talk form is ready in about 2 seconds.
+- [x] Pushed. The Vercel preview builds from `final`.
 
 ## Next
 
-- [ ] Browser tests: forms, menu, search, keyboard, accessibility
-- [ ] Full check at five widths, slow connection, Safari's engine, page weight
-- [ ] Push, preview link, before and after pictures
-- [ ] After Niels adds the email key: ask him, then send one test to nielsr@clemson.edu
+- [ ] Niels adds `RESEND_API_KEY` in Vercel. Ask him, then send one test to nielsr@clemson.edu and check it arrives.
+- [ ] Before launch: verify futureofstem.site in Resend, set `FOS_FROM_EMAIL`, and connect the domain to the Vercel project that builds this repo. It isn't connected to `future-of-stem-redesign-test` today.
+- [ ] Optional: Google Sheet backup, a real photo of the MCPHS building, bigger campus photos.
+
+## Good to know
+
+- `next start` on a laptop can get stuck on a picture if a request for it is cut off halfway. Restarting fixes it. Vercel resizes pictures its own way, so the real site isn't affected.
