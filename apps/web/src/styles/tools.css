@@ -115,18 +115,15 @@
   border-top: 2px solid var(--ink);
 }
 .p-tools .codes a {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  padding: 13px 0;
+  display: grid;
+  gap: 2px;
+  padding: 12px 0 13px;
   border-bottom: 1px solid var(--line);
   text-decoration: none;
 }
 .p-tools .codes b {
-  flex: none;
-  width: 6.4em;
-  font: 700 19px/1.25 var(--display);
-  letter-spacing: -0.01em;
+  font: 800 24px/1.1 var(--display);
+  letter-spacing: -0.02em;
   color: var(--teal);
 }
 .p-tools .codes a:hover span {
@@ -134,6 +131,11 @@
   text-decoration-color: var(--gold);
   text-decoration-thickness: 3px;
   text-underline-offset: 6px;
+}
+@media (max-width: 767px) {
+  .p-tools .codes li:nth-child(n + 8) {
+    display: none;
+  }
 }
 @media (min-width: 768px) {
   .p-tools .help .head {
@@ -148,12 +150,10 @@
     margin: 48px 0 40px;
   }
   .p-tools .codes a {
-    flex-direction: column;
     gap: 4px;
     padding: 18px 0;
   }
   .p-tools .codes b {
-    width: auto;
     font-size: 30px;
     line-height: 1;
     letter-spacing: -0.02em;
@@ -175,7 +175,9 @@
   line-height: 1.95;
 }
 .p-tools .files .link {
-  font-weight: 550;
+  color: inherit;
+  font-weight: 450;
+  text-decoration-thickness: 1px;
 }
 
 /* Class help */
@@ -234,8 +236,31 @@
   min-height: 44px;
   font: 650 16px/1.2 var(--text);
 }
+.p-classes .year {
+  padding-top: 52px;
+}
+.p-classes .year > h2 {
+  font: 800 clamp(34px, 4.2vw, 56px) / 0.96 var(--display);
+  letter-spacing: -0.034em;
+}
+@media (min-width: 1100px) {
+  .p-classes .year {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+    padding-top: 76px;
+  }
+  .p-classes .year > h2 {
+    position: sticky;
+    top: calc(var(--bar) + 28px);
+  }
+  .p-classes .year .rows {
+    margin-top: 0;
+  }
+}
 .p-classes .rows {
-  margin-top: 10px;
+  margin-top: 14px;
   border-top: 2px solid var(--ink);
 }
 .p-classes .rows > li {
@@ -244,7 +269,8 @@
   padding: 26px 0 22px;
   border-bottom: 1px solid var(--line);
 }
-.p-classes .what h2 {
+.p-classes .what h2,
+.p-classes .what h3 {
   font: 700 22px/1.2 var(--display);
   letter-spacing: -0.014em;
 }
@@ -298,9 +324,9 @@
 }
 @media (min-width: 900px) {
   .p-classes .rows > li {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    gap: 64px;
-    padding: 34px 0 30px;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 48px;
+    padding: 32px 0 28px;
   }
   .p-classes .what b {
     font-size: 44px;

@@ -19,7 +19,7 @@ test("original workbook download contains exact reviewed bytes", async ({ page }
   // immediate pre-hydration click can be replaced as React attaches the
   // controller, especially on the slower mobile CI project.
   await expect(page.locator("#school")).toBeEnabled();
-  await page.getByText("Get the files individually, or see how to open the ZIP", { exact: true }).click();
+  await page.getByText("Trouble with the zip? Get the files one by one", { exact: true }).click();
   await expect(page.locator("details.download-help")).toHaveJSProperty("open", true);
   const downloadEvent = page.waitForEvent("download");
   await page.locator("#directGrades").click();

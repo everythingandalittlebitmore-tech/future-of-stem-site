@@ -13,9 +13,11 @@ export function settings(raw={}){
 }
 function needs(raw){const s=settings(raw);return {schedule:s.scope==='all'||s.scope==='calendar',syllabi:s.scope!=='calendar',starter:s.scope!=='calendar'};}
 export function initialSettings(search='',stored=null){let prefs={};try{const p=typeof stored==='string'?JSON.parse(stored):stored;if(p?.version===1)prefs=p;}catch{}const query=new URLSearchParams(search);const alias={clemson:'Clemson','penn-state':'Other',psu:'Other','umass-lowell':'UMass Lowell',uml:'UMass Lowell',other:'Other'};const school=query.get('school');if(school){const normalized=school.toLowerCase().replace(/[_ ]/g,'-');if(alias[normalized])prefs={...prefs,school:alias[normalized]};}if(Object.hasOwn(SCOPES,query.get('tool')))prefs={...prefs,scope:query.get('tool')};return settings({...upcomingTerm(),...prefs});}
+/** America/New_York reads as "Eastern Time". */
+function zoneName(zone){try{return new Intl.DateTimeFormat('en-US',{timeZone:String(zone).trim(),timeZoneName:'longGeneric'}).formatToParts(new Date()).find(part=>part.type==='timeZoneName').value;}catch{return String(zone||'choose one');}}
 function upcomingTerm(now=new Date()){const m=now.getMonth(),y=now.getFullYear();return m>=10?{term:'Spring',year:y+1}:m<=3?{term:'Spring',year:y}:m<=5?{term:'Summer',year:y}:{term:'Fall',year:y};}
 function preferenceRecord(raw){const s=settings(raw);return {version:1,school:s.school,term:s.term,year:s.year,timezone:s.timezone};}
-function settingErrors(raw){const errors={};if(!/^\d{4}$/.test(String(raw.year))||Number(raw.year)<2020||Number(raw.year)>2100)errors.year='Enter a year between 2020 and 2100.';try{if(!String(raw.timezone||'').trim())throw Error();new Intl.DateTimeFormat('en',{timeZone:String(raw.timezone).trim()});}catch{errors.timezone='Use a timezone such as America/New_York.';}if(raw.school==='Other'&&!String(raw.otherSchool||'').trim())errors.otherSchool='Enter your school name.';return errors;}
+function settingErrors(raw){const errors={};if(!/^\d{4}$/.test(String(raw.year))||Number(raw.year)<2020||Number(raw.year)>2100)errors.year='Enter a year between 2020 and 2100.';try{if(!String(raw.timezone||'').trim())throw Error();new Intl.DateTimeFormat('en',{timeZone:String(raw.timezone).trim()});}catch{errors.timezone='Write it like America/New_York.';}if(raw.school==='Other'&&!String(raw.otherSchool||'').trim())errors.otherSchool='Add your school’s name.';return errors;}
 // Copying and opening are separate user actions. A normal link opens ChatGPT.
 // Never take focus away while the clipboard operation is still pending.
 async function handoff(text,io){try{await io.copy(text);return {copied:true};}catch{return {copied:false};}}
@@ -82,37 +84,34 @@ function refresh() {
   $('navigateLink').hidden = !clemson;
   $('canvasLink').hidden = !clemson;
   $('scheduleWhere').textContent = clemson
-    ? 'In CU Navigate, open your courses for the semester and choose List View. Keep the course names, sections, days, times and locations visible.'
-    : 'Open your school’s registration portal and find your enrolled courses for the semester. Use a list that shows course names, sections, days, times and locations.';
+    ? 'In CU Navigate, open your courses for the semester and choose List View. Take a screenshot that shows course names, sections, days, times and rooms.'
+    : 'Open your school’s registration site and find the classes you’re enrolled in. Take a screenshot that shows course names, sections, days, times and rooms.';
   $('syllabusWhere').textContent = clemson
-    ? 'Usually in Canvas: open each course and look in Syllabus, Modules or Files. Download the syllabus PDF for each class.'
-    : 'Open each course in your school’s learning system, such as Canvas, Blackboard or Moodle. Look for the syllabus in the course menu, modules or files and save the PDF.';
-  $('tzLabel').textContent = String(read().timezone || 'Choose a timezone');
+    ? 'They’re usually in Canvas, under Syllabus, Modules or Files in each course. Download the PDF for each class.'
+    : 'Look in each course on Canvas, Blackboard, Moodle or whatever your school uses, and save the PDF.';
+  $('tzLabel').textContent = zoneName(read().timezone);
   $('prompt').value = buildPrompt(s);
   $('fullPrompt').value = buildFullRequest(s);
   const pack = packName(s);
   if (pack) {const target=$('starterDownload');target.setAttribute('href',target.dataset[s.scope] || '/tools/semester-setup/'+pack);target.setAttribute('download',pack);}
   $('directSyllabus').hidden = s.scope === 'grades';
   $('directGrades').hidden = s.scope === 'syllabus';
-  $('packContents').textContent = s.scope === 'all' ? 'Inside: both original Excel templates and Semester_Setup_Instructions.txt. Attach all three.' : 'Inside: the original '+(s.scope === 'grades' ? 'Grade Calculator' : 'Combined Syllabus')+' template and Semester_Setup_Instructions.txt. Attach both.';
+  $('packContents').textContent = s.scope === 'all' ? 'You’ll find two spreadsheets and Semester_Setup_Instructions.txt. Attach all three.' : 'You’ll find a spreadsheet and Semester_Setup_Instructions.txt. Attach both.';
   $('startRequest').value = buildStartRequest(s);
-  $('gptLead').textContent = n.starter
-    ? 'Copy the short request, open ChatGPT, then attach your files and send. The instructions file contains the full filling rules for your original templates.'
-    : 'Copy the short request, open ChatGPT, then attach your schedule and send. No starter or syllabi are needed.';
   $('scheduleNeed').hidden = !n.schedule;
   $('syllabusNeed').hidden = !n.syllabi;
   $('starterNeed').hidden = !n.starter;
   $('calendarOnlyHint').textContent = s.scope === 'calendar'
-    ? 'Your schedule is enough. No syllabi or starter are needed for the calendar.'
-    : 'Only making a calendar? Choose Calendar above. You only need your schedule.';
+    ? 'For a calendar, your schedule is all you need.'
+    : 'Only want a calendar? Choose Calendar, and all you need is your schedule.';
   $('attachmentSummary').textContent = n.schedule
-    ? (n.starter ? 'your schedule, the syllabi you have, both original templates and Semester_Setup_Instructions.txt' : 'your full schedule')
-    : (s.scope === 'grades' ? 'available syllabi (or grading rules), the original grade template and Semester_Setup_Instructions.txt' : 'available syllabi, the original syllabus template and Semester_Setup_Instructions.txt');
+    ? (n.starter ? 'your schedule, the syllabi you have, both spreadsheets and Semester_Setup_Instructions.txt' : 'your full schedule')
+    : (s.scope === 'grades' ? 'your syllabi or grading rules, the grade spreadsheet and Semester_Setup_Instructions.txt' : 'your syllabi, the syllabus spreadsheet and Semester_Setup_Instructions.txt');
   $('syllabusHelp').textContent = s.scope === 'grades'
-    ? 'Use the syllabi you have, or paste your grading rules in ChatGPT: category weights, item weights and letter-grade rules.'
+    ? 'No syllabus? Type your grading rules into ChatGPT instead: what each part is worth and the cutoffs for each letter.'
     : s.scope === 'syllabus'
-      ? 'Use the syllabi you have. Missing course details stay blank.'
-      : 'Missing a syllabus? Continue with what you have. That class still goes in your calendar; its syllabus details stay blank.';
+      ? 'Missing one? Go ahead with what you have. That class’s details stay blank.'
+      : 'Missing one? Go ahead with what you have. That class still goes in your calendar.';
   $('calendarOutput').hidden = !n.schedule;
   $('syllabusOutput').hidden = !['all','syllabus'].includes(s.scope);
   $('gradesOutput').hidden = !['all','grades'].includes(s.scope);
@@ -154,7 +153,7 @@ function resetCopyState() {
   $('handoffStatus').textContent = '';
   $('startStatus').textContent = '';
   $('fullStatus').textContent = '';
-  if (!copying) $('handoff').textContent = '1. Copy request';
+  if (!copying) $('handoff').textContent = 'Copy request';
   $('handoff').classList.remove('secondary');
   $('openChatGPT').classList.add('secondary');
 }
@@ -179,19 +178,19 @@ async function doCopy() {
   try {
     const result = await handoff(text, {copy:writeClipboard});
     if (version !== copyVersion || text !== $('prompt').value) {
-      $('handoffStatus').textContent = 'Settings changed. Copy the updated request before sending.';
-      $('handoff').textContent = '1. Copy request';
+      $('handoffStatus').textContent = 'You changed a setting, so copy the request again.';
+      $('handoff').textContent = 'Copy request';
       return;
     }
     if (result.copied) {
       $('handoff').textContent = '✓ Request copied';
       $('handoff').classList.add('secondary');
       $('openChatGPT').classList.remove('secondary');
-      $('handoffStatus').textContent = 'Request copied. Now click “Open ChatGPT”, paste it, attach your files and send.';
+      $('handoffStatus').textContent = 'Request copied. Now open ChatGPT, paste it, attach your files and send.';
     } else {
-      $('handoff').textContent = '1. Copy request';
+      $('handoff').textContent = 'Copy request';
       selectRequest();
-      $('handoffStatus').textContent = 'Your browser couldn’t copy automatically. Copy the selected request manually, then open ChatGPT.';
+      $('handoffStatus').textContent = 'Your browser blocked the copy, so copy the selected request manually, then open ChatGPT.';
     }
   } finally {
     copying = false;
@@ -206,7 +205,7 @@ on($('selectRequest'), 'click', () => {
   $('handoffStatus').textContent = 'Request selected. Press Ctrl+C / Command+C, or choose Copy on your phone. Then open ChatGPT.';
 });
 on($('starterDownload'), 'click', () => {
-  $('downloadStatus').textContent = 'If prompted, choose Save. Open '+packName(read())+' from Downloads, extract it, then attach the files inside in ChatGPT.';
+  $('downloadStatus').textContent = 'Saved as '+packName(read())+'. Open it, then attach the files inside in ChatGPT.';
 });
 on($('repair'), 'click', async () => {
   try {
@@ -251,7 +250,7 @@ on($('clear'), 'click', () => {
   applySettings(initialSettings(search));
   resetCopyState();
   refresh();
-  $('clear').textContent = cleared ? 'Preferences cleared' : 'Reset for this tab; saved preferences could not be cleared';
+  $('clear').textContent = cleared ? 'Forgotten' : 'Your browser wouldn’t let us clear them';
 });
 on($('clearLegacy'), 'click', () => {
   try {

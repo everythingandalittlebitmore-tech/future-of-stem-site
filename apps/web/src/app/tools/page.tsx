@@ -18,13 +18,13 @@ const files = [
 
 export default function ToolsPage() {
   return (
-    <SitePage className="p-tools" waitForHero>
+    <SitePage cta="quiet" className="p-tools" waitForHero>
       <section className="setup dark">
         <div className="wrap">
           <div className="copy">
             <h1 className="h1">Tools</h1>
             <h2 className="h2">Set up your whole semester at once</h2>
-            <p>Give ChatGPT your schedule and syllabi with our templates, and get back a calendar, one combined syllabus and a grade calculator. It’s free, and there’s no account with us.</p>
+            <p>Give ChatGPT your schedule and syllabi with our templates, and get back a calendar, one combined syllabus and a grade calculator. It’s free, and you don’t need an account with us.</p>
             <div data-hero-action><Link className="btn" href="/tools/semester-setup">Open Semester Setup</Link></div>
           </div>
           <div className="papers">
@@ -50,7 +50,7 @@ export default function ToolsPage() {
 
       <section className="files">
         <div className="wrap">
-          <p>Just want the blank files? {files.map((file, index) => <span key={file.href}><a className="link" href={file.href} download>{file.label}</a>{index < files.length - 1 ? ", " : "."}</span>)}</p>
+          <p>Or take the blank files: {files.map((file, index) => <span key={file.href}><a className="link" href={file.href} download>{file.label}</a>{index < files.length - 1 ? ", " : "."}</span>)}</p>
         </div>
       </section>
     </SitePage>

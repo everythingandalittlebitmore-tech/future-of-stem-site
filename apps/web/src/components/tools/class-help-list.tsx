@@ -6,6 +6,28 @@ import type { ClassHelp } from "@/content/class-help";
 
 const squash = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
+const years = ["First year", "Second year", "Third year", "Senior year"];
+
+function Rows({ classes, level: Heading }: { classes: readonly ClassHelp[]; level: "h2" | "h3" }) {
+  return (
+    <ul className="rows">
+      {classes.map((item) => (
+        <li key={item.code}>
+          <div className="what">
+            <Heading><b>{item.code}</b> {item.title}</Heading>
+            <p>{item.covers}</p>
+          </div>
+          <ul className="links">
+            {item.links.map((link) => (
+              <li key={link.href}><a href={link.href} target="_blank" rel="noopener"><small>{link.type}</small><span>{link.label}</span><External /><span className="sr"> (opens in a new tab)</span></a></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function ClassHelpList({ classes }: { classes: readonly ClassHelp[] }) {
   const [query, setQuery] = useState("");
   const [ready, setReady] = useState(false);
@@ -38,30 +60,29 @@ export function ClassHelpList({ classes }: { classes: readonly ClassHelp[] }) {
             <label htmlFor="class-search">Search by class number, name or topic</label>
             <input ref={input} id="class-search" className="in" type="search" value={query} onChange={(event) => setQuery(event.target.value)} autoComplete="off" enterKeyHint="search" />
           </div>
+          {query.trim() ? null : (
+            <nav className="jump" aria-label="Years">
+              {years.map((year, index) => <a key={year} href={`#year-${index + 1}`}>{year}</a>)}
+            </nav>
+          )}
         </div>
       </section>
       <section className="list">
         <div className="wrap">
-          <p className="tally" role="status">
-            {shown.length === classes.length ? `All ${classes.length} classes` : `${shown.length} of ${classes.length} classes`}
-            {query ? <button type="button" className="link" onClick={() => { setQuery(""); input.current?.focus(); }}>Show all</button> : null}
-          </p>
-          {shown.length ? (
-            <ul className="rows">
-              {shown.map((item) => (
-                <li key={item.code}>
-                  <div className="what">
-                    <h2><b>{item.code}</b> {item.title}</h2>
-                    <p>{item.covers}</p>
-                  </div>
-                  <ul className="links">
-                    {item.links.map((link) => (
-                      <li key={link.href}><a href={link.href} target="_blank" rel="noopener"><small>{link.type}</small><span>{link.label}</span><External /><span className="sr"> (opens in a new tab)</span></a></li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ul>
+          {query.trim() ? (
+            <p className="tally">
+              {`${shown.length} of ${classes.length} classes`}
+              <button type="button" className="link" onClick={() => { setQuery(""); input.current?.focus(); }}>Show all</button>
+            </p>
+          ) : null}
+          <p className="sr" role="status">{ready ? `${shown.length} of ${classes.length} classes` : ""}</p>
+          {!query.trim() ? years.map((year, index) => (
+            <section key={year} id={`year-${index + 1}`} className="year">
+              <h2>{year}</h2>
+              <Rows classes={classes.filter((item) => item.year === index + 1)} level="h3" />
+            </section>
+          )) : shown.length ? (
+            <Rows classes={shown} level="h2" />
           ) : (
             <div className="none">
               <h2 className="h3">We don’t have “{query.trim()}” yet</h2>

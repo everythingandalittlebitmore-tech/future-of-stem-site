@@ -6,7 +6,6 @@
   color: #fff;
 }
 .p-setup .hero .wrap {
-  max-width: 1000px;
   padding-top: 18px;
   padding-bottom: 36px;
 }
@@ -38,7 +37,7 @@
 }
 
 .fos-semester-setup .tool {
-  max-width: 1000px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 36px var(--edge) var(--sec);
 }
@@ -60,6 +59,16 @@
 .fos-semester-setup .lead {
   margin: 12px 0 0;
   font-size: 18px;
+}
+.fos-semester-setup a[target="_blank"]::after {
+  content: "";
+  flex: none;
+  display: inline-block;
+  width: 0.78em;
+  height: 0.78em;
+  margin-left: 0.4em;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19L19 5M8 5h11v11'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .fos-semester-setup a:not(.button) {
   font-weight: 650;
@@ -444,6 +453,9 @@
 .fos-semester-setup .help {
   margin-top: 26px;
 }
+.fos-semester-setup details.help + details.help {
+  margin-top: 0;
+}
 .fos-semester-setup .help details {
   margin: 0;
   border-bottom: 1px solid var(--line);
@@ -465,4 +477,36 @@
 }
 .fos-semester-setup button:disabled {
   cursor: wait;
+}
+
+/* Desktop: choices stay on the left while the steps change on the right */
+@media (min-width: 1100px) {
+  .fos-semester-setup .tool {
+    display: grid;
+    grid-template-columns: 330px minmax(0, 1fr);
+    gap: 0 72px;
+    align-items: start;
+    padding-top: 72px;
+  }
+  .fos-semester-setup .tool > * {
+    grid-column: 2;
+  }
+  .fos-semester-setup .tool > .configuration {
+    position: sticky;
+    top: calc(var(--bar) + 28px);
+    grid-column: 1;
+    grid-row: 1 / span 6;
+  }
+  .fos-semester-setup .fields {
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .fos-semester-setup .fields label:first-child {
+    grid-column: 1 / -1;
+  }
+  .fos-semester-setup .choices {
+    grid-template-columns: 1fr;
+  }
+  .fos-semester-setup .steps {
+    margin-top: 0;
+  }
 }

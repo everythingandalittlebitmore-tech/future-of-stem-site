@@ -11,13 +11,13 @@ const softwareData = { "@context": "https://schema.org", "@type": "SoftwareAppli
 
 export default function SemesterSetupPage() {
   return (
-    <SitePage className="p-setup">
+    <SitePage cta="quiet" className="p-setup">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareData).replaceAll("<", "\\u003c") }} />
       <section className="hero dark">
         <div className="wrap">
           <Link className="crumb" href="/tools"><Arrow size={18} back /> Tools</Link>
           <h1 className="h1">Semester Setup</h1>
-          <p className="lead">Turn your schedule and syllabi into a class calendar, a combined syllabus and a grade calculator with ChatGPT.</p>
+          <p className="lead">Give ChatGPT your schedule and syllabi. Get back a class calendar, one combined syllabus and a grade calculator.</p>
         </div>
       </section>
       <SemesterSetupApp />

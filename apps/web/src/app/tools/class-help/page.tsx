@@ -18,7 +18,7 @@ const campus = [
 
 export default function ClassHelpPage() {
   return (
-    <SitePage className="p-classes">
+    <SitePage cta="quiet" className="p-classes">
       <ClassHelpList classes={classHelp} />
       <section className="campus dark sec">
         <div className="wrap">
