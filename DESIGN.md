@@ -29,7 +29,7 @@ Body text is 17 px and never smaller than 15 px.
 
 ## Buttons and links
 
-- `.btn` is the page's one main action. Its colours come from `--btn-bg`, `--btn-fg`, `--btn-line` and `--btn-sh`, which a page can change.
+- `.btn` is the page's one main action. On student pages the header's "Request a talk" turns into an outline (`cta="quiet"`), so it doesn't compete. Its colours come from `--btn-bg`, `--btn-fg`, `--btn-line` and `--btn-sh`, which a page can change.
 - `.btn-2` is a second choice. `.txt` is a quiet link with a full tap area. `.link` is a link inside a sentence.
 - Every tap target is at least 44 px tall.
 

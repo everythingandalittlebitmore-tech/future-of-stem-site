@@ -128,8 +128,49 @@
   }
 }
 
+/* The two things members work on: the talk, and the sheets students keep */
+.p-chapter .bits {
+  position: relative;
+  max-width: 460px;
+  margin-top: 34px;
+  padding: 0 12px 0 0;
+}
+.p-chapter .bits > img {
+  position: absolute;
+  right: 0;
+  bottom: -14px;
+  width: 58%;
+  border: 2px solid var(--ink);
+  background: #fff;
+  box-shadow: 6px 6px 0 rgba(22, 33, 31, 0.18);
+  transform: rotate(6deg);
+}
+.p-chapter .bits .slide {
+  align-content: start;
+  gap: 14px;
+  width: 78%;
+  min-height: 0;
+  aspect-ratio: 16 / 10.4;
+  padding: 20px;
+  background: var(--deep);
+  box-shadow: 8px 8px 0 var(--c);
+  transform: rotate(-2.5deg);
+}
+.p-chapter .bits .name {
+  font-size: clamp(27px, 7.4vw, 40px);
+}
+.p-chapter .bits .words p:last-child {
+  display: none;
+}
+.p-chapter .bits .orbit-logo {
+  top: auto;
+  right: -26px;
+  bottom: -30px;
+  width: 52%;
+  transform: none;
+}
 .p-chapter .do ul {
-  margin-top: 30px;
+  margin-top: 44px;
   border-top: 2px solid var(--ink);
 }
 .p-chapter .do li {
@@ -155,11 +196,21 @@
   }
   .p-chapter .do .wrap {
     display: grid;
-    grid-template-columns: 0.62fr 1fr;
-    gap: 72px;
+    grid-template-columns: 0.72fr 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 0 80px;
     align-items: start;
   }
+  .p-chapter .bits {
+    max-width: none;
+    margin-top: 52px;
+  }
+  .p-chapter .bits .name {
+    font-size: 3.3vw;
+  }
   .p-chapter .do ul {
+    grid-column: 2;
+    grid-row: 1 / 3;
     margin-top: 6px;
   }
   .p-chapter .do li {
@@ -178,9 +229,9 @@
   color: #fff;
 }
 .p-chapter .people .orbits {
-  right: -150px;
-  top: -150px;
-  width: 380px;
+  right: -128px;
+  top: -196px;
+  width: 340px;
   max-width: none;
   color: color-mix(in srgb, var(--c) 34%, transparent);
   --n1: var(--c);
@@ -304,7 +355,13 @@
   gap: 40px;
   margin-top: 52px;
 }
+.p-chapter .portraits li {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  gap: 5px 30px;
+}
 .p-chapter .portraits img {
+  grid-row: 1 / 3;
   width: 100%;
   aspect-ratio: 4 / 4.8;
   object-fit: cover;
@@ -314,13 +371,12 @@
 }
 .p-chapter .portraits b {
   display: block;
-  margin-top: 28px;
+  align-self: end;
   font: 700 27px/1.1 var(--display);
   letter-spacing: -0.018em;
 }
 .p-chapter .portraits span {
   display: block;
-  margin-top: 5px;
   color: var(--c);
   font-size: 17px;
 }
@@ -328,6 +384,15 @@
   .p-chapter .portraits {
     grid-template-columns: repeat(3, 1fr);
     gap: 40px;
+  }
+  .p-chapter .portraits li {
+    display: block;
+  }
+  .p-chapter .portraits b {
+    margin-top: 28px;
+  }
+  .p-chapter .portraits span {
+    margin-top: 5px;
   }
 }
 @media (min-width: 940px) {
@@ -350,9 +415,16 @@
   padding: 72px 0;
   background: var(--cream);
 }
+.p-chapter .teach {
+  --p1: var(--deep);
+  --p2: var(--c);
+}
 .p-chapter .teach .wrap {
   display: grid;
-  gap: 28px;
+  gap: 48px;
+}
+.p-chapter .teach .btn-2 {
+  margin-top: 26px;
 }
 .p-chapter .teach .h2 {
   max-width: 13em;
@@ -360,11 +432,6 @@
 }
 .p-chapter .teach .lead {
   margin-top: 14px;
-}
-@media (min-width: 600px) {
-  .p-chapter .teach .btn-2 {
-    justify-self: start;
-  }
 }
 .p-chapter .btn-2 {
   color: var(--deep);
@@ -381,8 +448,8 @@
     padding: 104px 0;
   }
   .p-chapter .teach .wrap {
-    grid-template-columns: 1fr auto;
-    gap: 60px;
+    grid-template-columns: 0.86fr 1fr;
+    gap: 80px;
     align-items: center;
   }
 }
@@ -396,6 +463,27 @@
   gap: 26px;
   justify-items: start;
   margin-top: 18px;
+}
+.p-chapter .thin .wrap {
+  padding-top: 56px;
+  padding-bottom: 60px;
+}
+@media (min-width: 940px) {
+  .p-chapter .thin .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 48px;
+    align-items: center;
+    padding-top: 76px;
+    padding-bottom: 80px;
+  }
+  .p-chapter .thin .outside {
+    display: contents;
+  }
+  .p-chapter .thin .btn-2 {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
 }
 .p-chapter .extras {
   margin-top: 44px;

@@ -107,9 +107,9 @@
 }
 .p-lost .space {
   position: absolute;
-  top: -70px;
-  right: -40px;
-  width: 440px;
+  top: -62px;
+  right: 6px;
+  width: 430px;
   max-width: none;
 }
 @media (min-width: 900px) {

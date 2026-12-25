@@ -3,10 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
+import { ClassPeriod } from "@/components/site/class-period";
 import { Arrow, External } from "@/components/site/icons";
 import { MajorsList } from "@/components/site/majors-list";
 import { Orbits } from "@/components/site/orbits";
 import { SitePage } from "@/components/site/page";
+import { Slide } from "@/components/site/slide";
 import { chapterPages } from "@/lib/public-site/chapter-pages";
 import { chapters, getChapter, isChapterId } from "@/lib/public-site/chapters";
 import { metadataFor } from "@/lib/site";
@@ -48,20 +50,26 @@ export default async function ChapterPage({ params }: Props) {
               <h1><span className="at">Future of STEM at </span>{page.title.map((line) => <span key={line}>{line} </span>)}</h1>
               <p className="lead">{page.intro}</p>
               <div className="acts" data-hero-action>
-                <a className="btn" href={chapter.join.href} target="_blank" rel="noopener">{chapter.join.label}<External /><span className="sr"> (opens in a new tab)</span></a>
+                {chapter.join.href.startsWith("mailto:")
+                  ? <a className="btn" href={chapter.join.href}>{chapter.join.label}</a>
+                  : <a className="btn" href={chapter.join.href} target="_blank" rel="noopener">{chapter.join.label}<External /><span className="sr"> (opens in a new tab)</span></a>}
                 <Link className="txt" href="/request">Teacher? Request a talk</Link>
               </div>
               {chapter.join.note ? <p className="note">{chapter.join.note}</p> : null}
             </div>
           </div>
           <div className="photo">
-            <Image src={page.hero.src} alt={chapter.photo.alt} width={page.hero.width} height={page.hero.height} sizes="(min-width: 940px) 80vw, 100vw" style={{ objectPosition: page.hero.position }} priority />
+            <Image src={page.hero.src} alt={chapter.photo.alt} width={page.hero.width} height={page.hero.height} sizes="(min-width: 940px) 80vw, 62vw" style={{ objectPosition: page.hero.position }} priority />
           </div>
         </section>
 
         <section className="do sec">
           <div className="wrap">
             <h2 className="h2">What you’d do here</h2>
+            <div className="bits" aria-hidden="true">
+              <Image src="/tools/screens/gpa-calculator.webp" alt="" width={1025} height={974} sizes="(min-width: 940px) 24vw, 50vw" />
+              <Slide />
+            </div>
             <ul>{jobs.map((job) => <li key={job.title}><b>{job.title}</b><span>{job.line}</span></li>)}</ul>
           </div>
         </section>
@@ -101,13 +109,14 @@ export default async function ChapterPage({ params }: Props) {
           <div className="wrap">
             <div>
               <h2 className="h2">Teach within an hour of {chapter.near}?</h2>
-              <p className="lead">We’ll come to your school for free. All we need is a TV or projector.</p>
+              <p className="lead">{chapter.status === "new" ? "From spring 2027, we’ll come to your school for free." : "We’ll come to your school for free."} All we need is a TV or projector.</p>
+              <Link className="btn-2" href="/request">Request a talk</Link>
             </div>
-            <Link className="btn-2" href="/request">Request a talk</Link>
+            <ClassPeriod talk="How we chose a major, what college classes are like, how to study." questions="Your students ask, we answer." />
           </div>
         </section>
 
-        <section className="study sec">
+        <section className={page.study.majors ? "study sec" : "study thin"}>
           <div className="wrap">
             <h2 className="h2">What you can study at {chapter.name}</h2>
             {page.study.majors ? <MajorsList majors={page.study.majors} all={page.study.all} /> : (

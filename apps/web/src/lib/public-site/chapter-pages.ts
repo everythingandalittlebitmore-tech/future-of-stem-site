@@ -1,4 +1,4 @@
-import { pickMajors } from "@/content/all-majors";
+import { pickMajors, type PickedMajor } from "@/content/all-majors";
 import { schoolMajorDirectoryBySchool } from "@/content/school-major-directory";
 import type { ChapterId } from "@/lib/public-site/chapters";
 
@@ -11,7 +11,7 @@ interface ChapterPageContent {
   /** The founding chapter's numbers. They belong to Clemson only. */
   record?: string;
   about: string;
-  study: { text?: string; majors?: { name: string; href: string }[]; all: { label: string; href: string } };
+  study: { text?: string; majors?: PickedMajor[]; all: { label: string; href: string } };
 }
 
 const newIntro = (near: string) => `We’re new. Starting in spring 2027, we’ll visit high schools near ${near} to talk about picking a STEM major and getting ready for college.`;

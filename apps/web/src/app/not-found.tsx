@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Lost } from "@/components/site/lost";
 
+export const metadata = { title: "Page not found | Future of STEM" };
+
 export default function NotFound() {
   return (
     <Lost title="This page wandered off" line="The link might be old, or have a typo in it.">

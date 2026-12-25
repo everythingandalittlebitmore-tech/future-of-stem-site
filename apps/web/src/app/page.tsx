@@ -7,6 +7,8 @@ import { MajorsList } from "@/components/site/majors-list";
 import { OrbitLogo } from "@/components/site/orbit-logo";
 import { Orbits } from "@/components/site/orbits";
 import { SitePage } from "@/components/site/page";
+import { Slide } from "@/components/site/slide";
+import { classHelp } from "@/content/class-help";
 import { allMajors, pickMajors } from "@/content/all-majors";
 import { chapters } from "@/lib/public-site/chapters";
 import { siteUrl } from "@/lib/site";
@@ -20,12 +22,12 @@ const structuredData = {
   ],
 };
 
-const majors = pickMajors(["Computer Science", "Nursing", "Mechanical Engineering", "Biology", "Architecture", "Chemistry", "Civil Engineering", "Environmental Science", "Plastics Engineering", "Physics", "Biomedical Engineering", "Public Health"]);
+const majors = pickMajors(["Computer Science", "Nursing", "Mechanical Engineering", "Biology", "Animal and Veterinary Sciences", "Chemistry", "Civil Engineering", "Architecture", "Plastics Engineering", "Physics", "Biomedical Engineering", "Public Health"]);
 
 const next = [
   { title: "Ask a college student", line: "Send a question about a major, a class or getting ready for college. A Clemson student writes back.", href: "/ask" },
   { title: "Set up your semester", line: "Turn your class schedule into a calendar, one combined syllabus and a grade calculator.", href: "/tools/semester-setup" },
-  { title: "Get help in a class", line: "Free notes, videos and practice problems, sorted by class.", href: "/tools/class-help" },
+  { title: "Get help in a class", line: `Free notes, videos and practice problems for ${classHelp.length} Clemson classes.`, href: "/tools/class-help" },
 ];
 
 export default function Home() {
@@ -37,7 +39,7 @@ export default function Home() {
       <section className="hero dark">
         <div className="wrap">
           <h1 className="title" aria-label="Future of STEM"><span>Future</span><span className="of">of</span><span>STEM</span></h1>
-          <OrbitLogo />
+          <OrbitLogo priority />
           <p className="say">We’re college STEM students. We visit high schools to talk about choosing a STEM major and getting ready for college. It’s free.</p>
           <div className="acts" data-hero-action>
             <Link className="btn" href="/request">Request a talk</Link>
@@ -69,16 +71,11 @@ export default function Home() {
 
       <section className="talk sec" id="talk">
         <div className="wrap">
-          <div className="intro">
-            <div>
-              <h2 className="h2">What we wish we knew</h2>
-              <p className="lead">That’s the name of our talk. We come to your class, tell your students how we picked our majors and what college is really like, then answer whatever they ask.</p>
-            </div>
-            <div className="screen-frame">
-              <Image src="/chapters/fos-presentation.webp" alt="The first slide of the talk: What We Wish We Knew, from current STEM students to the next ones walking in" width={1280} height={720} sizes="(min-width: 1280px) 600px, (min-width: 900px) 48vw, 92vw" />
-            </div>
+          <Slide heading />
+          <div className="period-row">
+            <p className="lead">That’s how our talk opens. We come to your class, tell your students how we picked our majors and what college is really like, then answer whatever they ask.</p>
+            <ClassPeriod talk="How we chose a STEM major, what college classes are like, and how to study and ask for help." questions="Your students ask, we answer." />
           </div>
-          <ClassPeriod talk="How we chose a STEM major, what college classes are like, and how to study and ask for help." questions="Your students ask, we answer." />
           <div className="deal">
             <dl>
               <div><dt>Cost</dt><dd>Free</dd></div>
@@ -95,6 +92,7 @@ export default function Home() {
         <Orbits />
         <div className="wrap">
           <h2 className="h2">Not sure what to study?</h2>
+          <p className="lead">We wrote up {allMajors.length} majors at Clemson and UMass Lowell: what you’d study, the jobs and the pay.</p>
           <MajorsList majors={majors} all={{ label: `See all ${allMajors.length} majors`, href: "/majors" }} />
           <ul className="next">
             {next.map((item) => (

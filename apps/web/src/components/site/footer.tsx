@@ -14,22 +14,24 @@ export function SiteFooter() {
     <footer className="ft dark">
       <Orbits />
       <div className="wrap">
-        <p className="sign">Built by students,<br />for students.</p>
-        <nav className="cols" aria-label="Footer">
-          {groups.map((group) => (
-            <div key={group.title}>
-              <h2>{group.title}</h2>
-              <ul>{group.links.map(([label, href]) => <li key={href}><Link href={href} prefetch={false}>{label}</Link></li>)}</ul>
+        <div className="top">
+          <p className="sign">Built by students,<br />for students.</p>
+          <nav className="cols" aria-label="Footer">
+            {groups.map((group) => (
+              <div key={group.title}>
+                <h2>{group.title}</h2>
+                <ul>{group.links.map(([label, href]) => <li key={href}><Link href={href} prefetch={false}>{label}</Link></li>)}</ul>
+              </div>
+            ))}
+            <div>
+              <h2>Contact</h2>
+              <ul>
+                <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+                <li><Link href="/privacy" prefetch={false}>Privacy</Link></li>
+              </ul>
             </div>
-          ))}
-          <div>
-            <h2>Contact</h2>
-            <ul>
-              <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
-              <li><Link href="/privacy" prefetch={false}>Privacy</Link></li>
-            </ul>
-          </div>
-        </nav>
+          </nav>
+        </div>
         <div className="base">
           <Image src="/fos-logo-mark.png" alt="Future of STEM" width={196} height={80} />
           <span>A student-run club, started at Clemson University.</span>

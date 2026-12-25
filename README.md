@@ -15,7 +15,10 @@ npm run dev
 | Chapters, people, join links, who gets form emails | `src/lib/public-site/chapters.ts` |
 | Words on a chapter page | `src/lib/public-site/chapter-pages.ts` |
 | Tab titles and search descriptions | `src/lib/site.ts` |
-| Majors | `src/content/all-majors.ts` and `src/content/school-major-directory.ts` |
+| What each major is like | `src/content/major-notes.ts` |
+| What you'd study, jobs, close majors, search words | `src/content/major-facts.ts` |
+| What each job is and what it takes | `src/content/major-jobs.ts` |
+| Which majors each school has | `src/content/school-major-directory.ts` |
 | Classes on the Class help page | `src/content/class-help.ts` |
 | What the form emails say | `src/lib/public-site/contact.ts` |
 | Colours, type, buttons, form fields | `src/app/globals.css` (rules in `DESIGN.md`) |
@@ -41,5 +44,7 @@ npm run typecheck
 npm test
 npm run e2e
 ```
+
+Moving the site to futureofstem.site: `docs/go-live.md`.
 
 The Grade Planner and Registration Planner are saved, working, on the `archive/planners` branch.

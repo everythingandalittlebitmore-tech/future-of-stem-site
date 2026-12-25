@@ -33,7 +33,7 @@ export interface ChapterRecord {
     /** Button text. */
     label: string;
     href: string;
-    /** Set while the link is only the school's club directory. */
+    /** Set until the school's club page exists: joining is by email, and the note says so. */
     note?: string;
   };
   photo: { src: string; width: number; height: number; alt: string; position?: string };
@@ -56,8 +56,8 @@ export const chapters: readonly ChapterRecord[] = [
     status: "founding",
     colors: { card: "#f7b674", deep: "#2c1b39", accent: "#98431e", soft: "#fbe6cf" },
     leaders: [
-      { name: "Niels Restrepo", role: "President and founder", portrait: "/leadership/niels-restrepo.webp" },
-      { name: "Caleb Milam", role: "Vice president and co-founder", portrait: "/leadership/caleb-milam.webp" },
+      { name: "Niels Restrepo", role: "Founder and president", portrait: "/leadership/niels-restrepo.webp" },
+      { name: "Caleb Milam", role: "Co-founder and vice president", portrait: "/leadership/caleb-milam.webp" },
       { name: "Drake Jones", role: "Treasurer", portrait: "/leadership/drake-jones.webp" },
     ],
     join: { label: "Join on TigerQuest", href: "https://clemson.campuslabs.com/engage/organization/futureofstem" },
@@ -74,9 +74,10 @@ export const chapters: readonly ChapterRecord[] = [
     colors: { card: "#eeb1bf", deep: "#3c1529", accent: "#9c3051", soft: "#f9e1e6" },
     leaders: [{ name: "Micheal McNaught", role: "President", portrait: "/leadership/micheal-mcnaught.webp" }],
     join: {
-      label: "Find us in the club directory",
-      href: "https://mcphs.campusgroups.com/club_signup",
-      note: "Our page isn’t up yet. Search the directory for “Future of STEM”.",
+      // When the club page is up, swap this for its link and remove the note.
+      label: "Email us to join",
+      href: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Joining Future of STEM at MCPHS Boston")}`,
+      note: `We’re not in the MCPHS club directory yet, so write to ${CONTACT_EMAIL}.`,
     },
     photo: { src: "/chapters/photos/boston-campus.webp", width: 1054, height: 1176, alt: "Boston from above, with Fenway Park and the skyline" },
   },

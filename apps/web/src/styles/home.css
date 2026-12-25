@@ -28,18 +28,30 @@
 .p-home .title .of {
   color: var(--mint);
 }
-.p-home .orbit-logo {
+.p-home .hero .orbit-logo {
   position: absolute;
   right: calc(var(--edge) - 14px);
   top: calc(26px + (100vw - 40px) * 0.262);
   width: calc((100vw - 40px) * 0.37);
 }
-.p-home .orbit-logo img {
-  position: absolute;
-  left: 13%;
-  top: 50%;
-  width: 74%;
-  transform: translateY(-52%);
+/* The nodes swing round their orbit into place, once */
+.p-home .hero .node {
+  transform-origin: 230px 230px;
+  animation: settle 1.9s cubic-bezier(0.16, 0.84, 0.28, 1) both;
+}
+.p-home .hero .node:nth-of-type(2) {
+  animation-delay: 0.08s;
+}
+.p-home .hero .node:nth-of-type(3) {
+  animation-delay: 0.16s;
+}
+.p-home .hero .node:nth-of-type(4) {
+  animation-delay: 0.24s;
+}
+@keyframes settle {
+  from {
+    transform: rotate(-105deg);
+  }
 }
 .p-home .hero .say {
   max-width: 33em;
@@ -71,13 +83,14 @@
 }
 @media (min-width: 768px) {
   .p-home .title {
-    font-size: clamp(130px, 15.4vw, 208px);
+    /* Also sized to the window's height, so the button is on screen without scrolling. */
+    font-size: clamp(118px, min(15.4vw, calc((100svh - 370px) / 2.505)), 208px);
   }
   .p-home .hero .wrap {
     padding-top: 48px;
     padding-bottom: 72px;
   }
-  .p-home .orbit-logo {
+  .p-home .hero .orbit-logo {
     top: 50%;
     right: calc(var(--edge) - 20px);
     width: 40vw;
@@ -207,27 +220,10 @@
   }
 }
 
-.p-home .talk .intro {
+.p-home .period-row {
   display: grid;
-  gap: 40px;
-  align-items: center;
-}
-.p-home .talk .lead {
-  margin-top: 20px;
-}
-/* The real first slide, on the wall of a classroom */
-.p-home .screen-frame {
-  position: relative;
-  padding: 10px 10px 14px;
-  border-radius: 6px;
-  background: var(--ink);
-  box-shadow: 12px 12px 0 var(--mint-2);
-}
-.p-home .screen-frame img {
-  width: 100%;
-}
-.p-home .talk .period {
-  margin-top: 60px;
+  gap: 36px;
+  margin-top: 52px;
 }
 .p-home .deal {
   margin-top: 44px;
@@ -254,16 +250,10 @@
   margin-top: 32px;
 }
 @media (min-width: 900px) {
-  .p-home .talk .intro {
-    grid-template-columns: 1fr 1.02fr;
+  .p-home .period-row {
+    grid-template-columns: 0.72fr 1.28fr;
     gap: 80px;
-  }
-  .p-home .screen-frame {
-    padding: 14px 14px 20px;
-    box-shadow: 18px 18px 0 var(--mint-2);
-  }
-  .p-home .talk .period {
-    margin-top: 92px;
+    margin-top: 76px;
   }
   .p-home .talk .bars p {
     min-height: 132px;
@@ -311,6 +301,9 @@
 .p-home .students .wrap {
   position: relative;
 }
+.p-home .students .lead {
+  margin-top: 14px;
+}
 .p-home .students .orbits {
   right: -140px;
   top: -130px;
@@ -356,9 +349,9 @@
 }
 @media (min-width: 900px) {
   .p-home .students .orbits {
-    right: -10vw;
-    top: -13vw;
-    width: 40vw;
+    right: -11vw;
+    top: -21vw;
+    width: 38vw;
   }
   .p-home .next {
     display: grid;
