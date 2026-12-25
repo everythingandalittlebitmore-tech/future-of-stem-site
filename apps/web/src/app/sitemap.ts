@@ -8,6 +8,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: absoluteUrl(route.canonicalPath),
       ...("reviewedAt" in route && route.reviewedAt ? { lastModified: new Date(route.reviewedAt) } : {}),
       changeFrequency: route.path === "/" ? "weekly" as const : "monthly" as const,
-      priority: route.path === "/" ? 1 : route.path === "/start" || route.path === "/tools/semester-command-center" ? 0.9 : 0.7,
+      priority: route.path === "/" ? 1 : route.path === "/request" ? 0.9 : 0.7,
     }));
 }

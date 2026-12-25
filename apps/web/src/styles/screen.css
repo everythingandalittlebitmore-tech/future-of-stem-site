@@ -1,0 +1,398 @@
+/* Request a talk, Start a chapter, Ask a student, Feedback: one colour panel, one form. */
+.screen {
+  --side: var(--teal);
+  --on: #fff;
+  --soft: #e3f4f1;
+  --rule: rgba(255, 255, 255, 0.3);
+  --grid-line: rgba(255, 255, 255, 0.055);
+  display: grid;
+}
+.screen .top,
+.screen .facts {
+  position: relative;
+  overflow: hidden;
+  background: var(--grid) var(--side);
+  color: var(--on);
+}
+.screen .top {
+  padding: 20px var(--edge) 22px;
+}
+.screen .h1 {
+  font-size: clamp(42px, 11.6vw, 50px);
+}
+.screen .h1:focus {
+  outline: 0;
+}
+.screen .h1 br {
+  display: none;
+}
+.screen .say {
+  max-width: 25em;
+  margin-top: 12px;
+  color: var(--soft);
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.screen .say b {
+  color: var(--on);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.screen .fix {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.screen .body {
+  min-width: 0;
+  padding: 22px var(--edge) 56px;
+}
+.screen .own {
+  margin-top: 24px;
+  line-height: 1.5;
+}
+.screen .own .link,
+.screen .fail .link {
+  display: inline-block;
+  padding: 10px 0;
+  margin: -10px 0;
+}
+.screen .fail:focus {
+  outline: 0;
+}
+.screen .to {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 16px;
+  align-items: center;
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.screen .to img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 12%;
+}
+.screen .to p {
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.screen .facts {
+  padding: 40px var(--edge) 56px;
+}
+.screen .facts .in-side {
+  position: relative;
+  z-index: 1;
+}
+.screen .facts h2 {
+  font: 800 27px/1.12 var(--display);
+  letter-spacing: -0.018em;
+}
+.screen .facts h2 + p {
+  margin-top: 10px;
+  color: var(--soft);
+  line-height: 1.55;
+}
+.screen .facts p + h2,
+.screen .facts ul + h2 {
+  margin-top: 34px;
+}
+.screen .facts dl {
+  margin-top: 28px;
+  border-top: 1px solid var(--rule);
+}
+.screen .facts dl div {
+  display: grid;
+  grid-template-columns: 7.4em 1fr;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+  line-height: 1.45;
+}
+.screen .facts dt {
+  color: var(--soft);
+}
+.screen .facts dd {
+  font-weight: 650;
+}
+.screen .period {
+  --p1: var(--cream);
+  --p1t: var(--ink);
+  --p2: var(--mint-2);
+  --tick: rgba(255, 255, 255, 0.7);
+  --note: var(--soft);
+}
+.screen .where {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.screen .where li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 54px;
+  padding: 0 16px;
+  background: var(--k);
+  color: var(--ink);
+}
+.screen .where b {
+  font: 700 19px/1.2 var(--display);
+}
+.screen .where span {
+  font-size: 16px;
+}
+.screen .choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.screen .choices label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 0 18px;
+  border: 2px solid var(--field);
+  border-radius: 4px;
+  background: #fff;
+  font: 700 19px/1.2 var(--display);
+  cursor: pointer;
+}
+.screen .choices label:hover {
+  border-color: var(--ink);
+}
+.screen .choices input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.screen .choices label::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  margin-right: 14px;
+  border: 2px solid var(--field);
+  border-radius: 50%;
+}
+.screen .choices label:has(:checked) {
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #fff;
+}
+.screen .choices label:has(:checked)::before {
+  border: 7px solid #fff;
+  background: var(--teal);
+}
+.screen .choices label:has(:focus-visible) {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 4px var(--mint-2);
+}
+
+/* After sending */
+.screen .sent h2 {
+  font: 800 28px/1.12 var(--display);
+  letter-spacing: -0.018em;
+}
+.screen .sent section + section {
+  margin-top: 46px;
+}
+.screen .sent dl,
+.screen .sent .ask {
+  margin-top: 14px;
+  border-top: 2px solid var(--ink);
+}
+.screen .sent dl div {
+  display: grid;
+  gap: 2px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.screen .sent dt {
+  color: var(--ink-2);
+  font-size: 16px;
+}
+.screen .sent dd {
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.screen .sent .ask li {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 18px;
+  line-height: 1.45;
+}
+.screen .spam {
+  margin-top: 16px;
+  color: var(--ink-2);
+  font-size: 16px;
+}
+.screen .after {
+  margin-top: 34px;
+}
+@media (min-width: 620px) {
+  .screen .sent dl div {
+    grid-template-columns: 9.6em 1fr;
+    gap: 16px;
+  }
+  .screen .choices {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .screen .choices label {
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    min-height: 104px;
+    padding: 12px 6px;
+    text-align: center;
+    font-size: 17px;
+  }
+  .screen .choices label::before {
+    margin: 0;
+  }
+}
+@media (max-width: 999px) {
+  .screen.is-sent .facts {
+    display: none;
+  }
+}
+@media (min-width: 1000px) {
+  .screen {
+    grid-template-columns: 43% minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    background-image: var(--grid), linear-gradient(var(--side) 0 0);
+    background-size: 43% 100%;
+    background-repeat: no-repeat;
+  }
+  .screen .top,
+  .screen .facts {
+    grid-column: 1;
+    padding: 0;
+    background: none;
+  }
+  .screen .in-side {
+    padding-left: max(var(--edge), calc((100vw - 1280px) / 2 + var(--edge)));
+    padding-right: 56px;
+  }
+  .screen .top .in-side {
+    padding-top: 60px;
+  }
+  .screen .facts .in-side {
+    padding-top: 40px;
+    padding-bottom: 88px;
+  }
+  .screen .h1 {
+    font-size: clamp(76px, 7.4vw, 104px);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  .screen .h1 br {
+    display: inline;
+  }
+  .screen.is-sent .h1 {
+    font-size: clamp(68px, 6.4vw, 92px);
+  }
+  .screen .say {
+    margin-top: 24px;
+    font-size: 20px;
+  }
+  .screen .body {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    padding: 68px var(--edge) 104px 76px;
+  }
+  .screen form,
+  .screen .sent {
+    max-width: 600px;
+  }
+  .screen .f + .f {
+    margin-top: 24px;
+  }
+}
+
+/* Same screen, other colours */
+.screen-light .screen {
+  --side: var(--mint);
+  --on: var(--ink);
+  --soft: #2f403c;
+  --rule: rgba(22, 33, 31, 0.28);
+  --grid-line: rgba(0, 107, 99, 0.08);
+}
+.screen-gold .screen {
+  --side: #efcf86;
+  --on: var(--ink);
+  --soft: #3d3522;
+  --rule: rgba(22, 33, 31, 0.3);
+  --grid-line: rgba(90, 62, 8, 0.09);
+}
+.screen-light .dark :focus-visible,
+.screen-gold .dark :focus-visible {
+  outline-color: var(--teal);
+}
+
+/* Ask: who's behind it, and what to ask */
+.screen .answerers {
+  margin-bottom: 34px;
+}
+.screen .answerers div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.screen .answerers img {
+  width: 100%;
+  aspect-ratio: 1 / 1.16;
+  object-fit: cover;
+  object-position: 50% 10%;
+  border-radius: 4px;
+}
+.screen .answerers figcaption {
+  margin-top: 10px;
+  color: var(--soft);
+  font-size: 16px;
+}
+.screen .examples {
+  margin-top: 12px;
+  border-top: 2px solid var(--on);
+}
+.screen .examples li {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Feedback: orbits fill the panel on desktop */
+.screen .art {
+  display: none;
+}
+@media (min-width: 1000px) {
+  .screen .art {
+    display: block;
+    min-height: 300px;
+  }
+  .screen .art .orbits {
+    left: -90px;
+    top: 40px;
+    width: 560px;
+    max-width: none;
+    color: rgba(0, 107, 99, 0.4);
+    --node-line: var(--ink);
+  }
+}

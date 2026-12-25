@@ -1,31 +1,33 @@
-import type { Metadata } from "next";
-import { MinimalAskPage } from "@/components/public-site/minimal-ask-page";
+import Image from "next/image";
+import { AskScreen } from "@/components/forms/ask-screen";
+import { SitePage } from "@/components/site/page";
+import { schoolMajorDirectoryBySchool } from "@/content/school-major-directory";
+import { getChapter } from "@/lib/public-site/chapters";
 import { metadataFor } from "@/lib/site";
+import "@/styles/screen.css";
 
-type AskPageProps = {
-  searchParams?: Promise<Record<string, string | string[] | undefined>>;
-};
+export const metadata = metadataFor("/ask");
 
-function firstValue(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
-}
+const majors = schoolMajorDirectoryBySchool.clemson
+  .map((major) => ({ value: major.id, label: major.officialName }))
+  .sort((a, b) => a.label.localeCompare(b.label));
 
-export async function generateMetadata({ searchParams }: AskPageProps): Promise<Metadata> {
-  const params = await searchParams;
-  const school = firstValue(params?.school);
-  const base = metadataFor("/ask");
-  return school && school !== "clemson" ? { ...base, robots: { index: false, follow: false } } : base;
-}
-
-export default async function AskRoutePage({ searchParams }: AskPageProps) {
-  const params = await searchParams;
-  const reviewMode = firstValue(params?.mode) === "review";
-
+export default function AskPage() {
   return (
-    <MinimalAskPage
-      schoolSlug={firstValue(params?.school)}
-      initialMajor={reviewMode ? undefined : firstValue(params?.major)}
-      reviewMode={reviewMode}
-    />
+    <SitePage className="screen-gold">
+      <AskScreen majors={majors}>
+        <figure className="answerers">
+          <div>{getChapter("clemson").leaders.map((leader) => <Image key={leader.name} src={leader.portrait} alt={leader.name} width={300} height={375} />)}</div>
+          <figcaption>Niels, Caleb and Drake run the Clemson chapter.</figcaption>
+        </figure>
+        <h2>Good things to ask</h2>
+        <ul className="examples">
+          <li>What’s the difference between two majors I’m stuck on?</li>
+          <li>What does a week in this major feel like?</li>
+          <li>What should I do the summer before college?</li>
+          <li>How do I study for a class like this one?</li>
+        </ul>
+      </AskScreen>
+    </SitePage>
   );
 }

@@ -3,11 +3,11 @@ import { sanitizeSubjectComponent } from "@/lib/public-site/contact";
 export type ReviewRating = 1 | 2 | 3 | 4 | 5;
 
 export const reviewRatingLabels: Record<ReviewRating, string> = {
-  1: "Not helpful",
-  2: "Slightly helpful",
-  3: "Somewhat helpful",
-  4: "Very helpful",
-  5: "Extremely helpful",
+  5: "Very useful",
+  4: "Mostly useful",
+  3: "A bit useful",
+  2: "Not really useful",
+  1: "Not useful at all",
 };
 
 export type PresentationReviewEmailInput = {

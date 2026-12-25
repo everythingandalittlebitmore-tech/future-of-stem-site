@@ -1,0 +1,428 @@
+/* Chapter pages: one structure, four palettes */
+.p-chapter .theme {
+  --teal: var(--accent); /* links, focus rings and the major-name underline take the chapter's colour */
+  --btn-bg: var(--deep);
+  --btn-sh: #fff;
+}
+.p-chapter .hero {
+  --grid-line: color-mix(in srgb, var(--deep) 8%, transparent);
+  position: relative;
+  background: var(--grid) var(--c);
+  color: var(--deep);
+}
+.p-chapter .hero .wrap {
+  padding-top: 14px;
+}
+.p-chapter .crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+}
+.p-chapter .crumb:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.p-chapter h1 {
+  margin-top: 8px;
+  font: 800 clamp(72px, 23.4vw, 118px) / 0.84 var(--display);
+  letter-spacing: -0.04em;
+}
+.p-chapter h1 span {
+  display: block;
+}
+.p-chapter h1 .at {
+  margin-bottom: 12px;
+  font-weight: 700;
+  font-size: 27px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+.p-chapter .hero .lead {
+  margin-top: 26px;
+  color: var(--deep);
+}
+.p-chapter .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  align-items: center;
+  margin-top: 26px;
+}
+.p-chapter .acts .btn {
+  flex: 1 1 100%;
+}
+.p-chapter .note {
+  max-width: 26em;
+  margin-top: 14px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.p-chapter .photo {
+  margin-top: 34px;
+}
+.p-chapter .photo img {
+  width: 100%;
+  height: 92vw;
+  max-height: 620px;
+  object-fit: cover;
+}
+@media (min-width: 940px) {
+  .p-chapter .hero .wrap {
+    padding-top: 26px;
+  }
+  .p-chapter .hero .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 50%;
+    min-height: min(690px, calc(100svh - 110px));
+    padding-right: 34px;
+    padding-bottom: 72px;
+  }
+  .p-chapter .crumb {
+    margin-bottom: auto;
+  }
+  .p-chapter h1 {
+    margin-top: 28px;
+    font-size: clamp(120px, 12.7vw, 184px);
+  }
+  .p-chapter h1 .at {
+    margin-bottom: 18px;
+    font-size: clamp(30px, 2.9vw, 42px);
+  }
+  .p-chapter .hero .lead {
+    margin-top: 34px;
+  }
+  .p-chapter .acts {
+    margin-top: 32px;
+  }
+  .p-chapter .acts .btn {
+    flex: none;
+  }
+  .p-chapter .acts:last-child,
+  .p-chapter .note {
+    margin-bottom: auto;
+  }
+  /* The home card opened up: the photo runs off the right edge and past the bottom of the colour. */
+  .p-chapter .photo {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: -76px;
+    width: 46vw;
+    margin: 0;
+    overflow: hidden;
+    border-bottom-left-radius: 36px;
+  }
+  .p-chapter .photo img {
+    height: 100%;
+    max-height: none;
+  }
+}
+
+.p-chapter .do ul {
+  margin-top: 30px;
+  border-top: 2px solid var(--ink);
+}
+.p-chapter .do li {
+  display: grid;
+  gap: 6px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--line);
+}
+.p-chapter .do b {
+  color: var(--accent);
+  font: 800 clamp(32px, 4vw, 56px) / 1 var(--display);
+  letter-spacing: -0.03em;
+}
+.p-chapter .do li span {
+  max-width: 27em;
+  color: var(--ink-2);
+  font-size: 18px;
+  line-height: 1.5;
+}
+@media (min-width: 940px) {
+  .p-chapter .do {
+    padding-top: calc(var(--sec) + 76px);
+  }
+  .p-chapter .do .wrap {
+    display: grid;
+    grid-template-columns: 0.62fr 1fr;
+    gap: 72px;
+    align-items: start;
+  }
+  .p-chapter .do ul {
+    margin-top: 6px;
+  }
+  .p-chapter .do li {
+    padding: 30px 0 32px;
+  }
+  .p-chapter .do li span {
+    font-size: 19px;
+  }
+}
+
+.p-chapter .people {
+  --grid-line: rgba(255, 255, 255, 0.045);
+  position: relative;
+  overflow: hidden;
+  background: var(--grid) var(--deep);
+  color: #fff;
+}
+.p-chapter .people .orbits {
+  right: -150px;
+  top: -150px;
+  width: 380px;
+  max-width: none;
+  color: color-mix(in srgb, var(--c) 34%, transparent);
+  --n1: var(--c);
+  --n4: var(--c);
+  --node-line: var(--deep);
+}
+.p-chapter .people .wrap {
+  position: relative;
+}
+.p-chapter.solo .people .wrap {
+  display: grid;
+  gap: 44px;
+  padding-top: 72px;
+  padding-bottom: 76px;
+}
+.p-chapter .portrait {
+  width: 100%;
+  aspect-ratio: 4 / 4.7;
+  object-fit: cover;
+  object-position: 50% 0;
+  border-radius: 4px;
+  box-shadow: 10px 10px 0 var(--c);
+}
+.p-chapter.solo .people h2 {
+  font: 800 clamp(52px, 7.4vw, 104px) / 0.9 var(--display);
+  letter-spacing: -0.035em;
+}
+.p-chapter .role {
+  margin-top: 16px;
+  color: var(--c);
+  font-weight: 600;
+  font-size: 21px;
+}
+.p-chapter .people .say {
+  max-width: 25em;
+  margin-top: 22px;
+  font-size: 21px;
+  line-height: 1.5;
+}
+.p-chapter .people h3 {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  font: 700 21px/1.3 var(--display);
+}
+.p-chapter .faces {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-top: 18px;
+}
+.p-chapter .faces li {
+  text-align: center;
+}
+.p-chapter .faces img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 10%;
+}
+.p-chapter .faces b {
+  display: block;
+  margin-top: 9px;
+  font: 700 16px/1.2 var(--display);
+}
+.p-chapter .faces span {
+  display: block;
+  margin-top: 2px;
+  color: var(--c);
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+@media (min-width: 940px) {
+  .p-chapter .people .orbits {
+    right: -14vw;
+    top: -15vw;
+    width: 44vw;
+  }
+  /* With one leader, the orbits sit around the portrait. */
+  .p-chapter.solo .people .orbits {
+    right: auto;
+    left: -5vw;
+    top: 50%;
+    width: 50vw;
+    transform: translateY(-50%);
+  }
+  .p-chapter.solo .people .wrap {
+    grid-template-columns: 0.82fr 1.18fr;
+    gap: 96px;
+    align-items: center;
+    padding-top: 120px;
+    padding-bottom: 128px;
+  }
+  .p-chapter .portrait {
+    box-shadow: 18px 18px 0 var(--c);
+  }
+  .p-chapter .faces {
+    grid-template-columns: repeat(5, 88px);
+    gap: 22px;
+  }
+}
+.p-chapter.team .people .wrap {
+  padding-top: 84px;
+  padding-bottom: 92px;
+}
+.p-chapter .record {
+  max-width: 16em;
+  font: 800 clamp(38px, 5.8vw, 84px) / 0.98 var(--display);
+  letter-spacing: -0.032em;
+  text-wrap: balance;
+}
+.p-chapter .portraits {
+  display: grid;
+  gap: 40px;
+  margin-top: 52px;
+}
+.p-chapter .portraits img {
+  width: 100%;
+  aspect-ratio: 4 / 4.8;
+  object-fit: cover;
+  object-position: 50% 0;
+  border-radius: 4px;
+  box-shadow: 10px 10px 0 var(--c);
+}
+.p-chapter .portraits b {
+  display: block;
+  margin-top: 28px;
+  font: 700 27px/1.1 var(--display);
+  letter-spacing: -0.018em;
+}
+.p-chapter .portraits span {
+  display: block;
+  margin-top: 5px;
+  color: var(--c);
+  font-size: 17px;
+}
+@media (min-width: 700px) {
+  .p-chapter .portraits {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+  }
+}
+@media (min-width: 940px) {
+  .p-chapter.team .people .wrap {
+    padding-top: 128px;
+    padding-bottom: 136px;
+  }
+  .p-chapter .portraits {
+    margin-top: 80px;
+  }
+  .p-chapter .portraits img {
+    box-shadow: 14px 14px 0 var(--c);
+  }
+  .p-chapter .portraits b {
+    margin-top: 36px;
+  }
+}
+
+.p-chapter .teach {
+  padding: 72px 0;
+  background: var(--cream);
+}
+.p-chapter .teach .wrap {
+  display: grid;
+  gap: 28px;
+}
+.p-chapter .teach .h2 {
+  max-width: 13em;
+  color: var(--deep);
+}
+.p-chapter .teach .lead {
+  margin-top: 14px;
+}
+.p-chapter .btn-2 {
+  color: var(--deep);
+}
+@media (hover: hover) {
+  .p-chapter .btn-2:hover {
+    border-color: var(--deep);
+    background: var(--deep);
+    color: #fff;
+  }
+}
+@media (min-width: 940px) {
+  .p-chapter .teach {
+    padding: 104px 0;
+  }
+  .p-chapter .teach .wrap {
+    grid-template-columns: 1fr auto;
+    gap: 60px;
+    align-items: center;
+  }
+}
+
+.p-chapter .study {
+  --grid-line: color-mix(in srgb, var(--deep) 5%, transparent);
+  background: var(--grid) var(--soft);
+}
+.p-chapter .outside {
+  display: grid;
+  gap: 26px;
+  justify-items: start;
+  margin-top: 18px;
+}
+.p-chapter .extras {
+  margin-top: 44px;
+  font-size: 19px;
+}
+.p-chapter .extras .link {
+  display: inline-block;
+  padding: 9px 0;
+  margin: -9px 0;
+}
+
+.p-chapter .others {
+  display: grid;
+}
+.p-chapter .others a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px var(--edge);
+  background: var(--k);
+  color: var(--ink);
+  font: 700 26px/1.1 var(--display);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+}
+.p-chapter .others svg {
+  transition: transform 0.16s;
+}
+.p-chapter .others a:hover svg {
+  transform: translateX(7px);
+}
+@media (min-width: 760px) {
+  .p-chapter .others {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .p-chapter .others a {
+    padding: 56px 32px;
+    font-size: clamp(27px, 2.7vw, 38px);
+  }
+  .p-chapter .others a:first-child {
+    padding-left: max(var(--edge), calc((100vw - 1280px) / 2 + var(--edge)));
+  }
+}

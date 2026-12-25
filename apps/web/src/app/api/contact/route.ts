@@ -1,8 +1,9 @@
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getAskTransport, isGmailAskConfigured, sendGmailAsk, GmailAskSendError } from "@/lib/server/ask-gmail";
 import { getClemsonAskArea, getClemsonAskRecipients } from "@/lib/public-site/ask-recipients";
-import { CHAPTER_REQUEST_RECIPIENTS, getChapter, isChapterId } from "@/lib/public-site/chapters";
+import { FORM_RECIPIENTS } from "@/lib/public-site/chapters";
+import { saveToSheet } from "@/lib/server/sheet-backup";
 import { buildClemsonAskSubject, buildClemsonAskText, normalizeAnswerAreaId, normalizeAskQuestionCode, normalizeAskRouteCode, normalizeAskUrgencyCode } from "@/lib/public-site/ask-routing";
 import { buildContactHtml, buildContactHtmlFromText, buildContactSubject, buildContactText, contactPayloadSchema, sanitizeSubjectComponent, type ContactPayload, type ContactResponse } from "@/lib/public-site/contact";
 import { buildReviewHtml, buildReviewSubject, buildReviewText, createReviewRequestId, normalizeReviewRequestId, type PresentationReviewEmailInput } from "@/lib/public-site/review-routing";
@@ -13,6 +14,8 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX = 20;
 const RATE_LIMIT_MAP_MAX = 2_048;
 const PROVIDER_TIMEOUT_MS = 8_000;
+/** Resend's own test sender. It only delivers to the address the Resend account was opened with. */
+const TEST_SENDER = "Future of STEM <onboarding@resend.dev>";
 type RateEntry = { count: number; resetAt: number };
 const contactGlobal = globalThis as typeof globalThis & {
   __fosContactRateLimit?: Map<string, RateEntry>;
@@ -73,24 +76,17 @@ export async function POST(request: Request) {
     canonicalAnswerAreaLabel: answerArea.id === "general" ? undefined : answerArea.label,
   } : payload;
   const resendApiKey = process.env.RESEND_API_KEY?.trim();
-  const to = isReview
-    ? process.env.FOSCLEMSONEMAIL?.trim()
-    : (isClemsonAsk ? process.env.FOSCLEMSONEMAIL : process.env.FOS_MENTOR_EMAIL)?.trim()
-      || process.env.FOSCLEMSONEMAIL?.trim()
-      || process.env.NEXT_PUBLIC_FOS_MENTOR_EMAIL?.trim();
-  const from = process.env.FOS_FROM_EMAIL?.trim();
-  // Presentation and chapter requests go to the recipient lists in src/lib/public-site/chapters.ts.
-  const fileRecipients = payload.kind === "presentation_request" && isChapterId(payload.campusCode)
-    ? getChapter(payload.campusCode).recipients.presentations
-    : payload.kind === "school_request" ? CHAPTER_REQUEST_RECIPIENTS : null;
-  const toList = fileRecipients ? [...fileRecipients] : to ? [to] : [];
+  // Everything goes to the list in src/lib/public-site/chapters.ts. FOSCLEMSONEMAIL can redirect questions and feedback.
+  const isRequest = payload.kind === "presentation_request" || payload.kind === "school_request";
+  const toList = isRequest ? [...FORM_RECIPIENTS] : [process.env.FOSCLEMSONEMAIL?.trim() || FORM_RECIPIENTS[0]];
+  const from = process.env.FOS_FROM_EMAIL?.trim() || TEST_SENDER;
   const askTransport = isClemsonAsk ? getAskTransport() : "resend";
-  if (!askTransport || !toList.length || (askTransport === "gmail" ? !isGmailAskConfigured() : !resendApiKey || !from)) return json({ ok: false, mode: "unavailable", error: "We cannot send from the site right now. Copy the request text or use the addressed email draft." }, 503);
+  if (!askTransport || !toList.length || (askTransport === "gmail" ? !isGmailAskConfigured() : !resendApiKey)) return json({ ok: false, mode: "unavailable", error: "We can't send from the site right now." }, 503);
 
   let askRecipients: ReturnType<typeof getClemsonAskRecipients> | undefined;
   if (isClemsonAsk) {
     try {
-      askRecipients = getClemsonAskRecipients(to ?? "", payload.replyEmail, payload.answerAreaId);
+      askRecipients = getClemsonAskRecipients(toList[0], payload.replyEmail, payload.answerAreaId);
     } catch {
       console.error(JSON.stringify({ level: "error", message: "Ask recipient configuration is invalid" }));
       return json({ ok: false, mode: "unavailable", error: "We cannot send from the site right now. Please try again later." }, 503);
@@ -127,6 +123,7 @@ export async function POST(request: Request) {
     "Content-Type": "application/json",
     "Idempotency-Key": contactIdempotencyKey(payload),
   };
+  const record = (status: "sent" | "not sent") => { if (isRequest) after(() => saveToSheet(payload, status)); };
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), PROVIDER_TIMEOUT_MS);
 
@@ -149,12 +146,15 @@ export async function POST(request: Request) {
     if (!response.ok) {
       const providerFailure = await classifyProviderFailure(response);
       console.error(JSON.stringify({ level: "error", message: "Contact provider rejected request", status: response.status, providerFailure }));
-      return json({ ok: false, mode: "send_failed", error: "The message did not send. Copy the request text or use the addressed email draft." }, 502);
+      record("not sent");
+      return json({ ok: false, mode: "send_failed", error: "The message did not send." }, 502);
     }
+    record("sent");
     return json({ ok: true, mode: "sent" });
   } catch (error) {
     console.error(JSON.stringify({ level: "error", message: "Contact provider unavailable", error: error instanceof Error ? error.name : "unknown" }));
-    return json({ ok: false, mode: "send_failed", error: "The message did not send. Copy the request text or use the addressed email draft." }, 502);
+    record("not sent");
+    return json({ ok: false, mode: "send_failed", error: "The message did not send." }, 502);
   } finally {
     clearTimeout(timeout);
   }
@@ -165,10 +165,10 @@ function json(body: ContactResponse | { ok: true; available: boolean; reviewAvai
 }
 function isConfigured() {
   const transport = getAskTransport();
-  if (transport === "gmail") return Boolean(isGmailAskConfigured() && process.env.FOSCLEMSONEMAIL?.trim());
-  return transport === "resend" && Boolean(process.env.RESEND_API_KEY?.trim() && process.env.FOS_FROM_EMAIL?.trim() && (process.env.FOS_MENTOR_EMAIL?.trim() || process.env.FOSCLEMSONEMAIL?.trim() || process.env.NEXT_PUBLIC_FOS_MENTOR_EMAIL?.trim()));
+  if (transport === "gmail") return isGmailAskConfigured();
+  return transport === "resend" && isReviewConfigured();
 }
-function isReviewConfigured() { return Boolean(process.env.RESEND_API_KEY?.trim() && process.env.FOS_FROM_EMAIL?.trim() && process.env.FOSCLEMSONEMAIL?.trim()); }
+function isReviewConfigured() { return Boolean(process.env.RESEND_API_KEY?.trim()); }
 function hasAllowedOrigin(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin) return true;
@@ -215,10 +215,9 @@ function contactIdempotencyKey(payload: ContactPayload) {
     if (!payload.submissionToken) throw new TypeError("A validated Review submission token is required.");
     return `fos-review-${payload.submissionToken}`;
   }
-  const supplied = payload.requestId.replaceAll(/[^a-zA-Z0-9_-]/g, "").slice(0, 48);
-  if (supplied) return `fos-contact-${supplied}`;
+  // The same message twice in a day is one email. Changing anything makes it a new one.
   const day = new Date().toISOString().slice(0, 10);
-  return `fos-contact-${createHash("sha256").update(JSON.stringify({ ...payload, website: "", day })).digest("hex").slice(0, 32)}`;
+  return `fos-contact-${createHash("sha256").update(JSON.stringify({ ...payload, website: "", requestId: "", day })).digest("hex").slice(0, 32)}`;
 }
 function buildReviewTags(input: PresentationReviewEmailInput) {
   return [

@@ -142,9 +142,9 @@ export function getSchoolMajorRecord(schoolId: SchoolId, majorId: string | null 
 }
 
 export function getMajorDirectoryHref(record: Pick<SchoolMajorRecord, "schoolId" | "id">) {
-  return `/stem-majors?school=${encodeURIComponent(record.schoolId)}&major=${encodeURIComponent(record.id)}`;
+  return `/majors/${encodeURIComponent(record.schoolId)}/${encodeURIComponent(record.id)}`;
 }
 
 export function getSchoolDirectoryHref(schoolId: SchoolId) {
-  return `/stem-majors?school=${encodeURIComponent(schoolId)}`;
+  return `/majors?school=${encodeURIComponent(schoolId)}`;
 }

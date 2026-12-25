@@ -4,7 +4,7 @@ import { absoluteUrl } from "@/lib/site";
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/", disallow: ["/stem-majors/design-lab", "/workspace/print/"] },
+      { userAgent: "*", allow: "/" },
       { userAgent: "GPTBot", disallow: "/" },
       { userAgent: "Google-Extended", disallow: "/" },
       { userAgent: "OAI-SearchBot", allow: "/" },

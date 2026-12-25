@@ -1,0 +1,41 @@
+import Image from "next/image";
+import Link from "next/link";
+import { Orbits } from "@/components/site/orbits";
+import { chapters, CONTACT_EMAIL } from "@/lib/public-site/chapters";
+
+const groups = [
+  { title: "Teachers", links: [["Request a talk", "/request"], ["What the talk covers", "/#talk"], ["Tell us how it went", "/feedback"]] },
+  { title: "Students", links: [["Majors", "/majors"], ["Ask a student", "/ask"], ["Semester Setup", "/tools/semester-setup"], ["Class help", "/tools/class-help"]] },
+  { title: "Chapters", links: [...chapters.map((chapter) => [chapter.name, chapter.href]), ["Start a chapter", "/chapters/new"]] },
+] as const;
+
+export function SiteFooter() {
+  return (
+    <footer className="ft dark">
+      <Orbits />
+      <div className="wrap">
+        <p className="sign">Built by students,<br />for students.</p>
+        <nav className="cols" aria-label="Footer">
+          {groups.map((group) => (
+            <div key={group.title}>
+              <h2>{group.title}</h2>
+              <ul>{group.links.map(([label, href]) => <li key={href}><Link href={href}>{label}</Link></li>)}</ul>
+            </div>
+          ))}
+          <div>
+            <h2>Contact</h2>
+            <ul>
+              <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+              <li><Link href="/privacy">Privacy</Link></li>
+            </ul>
+          </div>
+        </nav>
+        <div className="base">
+          <Image src="/fos-logo-mark.png" alt="Future of STEM" width={196} height={80} />
+          <span>A student-run club, started at Clemson University.</span>
+        </div>
+      </div>
+      <div className="stripe" aria-hidden="true" />
+    </footer>
+  );
+}
