@@ -18,10 +18,11 @@ for (const address of addresses) {
     await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((done) => setTimeout(done, 30)); } });
     expect(await page.evaluate(() => [...document.images].filter((image) => image.complete && !image.naturalWidth).map((image) => image.currentSrc))).toEqual([]);
     for (const width of [320, 360, 390, 768, 1280, 1536]) {
+      // Let pictures finish first. One cut off halfway can leave `next start` stuck on it. Vercel resizes pictures itself, so this only matters locally.
+      await page.waitForLoadState("networkidle");
       await page.setViewportSize({ width, height: 800 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `sideways scroll at ${width}`).toBeLessThanOrEqual(0);
     }
-    // A picture request cut off halfway can leave `next start` stuck on that picture. Vercel resizes pictures itself, so this is only for local runs.
     await page.waitForLoadState("networkidle");
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
     expect(violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target).join(", ")}`)).toEqual([]);

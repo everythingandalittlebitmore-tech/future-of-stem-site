@@ -22,6 +22,8 @@ describe("the emails Niels gets", () => {
       expect(email.html).toContain(part);
     }
     expect(email.text).toContain("visit Example High School. Three quick questions");
+    expect(email.text).toContain("Hi Ms. Test,");
+    expect(buildEmail(parse({ ...talk, name: "Dana Rivera" })).text).toContain("Hi Dana,");
   });
 
   it("names each kind of message in the subject", () => {

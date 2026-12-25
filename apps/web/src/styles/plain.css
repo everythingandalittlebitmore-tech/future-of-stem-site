@@ -123,8 +123,8 @@
   }
   .p-lost .space {
     top: 50%;
-    right: -13vw;
-    width: min(60vw, 900px);
+    right: -1vw;
+    width: min(46vw, 760px);
     transform: translateY(-50%);
   }
 }

@@ -263,6 +263,11 @@
   flex: 1 1 100%;
   --btn-bg: var(--ink);
 }
+@media (min-width: 600px) {
+  .p-major .acts .btn {
+    flex: none;
+  }
+}
 @media (min-width: 900px) {
   .p-major .hero .orbits {
     right: -18vw;
@@ -283,9 +288,6 @@
   }
   .p-major .acts {
     margin-top: 34px;
-  }
-  .p-major .acts .btn {
-    flex: none;
   }
   .p-major .topics .wrap,
   .p-major .feel .wrap,

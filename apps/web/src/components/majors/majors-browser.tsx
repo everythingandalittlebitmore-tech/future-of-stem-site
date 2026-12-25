@@ -102,9 +102,9 @@ export function MajorsBrowser({ majors }: { majors: readonly MajorListing[] }) {
                   const open = major.schools.find((entry) => entry.id === school) ?? major.schools[0];
                   return (
                     <li key={major.name} style={{ "--k": subjectColors[major.category] } as CSSProperties}>
-                      <Link className="name" href={open.href}><i aria-hidden="true" />{major.name}</Link>
+                      <Link className="name" href={open.href} prefetch={false}><i aria-hidden="true" />{major.name}</Link>
                       <span className="at">
-                        {major.schools.map((entry) => <Link key={entry.id} href={entry.href}><span className="sr">{major.name} at </span>{entry.label}</Link>)}
+                        {major.schools.map((entry) => <Link key={entry.id} href={entry.href} prefetch={false}><span className="sr">{major.name} at </span>{entry.label}</Link>)}
                       </span>
                     </li>
                   );

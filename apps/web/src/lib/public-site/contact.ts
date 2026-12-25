@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { feedbackChoices } from "@/lib/public-site/feedback-choices";
 
 export type ContactFailure = "invalid" | "too_large" | "rate_limited" | "unavailable" | "send_failed";
 export type ContactResponse =
@@ -26,19 +27,12 @@ export const contactPayloadSchema = z.discriminatedUnion("kind", [
 ]);
 export type ContactPayload = z.infer<typeof contactPayloadSchema>;
 
-/** What people pick from on the feedback page, best first. */
-export const feedbackChoices = [
-  { value: "5", label: "Very" },
-  { value: "4", label: "Mostly" },
-  { value: "3", label: "A bit" },
-  { value: "2", label: "Not really" },
-  { value: "1", label: "Not at all" },
-] as const;
-
 const oneLine = (value: string) => value.replaceAll(/[\r\n\u2028\u2029]+/g, " ").replaceAll(/\s+/g, " ").trim();
 const shorten = (value: string, max: number) => (value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value);
 /** "Example High School, Greenville" reads better as "Example High School" in the middle of a sentence. */
 const schoolOnly = (value: string) => oneLine(value).split(",")[0].trim() || oneLine(value);
+/** "Ms. Rivera" stays "Ms. Rivera", but "Dana Rivera" is just "Dana". */
+const greeting = (name: string) => (/^(mr|mrs|ms|miss|mx|dr|prof|professor|coach|sr|sra)\b/i.test(name) ? oneLine(name) : oneLine(name).split(" ")[0]);
 const usefulness = (rating: number) => feedbackChoices.find((choice) => Number(choice.value) === rating)?.label ?? "";
 
 /** The first reply, ready for Niels to send as it is. */
@@ -46,7 +40,7 @@ export function buildReadyReply(payload: ContactPayload) {
   if (payload.kind === "talk") return {
     subject: `Future of STEM at ${schoolOnly(payload.school)}`,
     body: [
-      `Hi ${payload.name},`,
+      `Hi ${greeting(payload.name)},`,
       "",
       `Thanks for asking us to visit ${schoolOnly(payload.school)}. Three quick questions so we can set it up:`,
       "",
@@ -60,7 +54,7 @@ export function buildReadyReply(payload: ContactPayload) {
   if (payload.kind === "chapter") return {
     subject: `Future of STEM at ${schoolOnly(payload.school)}`,
     body: [
-      `Hi ${payload.name},`,
+      `Hi ${greeting(payload.name)},`,
       "",
       `Thanks for wanting to start Future of STEM at ${schoolOnly(payload.school)}. Is there a good time this week or next to talk it through?`,
       "",

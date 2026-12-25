@@ -147,12 +147,6 @@
     column-gap: 56px;
     margin: 48px 0 40px;
   }
-}
-@media (min-width: 1100px) {
-  .p-tools .codes {
-    grid-template-columns: repeat(3, 1fr);
-    column-gap: 48px;
-  }
   .p-tools .codes a {
     flex-direction: column;
     gap: 4px;
@@ -163,6 +157,12 @@
     font-size: 30px;
     line-height: 1;
     letter-spacing: -0.02em;
+  }
+}
+@media (min-width: 1100px) {
+  .p-tools .codes {
+    grid-template-columns: repeat(3, 1fr);
+    column-gap: 48px;
   }
 }
 .p-tools .files {

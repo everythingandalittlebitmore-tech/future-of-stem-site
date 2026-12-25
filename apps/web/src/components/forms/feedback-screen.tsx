@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ContactScreen, type Field } from "@/components/forms/contact-screen";
 import { required, type Values } from "@/components/forms/use-contact-form";
-import { feedbackChoices } from "@/lib/public-site/contact";
+import { feedbackChoices } from "@/lib/public-site/feedback-choices";
 
 const fields: readonly Field[] = [
   { name: "rating", label: "Was it useful?", kind: "choice", options: feedbackChoices, max: 1 },

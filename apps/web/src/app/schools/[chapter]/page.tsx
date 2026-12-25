@@ -55,7 +55,7 @@ export default async function ChapterPage({ params }: Props) {
             </div>
           </div>
           <div className="photo">
-            <Image src={page.hero.src} alt={chapter.photo.alt} width={page.hero.width} height={page.hero.height} sizes="(min-width: 940px) 80vw, 130vw" style={{ objectPosition: page.hero.position }} priority />
+            <Image src={page.hero.src} alt={chapter.photo.alt} width={page.hero.width} height={page.hero.height} sizes="(min-width: 940px) 80vw, 100vw" style={{ objectPosition: page.hero.position }} priority />
           </div>
         </section>
 
@@ -71,7 +71,7 @@ export default async function ChapterPage({ params }: Props) {
           <div className="wrap">
             {solo ? (
               <>
-                <Image className="portrait" src={chapter.leaders[0].portrait} alt={chapter.leaders[0].name} width={900} height={1125} sizes="(min-width: 940px) 42vw, 92vw" />
+                <Image className="portrait" src={chapter.leaders[0].portrait} alt={chapter.leaders[0].name} width={900} height={1125} sizes="(min-width: 640px) 42vw, 92vw" />
                 <div className="copy">
                   <h2>{chapter.leaders[0].name}</h2>
                   <p className="role">{chapter.leaders[0].role}, {chapter.name}</p>
@@ -89,7 +89,7 @@ export default async function ChapterPage({ params }: Props) {
                 <h2 className="record">{page.record}</h2>
                 <ul className="portraits">
                   {chapter.leaders.map((person) => (
-                    <li key={person.name}><Image src={person.portrait} alt={person.name} width={900} height={1125} sizes="(min-width: 940px) 30vw, 92vw" /><b>{person.name}</b><span>{person.role}</span></li>
+                    <li key={person.name}><Image src={person.portrait} alt={person.name} width={900} height={1125} sizes="(min-width: 700px) 30vw, 92vw" /><b>{person.name}</b><span>{person.role}</span></li>
                   ))}
                 </ul>
               </>
