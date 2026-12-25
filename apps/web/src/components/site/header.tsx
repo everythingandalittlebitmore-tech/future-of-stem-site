@@ -20,7 +20,7 @@ const inside = (path: string, prefixes: readonly string[]) =>
  * their own thing to do, and leaves it to the menu on phones. `waitForHero` keeps it out of the way
  * on phones until the page's own big button has scrolled past, so there are never two side by side.
  */
-export function SiteHeader({ cta = true, waitForHero = false }: { cta?: boolean | "quiet"; waitForHero?: boolean }) {
+export function SiteHeader({ cta = true, waitForHero = false, request }: { cta?: boolean | "quiet"; waitForHero?: boolean; request: string }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [passed, setPassed] = useState(!waitForHero);
@@ -73,7 +73,7 @@ export function SiteHeader({ cta = true, waitForHero = false }: { cta?: boolean 
           ))}
           <Link className="m-only" href="/chapters/new" onClick={() => setOpen(false)}>Start a chapter</Link>
         </nav>
-        {cta ? <Link className="go" href="/request">Request a talk</Link> : null}
+        {cta ? <Link className="go" href={request}>Request a talk</Link> : null}
         <button ref={button} className="menu" type="button" aria-expanded={open} aria-controls="site-menu" aria-label={open ? "Close menu" : "Open menu"} onClick={(event) => {
           setOpen(!open);
           // Opened from the keyboard or a screen reader, so go straight to the first link.

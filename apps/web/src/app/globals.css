@@ -26,7 +26,7 @@
 
   /* Page edges and the space between sections */
   --edge: 20px;
-  --sec: 76px;
+  --sec: 64px;
   --bar: 72px; /* header height, for jumps to a section */
 
   /* Main button. Pages and sections change these. */
@@ -41,13 +41,13 @@
 @media (min-width: 768px) {
   :root {
     --edge: 32px;
-    --sec: 104px;
+    --sec: 80px;
   }
 }
 @media (min-width: 1100px) {
   :root {
     --edge: 40px;
-    --sec: 128px;
+    --sec: 96px;
     --bar: 84px;
   }
 }
@@ -132,7 +132,10 @@ main {
   transform: none;
 }
 
-/* ---------- Layout and type ---------- */
+/* ---------- Layout and type ----------
+ * Every page uses these: .h1 page title, .h2 section title, .h3 small title, .lead under a title,
+ * plain text at 17px, .note at 15px, and buttons at 17px.
+ */
 .wrap {
   max-width: 1280px;
   margin: 0 auto;
@@ -144,12 +147,12 @@ main {
   padding-bottom: var(--sec);
 }
 .h1 {
-  font: 800 clamp(44px, 6.4vw, 88px) / 0.96 var(--display);
+  font: 800 clamp(44px, 6.2vw, 80px) / 0.96 var(--display);
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 .h2 {
-  font: 800 clamp(36px, 4.7vw, 64px) / 1 var(--display);
+  font: 800 clamp(34px, 4vw, 52px) / 1.02 var(--display);
   letter-spacing: -0.028em;
   text-wrap: balance;
 }
@@ -164,10 +167,10 @@ main {
   max-width: 34em;
   text-wrap: pretty;
 }
-@media (min-width: 768px) {
-  .lead {
-    font-size: 21px;
-  }
+.note {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
 }
 .stripe {
   height: 6px;
@@ -589,7 +592,7 @@ input[type="search"]::-webkit-search-cancel-button {
   display: block;
   margin-top: 2px;
   font-weight: 400;
-  font-size: 15.5px;
+  font-size: 15px;
   line-height: 1.45;
   color: var(--ink-2);
 }
@@ -714,6 +717,9 @@ select.in {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  .orion * {
+    animation: none !important;
+  }
 }
 
 @media print {
@@ -733,16 +739,12 @@ select.in {
   display: grid;
   align-content: end;
   min-height: 96px;
-  padding: 14px 15px;
-  font: 700 18px/1.2 var(--display);
-}
-.period .bars small {
-  font: 600 15px/1.2 var(--text);
+  padding: 14px 16px;
+  line-height: 1.35;
 }
 .period .bars b {
-  font: 800 30px/1.1 var(--display);
-  letter-spacing: -0.025em;
-  white-space: nowrap;
+  font: 700 24px/1.1 var(--display);
+  letter-spacing: -0.02em;
 }
 .period .a {
   background: var(--p1, var(--teal));
@@ -755,7 +757,7 @@ select.in {
 .period .ruler {
   display: flex;
   justify-content: space-between;
-  height: 30px;
+  height: 32px;
 }
 .period .ruler i {
   position: relative;
@@ -769,10 +771,11 @@ select.in {
 }
 .period .ruler span {
   position: absolute;
-  top: 15px;
+  top: 16px;
   left: 0;
   color: var(--note, var(--ink-2));
-  font: 600 15px/1 var(--text);
+  font-size: 15px;
+  line-height: 1;
 }
 .period .ruler i:not(:first-child) span {
   left: 50%;
@@ -783,153 +786,168 @@ select.in {
   right: 0;
   transform: none;
 }
-.period .notes {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  margin-top: 14px;
-  color: var(--note, var(--ink-2));
-  font-size: 16.5px;
-  line-height: 1.5;
+
+/* ---------- The Orion logo ---------- */
+/* The swirl plays once on Home. After that it only breathes, and lights up when someone points at it or taps it. */
+.orion {
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.period .notes p {
-  padding-right: 16px;
+.orion svg {
+  width: 100%;
+  overflow: visible;
 }
-@media (max-width: 767px) {
-  .period .notes {
-    grid-template-columns: 1fr;
+.orion .echo,
+.orion .spark,
+.orion .glow,
+.orion .ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 0.42s ease, transform 0.52s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.orion .echo {
+  opacity: 0.25;
+  rotate: -8deg;
+}
+.orion .spark {
+  opacity: 0.58;
+}
+.orion .glow {
+  opacity: 0.12;
+  transform: scale(0.82);
+}
+.orion .ring {
+  opacity: 0.22;
+}
+.orion .letters {
+  transform: translate(59.8px, 165.5px) scale(0.30557);
+  filter: drop-shadow(16px 20px 0 rgba(18, 28, 27, 0.2));
+}
+.orion .breath,
+.orion .nebula {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 12s ease-in-out infinite;
+}
+.orion .star:nth-of-type(odd) .breath {
+  animation-delay: -4s;
+  animation-duration: 15s;
+}
+.orion .nebula {
+  animation-delay: -8s;
+  animation-duration: 16s;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.8;
+    transform: scale(1);
   }
-  .period .notes p + p {
+  50% {
+    opacity: 1;
+    transform: scale(1.045);
+  }
+}
+.orion.lit .echo {
+  opacity: 0.5;
+  transform: scale(1.015);
+}
+.orion.lit .spark {
+  opacity: 0.9;
+  transform: translateY(-2px) scale(1.08);
+}
+.orion.lit .glow {
+  opacity: 0.58;
+  transform: scale(1.22);
+}
+.orion.lit .ring {
+  opacity: 0.78;
+  transform: scale(1.08);
+}
+@media (hover: hover) {
+  .orion:hover .echo {
+    opacity: 0.5;
+    transform: scale(1.015);
+  }
+  .orion:hover .spark {
+    opacity: 0.9;
+    transform: translateY(-2px) scale(1.08);
+  }
+  .orion:hover .glow {
+    opacity: 0.58;
+    transform: scale(1.22);
+  }
+  .orion:hover .ring {
+    opacity: 0.78;
+    transform: scale(1.08);
+  }
+}
+.orion.swirl .star {
+  transform-origin: 230px 250px;
+  animation: settle 1.9s cubic-bezier(0.16, 0.84, 0.28, 1) both;
+}
+.orion.swirl .lines {
+  animation: appear 0.7s 1.3s both;
+}
+@keyframes settle {
+  from {
+    transform: rotate(-105deg);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+/* Small enough to sit beside a word, it keeps two stars and a bigger mark, like the live site on a phone. */
+@media (max-width: 767px) {
+  .orion .extra {
     display: none;
+  }
+  .orion .letters {
+    transform: translate(46px, 159.8px) scale(0.33034);
   }
 }
 
 /* ---------- The talk's opening slide ---------- */
-.orbit-logo img {
-  position: absolute;
-  left: 13%;
-  top: 50%;
-  width: 74%;
-  transform: translateY(-52%);
-}
 .slide {
   --grid-line: rgba(255, 255, 255, 0.035);
   position: relative;
   overflow: hidden;
-  display: grid;
-  align-content: space-between;
-  row-gap: 26px;
-  min-height: 430px;
-  padding: 30px 24px 26px;
+  min-height: 390px;
+  padding: 28px 22px;
   border-radius: 6px;
   background: var(--grid) var(--ink);
   color: #fff;
 }
-.slide .words {
-  display: contents;
-}
 .slide .name {
   position: relative;
   max-width: 5em;
-  font: 800 clamp(56px, 17vw, 92px) / 0.88 var(--display);
+  font: 800 clamp(56px, 17vw, 88px) / 0.88 var(--display);
   letter-spacing: -0.042em;
 }
-.slide .words p:last-child {
-  position: relative;
-  max-width: 8.2em;
-  text-wrap: balance;
-  color: var(--mint-2);
-  font: 600 19px/1.35 var(--display);
-}
-.slide .orbit-logo {
+.slide .orion {
   position: absolute;
-  right: -54px;
-  bottom: -52px;
-  width: 236px;
+  right: -34px;
+  bottom: -44px;
+  width: 210px;
 }
 @media (min-width: 768px) {
   .slide {
-    min-height: clamp(430px, 41vw, 540px);
-    padding: 52px 56px 48px;
+    display: grid;
+    align-items: center;
+    min-height: clamp(380px, 35vw, 450px);
+    padding: 44px 52px;
   }
   .slide .name {
-    font-size: clamp(92px, 11.4vw, 152px);
+    font-size: clamp(88px, 9.6vw, 124px);
   }
-  .slide .words p:last-child {
-    max-width: 15em;
-    font-size: 23px;
-  }
-  .slide .orbit-logo {
-    right: 40px;
+  .slide .orion {
+    right: 44px;
     top: 50%;
     bottom: auto;
-    width: 34vw;
-    max-width: 440px;
+    width: 30vw;
+    max-width: 370px;
     transform: translateY(-50%);
-  }
-}
-@media (min-width: 1100px) {
-  .slide .words p:last-child {
-    max-width: none;
-    font-size: 25px;
-  }
-}
-
-/* ---------- Major names set large (home and chapter pages) ---------- */
-.majors {
-  margin-top: 24px;
-  font: 700 clamp(26px, 3.4vw, 46px) / 1.12 var(--display);
-  letter-spacing: -0.024em;
-}
-.majors i {
-  flex: none;
-  width: 0.46em;
-  height: 0.46em;
-  border: 0.085em solid var(--ink);
-  border-radius: 50%;
-  background: var(--k);
-  transition: transform 0.18s;
-}
-.majors a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.36em;
-  text-decoration: none;
-}
-.majors a:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 4px;
-  text-decoration-color: var(--teal);
-  text-underline-offset: 7px;
-}
-.majors a:hover i {
-  transform: scale(1.35);
-}
-.majors .all a {
-  color: var(--accent, var(--teal-d));
-  text-decoration: underline;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 7px;
-}
-@media (max-width: 599px) {
-  .majors li {
-    border-bottom: 1px solid var(--majors-rule, rgba(22, 33, 31, 0.2));
-  }
-  .majors a {
-    display: flex;
-    min-height: 54px;
-  }
-  .majors li:nth-child(n + 9):not(.all) {
-    display: none;
-  }
-  .majors .all {
-    border: 0;
-  }
-}
-@media (min-width: 600px) {
-  .majors {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.3em 0.86em;
-    margin-top: 44px;
   }
 }

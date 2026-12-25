@@ -26,7 +26,7 @@ export function StartScreen({ children }: { children: React.ReactNode }) {
     <ContactScreen
       id="start"
       title={<>Start <br />a chapter</>}
-      intro="Want Future of STEM at your college? Tell us where you are and we’ll talk it through."
+      intro="Want Future of STEM at your college? Tell us where you are."
       fields={fields}
       rules={rules}
       send="Send to Niels"

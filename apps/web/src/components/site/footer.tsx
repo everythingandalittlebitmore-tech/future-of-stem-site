@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Orbits } from "@/components/site/orbits";
-import { chapters, CONTACT_EMAIL } from "@/lib/public-site/chapters";
+import { chapters, mailTo } from "@/lib/public-site/chapters";
 
 const groups = [
   { title: "Teachers", links: [["Request a talk", "/request"], ["What the talk covers", "/#talk"], ["Tell us how it went", "/feedback"]] },
@@ -9,7 +9,8 @@ const groups = [
   { title: "Chapters", links: [...chapters.map((chapter) => [chapter.name, chapter.href]), ["Start a chapter", "/chapters/new"]] },
 ] as const;
 
-export function SiteFooter() {
+export function SiteFooter({ request }: { request: string }) {
+  const email = mailTo();
   return (
     <footer className="ft dark">
       <Orbits />
@@ -20,13 +21,13 @@ export function SiteFooter() {
             {groups.map((group) => (
               <div key={group.title}>
                 <h2>{group.title}</h2>
-                <ul>{group.links.map(([label, href]) => <li key={href}><Link href={href} prefetch={false}>{label}</Link></li>)}</ul>
+                <ul>{group.links.map(([label, href]) => <li key={href}><Link href={href === "/request" ? request : href} prefetch={false}>{label}</Link></li>)}</ul>
               </div>
             ))}
             <div>
               <h2>Contact</h2>
               <ul>
-                <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
+                <li><a href={email.href}>{email.address}</a></li>
                 <li><Link href="/privacy" prefetch={false}>Privacy</Link></li>
               </ul>
             </div>

@@ -2,14 +2,14 @@ import Image from "next/image";
 import { AskIdeas } from "@/components/forms/ask-ideas";
 import { AskScreen } from "@/components/forms/ask-screen";
 import { SitePage } from "@/components/site/page";
-import { allMajors } from "@/content/all-majors";
+import { majorNames } from "@/content/all-majors";
 import { getChapter } from "@/lib/public-site/chapters";
 import { metadataFor } from "@/lib/site";
 import "@/styles/screen.css";
 
 export const metadata = metadataFor("/ask");
 
-const majors = allMajors.map((major) => ({ value: major.name, label: major.name }));
+const majors = majorNames.map((name) => ({ value: name, label: name }));
 
 const ideas = [
   "What’s a normal week like in mechanical engineering?",

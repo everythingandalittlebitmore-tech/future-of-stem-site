@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SitePage } from "@/components/site/page";
-import { CONTACT_EMAIL } from "@/lib/public-site/chapters";
+import { CONTACT_EMAIL, mailTo } from "@/lib/public-site/chapters";
 import { metadataFor } from "@/lib/site";
 import "@/styles/plain.css";
 
@@ -22,7 +22,7 @@ export default function PrivacyPage() {
             <div>
               <p>Every form goes to Niels Restrepo, who started Future of STEM, as an email.</p>
               <dl>
-                <div><dt><Link className="link" href="/request">Request a talk</Link></dt><dd>Your name, email, school and where it is, and your note if you leave one.</dd></div>
+                <div><dt><Link className="link" href="/request">Request a talk</Link></dt><dd>Your name, email, school and town, the college you’re closest to, and your note if you leave one.</dd></div>
                 <div><dt><Link className="link" href="/chapters/new">Start a chapter</Link></dt><dd>Your name, email, college, and your message if you leave one.</dd></div>
                 <div><dt><Link className="link" href="/ask">Ask a student</Link></dt><dd>Your question, your email, and the major you picked. Niels may share it with another Future of STEM student who can answer it better.</dd></div>
                 <div><dt>Talk feedback</dt><dd>Your rating, and anything you write or the school you name. We don’t ask who you are.</dd></div>
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
           <div className="row">
             <h2 className="h3">Get something deleted</h2>
             <div>
-              <p>Email <a className="link" href={`mailto:${CONTACT_EMAIL}?subject=Privacy`}>{CONTACT_EMAIL}</a> and tell us what to delete. The same address works for any question about this page.</p>
+              <p>Email <a className="link" href={mailTo("Privacy").href}>{CONTACT_EMAIL}</a> and tell us what to delete. The same address works for any question about this page.</p>
               <p className="date">Updated December 25, 2026</p>
             </div>
           </div>

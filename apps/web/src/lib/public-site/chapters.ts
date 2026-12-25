@@ -21,6 +21,9 @@ export interface ChapterRecord {
   name: string;
   /** Even shorter, for the home cards, where the town is on the next line. */
   short: string;
+  /** The college's full name and state, as teachers know it. */
+  college: string;
+  state: string;
   /** Name inside a sentence: "high schools near Lowell". */
   near: string;
   town: string;
@@ -33,14 +36,17 @@ export interface ChapterRecord {
     /** Button text. */
     label: string;
     href: string;
-    /** Set until the school's club page exists: joining is by email, and the note says so. */
-    note?: string;
+    /** Set until the school's club page exists: joining is by email, and the page says so. */
+    byEmail?: true;
   };
   photo: { src: string; width: number; height: number; alt: string; position?: string };
 }
 
 /** The address on the site, and where every form is sent. */
 export const CONTACT_EMAIL = "nielsr@clemson.edu";
+
+/** A link that opens a new email to us with its subject filled in. Every address on the site uses this. */
+export const mailTo = (subject = "Future of STEM") => ({ address: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}` });
 
 /** Who receives every form. Add more addresses here, for example [CONTACT_EMAIL, "someone@school.edu"]. */
 export const FORM_RECIPIENTS: readonly string[] = [CONTACT_EMAIL];
@@ -50,6 +56,8 @@ export const chapters: readonly ChapterRecord[] = [
     id: "clemson",
     name: "Clemson",
     short: "Clemson",
+    college: "Clemson University",
+    state: "South Carolina",
     near: "Clemson",
     town: "Clemson, SC",
     href: "/schools/clemson",
@@ -67,6 +75,8 @@ export const chapters: readonly ChapterRecord[] = [
     id: "mcphs",
     name: "MCPHS Boston",
     short: "MCPHS",
+    college: "MCPHS",
+    state: "Boston",
     near: "Boston",
     town: "Boston, MA",
     href: "/schools/mcphs",
@@ -74,10 +84,10 @@ export const chapters: readonly ChapterRecord[] = [
     colors: { card: "#eeb1bf", deep: "#3c1529", accent: "#9c3051", soft: "#f9e1e6" },
     leaders: [{ name: "Micheal McNaught", role: "President", portrait: "/leadership/micheal-mcnaught.webp" }],
     join: {
-      // When the club page is up, swap this for its link and remove the note.
+      // When the club page is up, swap this for its link and remove byEmail.
       label: "Email us to join",
-      href: `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Joining Future of STEM at MCPHS Boston")}`,
-      note: `We’re not in the MCPHS club directory yet, so write to ${CONTACT_EMAIL}.`,
+      href: mailTo("Joining Future of STEM at MCPHS Boston").href,
+      byEmail: true,
     },
     photo: { src: "/chapters/photos/boston-campus.webp", width: 1054, height: 1176, alt: "Boston from above, with Fenway Park and the skyline" },
   },
@@ -85,6 +95,8 @@ export const chapters: readonly ChapterRecord[] = [
     id: "umass-lowell",
     name: "UMass Lowell",
     short: "UMass Lowell",
+    college: "UMass Lowell",
+    state: "Massachusetts",
     near: "Lowell",
     town: "Lowell, MA",
     href: "/schools/umass-lowell",
@@ -98,6 +110,8 @@ export const chapters: readonly ChapterRecord[] = [
     id: "cu-boulder",
     name: "CU Boulder",
     short: "CU Boulder",
+    college: "CU Boulder",
+    state: "Colorado",
     near: "Boulder",
     town: "Boulder, CO",
     href: "/schools/cu-boulder",
@@ -118,3 +132,9 @@ export function getChapter(id: ChapterId): ChapterRecord {
 export function isChapterId(value: string): value is ChapterId {
   return chapters.some((record) => record.id === value);
 }
+
+/** The request form, with this chapter's college already picked. */
+export const requestHref = (id?: ChapterId) => (id ? `/request?college=${id}` : "/request");
+
+/** What the request form sends when a teacher's school isn't near any chapter. */
+export const NO_COLLEGE = "none";

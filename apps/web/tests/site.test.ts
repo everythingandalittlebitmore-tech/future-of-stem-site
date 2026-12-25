@@ -15,17 +15,18 @@ const files = (folder: string): string[] => readdirSync(folder, { withFileTypes:
 describe("addresses", () => {
   it("has a page for every address it lists", () => {
     for (const { path: address } of pages) {
-      const folder = address.replace(/^\/schools\/.+/, "/schools/[chapter]");
+      const folder = address.replace(/^\/schools\/.+/, "/schools/[chapter]").replace(/^\/majors\/.+/, "/majors/[school]");
       expect(existsSync(path.join(src, "app", folder, "page.tsx")), address).toBe(true);
     }
   });
 
   it("sends every old address somewhere that exists", async () => {
     const live = new Set<string>(pages.map((page) => page.path));
-    for (const { source, destination } of await nextConfig.redirects!()) {
+    for (const { source, destination, ...rule } of await nextConfig.redirects!()) {
       const target = destination.split(/[?#]/)[0];
       expect(live.has(target) || target.startsWith("/majors/"), `${source} to ${destination}`).toBe(true);
-      expect(live.has(source), `${source} hides a page`).toBe(false);
+      // "/majors?school=mcphs" moves on, but "/majors" itself has to stay.
+      expect(live.has(source) && !("has" in rule && rule.has), `${source} hides a page`).toBe(false);
     }
   });
 

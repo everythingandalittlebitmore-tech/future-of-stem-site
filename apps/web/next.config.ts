@@ -12,6 +12,7 @@ const moved: [from: string, to: string][] = [
   ["/stem-majors/:slug", "/majors/clemson/:slug"],
   ["/stem-majors", "/majors"],
   ["/resources/majors", "/majors"],
+  ["/majors/clemson", "/majors"],
   ["/resources/:path*", "/tools/class-help"],
   ...["/tools/semester-command-center", "/tools/upload", "/tools/file-drop", "/tools/course-toolkit", "/workspace/:path*", "/events/:path*", "/courses/:path*", "/command", "/schedule", "/setup/:path*", "/exports", "/semester", "/review-board"].map((from): [string, string] => [from, semesterSetup]),
 ];
@@ -26,6 +27,13 @@ const nextConfig: NextConfig = {
         destination: "/majors/:school/:major",
         permanent: true,
       },
+      // A school's own list, from the live site's address and from the one earlier previews used.
+      ...["/stem-majors", "/majors"].map((source) => ({
+        source,
+        has: [{ type: "query" as const, key: "school", value: "(?<school>mcphs|umass-lowell|cu-boulder)" }],
+        destination: "/majors/:school",
+        permanent: true,
+      })),
       ...moved.map(([source, destination]) => ({ source, destination, permanent: true })),
       // The planners are saved on the archive/planners branch and may come back, so these aren't permanent.
       { source: "/tools/grade-planner", destination: "/tools", permanent: false },

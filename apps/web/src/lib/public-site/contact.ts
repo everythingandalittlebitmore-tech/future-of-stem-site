@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { chapters, NO_COLLEGE } from "@/lib/public-site/chapters";
 import { feedbackChoices } from "@/lib/public-site/feedback-choices";
 
 export type ContactFailure = "invalid" | "too_large" | "rate_limited" | "unavailable" | "send_failed";
@@ -19,7 +20,7 @@ const from = { name: text(120).min(1), email: z.string().trim().email().max(180)
 
 /** Exactly what each form sends. */
 export const contactPayloadSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("talk"), ...from, school: text(200).min(1), note: optional(2000), ...shared }).strict(),
+  z.object({ kind: z.literal("talk"), ...from, school: text(200).min(1), college: z.enum(["", NO_COLLEGE, ...chapters.map((chapter) => chapter.id)]).optional().default(""), note: optional(2000), ...shared }).strict(),
   z.object({ kind: z.literal("chapter"), ...from, school: text(200).min(1), note: optional(2000), ...shared }).strict(),
   z.object({ kind: z.literal("question"), email: from.email, question: text(4000).min(1), major: optional(120), ...shared }).strict(),
   // `visit` tells two students who wrote the same thing apart from one student who pressed Send twice.
@@ -35,14 +36,20 @@ const schoolOnly = (value: string) => oneLine(value).split(",")[0].trim() || one
 const greeting = (name: string) => (/^(mr|mrs|ms|miss|mx|dr|prof|professor|coach|sr|sra)\b/i.test(name) ? oneLine(name) : oneLine(name).split(" ")[0]);
 const usefulness = (rating: number) => feedbackChoices.find((choice) => Number(choice.value) === rating)?.label ?? "";
 
+const chapterFor = (college?: string) => chapters.find((chapter) => chapter.id === college);
+
+/** Starts with the college, so requests sort themselves by chapter in an inbox. */
+export const talkSubject = (school: string, college?: string) => `${[chapterFor(college)?.short, "Talk request"].filter(Boolean).join(" ").replace(/ Talk/, " talk")}${school ? `: ${school}` : ""}`;
+
 /** The first reply, ready for Niels to send as it is. */
 export function buildReadyReply(payload: ContactPayload) {
+  const chapter = payload.kind === "talk" ? chapterFor(payload.college) : undefined;
   if (payload.kind === "talk") return {
     subject: `Future of STEM at ${schoolOnly(payload.school)}`,
     body: [
       `Hi ${greeting(payload.name)},`,
       "",
-      `Thanks for asking us to visit ${schoolOnly(payload.school)}. Three quick questions so we can set it up${payload.note ? ". Skip any you’ve already answered" : ""}:`,
+      `Thanks for asking us to visit ${schoolOnly(payload.school)}. ${chapter?.status === "new" ? `Our ${chapter.near} chapter starts its visits in spring 2027. ` : ""}Three quick questions so we can set it up${payload.note ? ". Skip any you’ve already answered" : ""}:`,
       "",
       "1. Which days and class times could work? We need about 45 minutes.",
       "2. About how many students?",
@@ -66,7 +73,7 @@ export function buildReadyReply(payload: ContactPayload) {
 
 function subjectFor(payload: ContactPayload) {
   switch (payload.kind) {
-    case "talk": return `Talk request: ${payload.school}`;
+    case "talk": return talkSubject(payload.school, payload.college);
     case "chapter": return `Start a chapter: ${payload.school}`;
     case "question": return `Question: ${shorten(oneLine(payload.question), 60)}`;
     case "feedback": return `Talk feedback: ${usefulness(payload.rating).toLowerCase()} useful${payload.school ? `, ${payload.school}` : ""}`;
@@ -75,7 +82,7 @@ function subjectFor(payload: ContactPayload) {
 
 function rowsFor(payload: ContactPayload): [label: string, value: string][] {
   switch (payload.kind) {
-    case "talk": return [["Name", payload.name], ["Email", payload.email], ["School", payload.school], ["Anything else", payload.note || "Left blank"]];
+    case "talk": return [["Name", payload.name], ["Email", payload.email], ["School", payload.school], ["Closest college", chapterFor(payload.college)?.college ?? (payload.college ? "None of these" : "Not picked")], ["Anything else", payload.note || "Left blank"]];
     case "chapter": return [["Name", payload.name], ["Email", payload.email], ["College", payload.school], ["Message", payload.note || "Left blank"]];
     case "question": return [["Question", payload.question], ["Major", payload.major || "Not picked"], ["Email", payload.email]];
     case "feedback": return [["Useful?", `${usefulness(payload.rating)} (${payload.rating} out of 5)`], ["What they wrote", payload.feedback || "Left blank"], ["High school", payload.school || "Left blank"]];

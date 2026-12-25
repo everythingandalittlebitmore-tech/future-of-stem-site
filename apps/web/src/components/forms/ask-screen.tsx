@@ -27,7 +27,7 @@ export function AskScreen({ majors, children }: { majors: readonly { value: stri
     <ContactScreen
       id="ask"
       title={<>Ask <br />a student</>}
-      intro="Clemson students answer these. Ask about a major, a class or getting ready for college, and one of us will email you back."
+      intro="Ask about a major, a class or getting ready for college. A Clemson student emails you back."
       fields={fields}
       rules={rules}
       send="Send question"
@@ -36,7 +36,7 @@ export function AskScreen({ majors, children }: { majors: readonly { value: stri
       ownEmail={ownEmail}
       sentTitle="Got it"
       sentIntro={(values) => <>We’ll answer at <b>{values.email}</b>. If you don’t see it, check your spam folder.</>}
-      after={<p>While you wait, look through <Link className="link" href="/majors">55 STEM majors</Link>.</p>}
+      after={<p>While you wait, look through <Link className="link" href="/majors">majors at four colleges</Link>.</p>}
       again="Ask another question"
     >
       {children}

@@ -1,6 +1,6 @@
-import type { EvidenceMatch } from "@/content/major-discovery-evidence-data";
+import type { NationalGroup } from "@/content/national-major-groups";
 
-export type SchoolId = "clemson" | "umass-lowell";
+export type SchoolId = "clemson" | "mcphs" | "umass-lowell" | "cu-boulder";
 export type MajorDirectoryCategory =
   | "Science"
   | "Technology"
@@ -8,21 +8,6 @@ export type MajorDirectoryCategory =
   | "Math & Data"
   | "Health"
   | "Environment";
-
-export type AskTrack =
-  | "Math"
-  | "Computer Science"
-  | "Engineering"
-  | "Chemistry"
-  | "Biology"
-  | "Physics"
-  | "Pre-health"
-  | "Data science"
-  | "Environmental science"
-  | "Health sciences"
-  | "Nursing"
-  | "Agriculture and food systems"
-  | "General STEM";
 
 export interface DegreeVariant {
   id: string;
@@ -35,6 +20,7 @@ export interface DegreeVariant {
   admissionStatus: "active";
 }
 
+/** A Clemson or UMass Lowell major, as the inventory file holds it. */
 export interface SchoolMajorRecord {
   key: string;
   schoolId: SchoolId;
@@ -56,29 +42,40 @@ export interface SchoolMajorRecord {
   publicationStatus: "verified";
 }
 
-export interface SchoolDirectoryDefinition {
-  id: SchoolId;
-  name: string;
-  shortName: string;
-  inventoryUrl: string;
-  sourceId: string;
-}
-
-export interface PositionEvidenceProfile {
-  title: string;
-  socCode: string;
-  taskSummary: string;
-  preparation: string;
-}
-
-export interface NationalMajorEvidenceProfile {
+/** An MCPHS or CU Boulder major. See new-school-majors.ts. */
+export interface NewMajor {
   id: string;
-  cip6: string;
-  cipTitle: string;
-  nationalCategory: string;
-  nationalMatch: Exclude<EvidenceMatch, "mapped-occupation">;
-  positions: readonly [PositionEvidenceProfile, PositionEvidenceProfile, PositionEvidenceProfile];
-  studyFocus: string;
-  learningPattern: string;
-  appealPoints: readonly [string, string, string];
+  name: string;
+  category: MajorDirectoryCategory;
+  college: string;
+  /** Each degree and its official page. */
+  degrees: readonly (readonly [string, string])[];
+  length?: string;
+  group?: NationalGroup;
+  near: readonly [string, string, string];
+  study?: readonly string[];
+}
+
+/** One major at one school: everything the list and its guide show. */
+export interface SchoolMajor {
+  schoolId: SchoolId;
+  id: string;
+  name: string;
+  category: MajorDirectoryCategory;
+  /** "B.S.", "B.A. or B.S." */
+  degree: string;
+  college: string;
+  where: string;
+  /** Only where the school's page gives a length other than the usual four years. */
+  length?: string;
+  /** The school's own page about the major. */
+  page: string;
+  /** Degree requirements, where they're on a page of their own. */
+  requirements: readonly { label: string; href: string }[];
+  aliases: readonly string[];
+  group?: NationalGroup;
+  study: readonly string[];
+  /** Ids of similar majors at the same school. */
+  near: readonly string[];
+  checkedAt: string;
 }

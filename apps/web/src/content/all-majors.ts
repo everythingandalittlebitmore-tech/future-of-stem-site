@@ -1,45 +1,47 @@
-import { schoolDirectoryDefinitions, schoolMajorDirectory, getMajorDirectoryHref } from "@/content/school-major-directory";
-import { jobs } from "@/content/major-jobs";
+import { guideFor } from "@/content/major-guide";
 import { notesFor } from "@/content/major-notes";
+import { schoolMajorDirectory, schoolMajorDirectoryBySchool } from "@/content/school-major-directory";
 import type { MajorDirectoryCategory, SchoolId } from "@/content/school-major-directory-types";
 
+/** One card in a school's list, with everything comparing needs so it can happen without another page. */
 export interface MajorListing {
+  id: string;
   name: string;
   category: MajorDirectoryCategory;
-  schools: { id: SchoolId; label: string; href: string }[];
+  line: string;
+  degree: string;
+  college: string;
   /** Lower-case words search looks through: ones people use for this major, then its topics, jobs and field. */
   also: string;
   words: string;
+  jobs: { title: string; list: readonly string[] };
+  numbers?: { early: string; mid: string; unemployed: string; graduateDegree: string; group?: string };
 }
-
-const key = (name: string) => name.toLowerCase().replaceAll("&", "and").replace(/[^a-z]+/g, " ").trim();
 
 const plain = (words: readonly string[]) => [...new Set(words.join(" ").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" "))].join(" ");
 
-function build(): MajorListing[] {
-  const byName = new Map<string, MajorListing>();
-  for (const major of schoolMajorDirectory) {
-    const id = key(major.officialName);
-    const listing = byName.get(id) ?? { name: major.officialName, category: major.category, schools: [], also: "", words: "" };
-    listing.schools.push({ id: major.schoolId, label: schoolDirectoryDefinitions[major.schoolId].shortName, href: getMajorDirectoryHref(major) });
+export function listingsFor(school: SchoolId): MajorListing[] {
+  return schoolMajorDirectoryBySchool[school].map((major) => {
+    const guide = guideFor(major);
     const notes = notesFor(major.id);
-    listing.also = plain([listing.also, notes.also, ...major.aliases]);
-    listing.words = plain([listing.words, major.category, ...notes.study, ...notes.jobs.map((job) => jobs[job].title)]);
-    byName.set(id, listing);
-  }
-  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
-}
-
-export const allMajors: readonly MajorListing[] = build();
-
-export interface PickedMajor { name: string; href: string; category: MajorDirectoryCategory }
-
-/** A few names for a page, in the order given, with where each one goes. */
-export function pickMajors(names: readonly string[], school?: SchoolId): PickedMajor[] {
-  return names.map((name) => {
-    const listing = allMajors.find((major) => major.name === name);
-    const match = listing?.schools.find((entry) => entry.id === school) ?? listing?.schools[0];
-    if (!listing || !match) throw new Error(`No major called ${name}`);
-    return { name, href: match.href, category: listing.category };
+    const jobs = guide.jobs.list.map((job) => job.title);
+    const { early, mid, unemployed, graduateDegree, group } = guide.numbers ?? {};
+    return {
+      id: major.id,
+      name: major.name,
+      category: major.category,
+      line: guide.line,
+      degree: major.degree,
+      college: major.college,
+      also: plain([notes.also, ...major.aliases]),
+      words: plain([major.category, guide.line, ...notes.study, ...jobs]),
+      jobs: { title: guide.jobs.title, list: jobs },
+      numbers: early ? { early, mid: mid!, unemployed: unemployed!, graduateDegree: graduateDegree!, group } : undefined,
+    };
   });
 }
+
+/** Every major's name once, for the "Which major is it about?" list on Ask a student. */
+export const majorNames: readonly string[] = [...new Set(schoolMajorDirectory.map((major) => major.name))].sort((a, b) => a.localeCompare(b));
+
+export const majorCount = schoolMajorDirectory.length;

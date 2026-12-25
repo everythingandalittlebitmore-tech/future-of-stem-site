@@ -1,150 +1,82 @@
+import { clemsonMajorCareerPaths } from "@/content/clemson-major-career-paths";
+import { clemsonMajorRequirements, type ClemsonMajorRequirements } from "@/content/clemson-major-requirements";
 import { generatedSchoolMajorRecords } from "@/content/major-discovery-inventory.generated";
-import {
-  clemsonMajorRequirements,
-  type ClemsonMajorRequirements,
-} from "@/content/clemson-major-requirements";
-import { nationalMajorEvidenceProfiles } from "@/content/national-major-evidence-profiles";
-import {
-  getMajorProgramDescription,
-  majorProgramSnapshots,
-} from "@/content/major-program-snapshots";
-import type {
-  AskTrack,
-  MajorDirectoryCategory,
-  NationalMajorEvidenceProfile,
-  SchoolDirectoryDefinition,
-  SchoolId,
-  SchoolMajorRecord,
-} from "@/content/school-major-directory-types";
+import { notesFor, programFor } from "@/content/major-notes";
+import { majorProgramSnapshots } from "@/content/major-program-snapshots";
+import { nationalGroupFor } from "@/content/national-major-groups";
+import { boulderMajors, mcphsMajors } from "@/content/new-school-majors";
+import type { MajorDirectoryCategory, NewMajor, SchoolId, SchoolMajor, SchoolMajorRecord } from "@/content/school-major-directory-types";
 
-export const majorDirectoryCategories: readonly MajorDirectoryCategory[] = [
-  "Science",
-  "Technology",
-  "Engineering",
-  "Math & Data",
-  "Health",
-  "Environment",
-] as const;
+export const majorDirectoryCategories: readonly MajorDirectoryCategory[] = ["Science", "Technology", "Engineering", "Math & Data", "Health", "Environment"];
 
-export const schoolDirectoryDefinitions: Record<SchoolId, SchoolDirectoryDefinition> = {
-  clemson: {
-    id: "clemson",
-    name: "Clemson University",
-    shortName: "Clemson",
-    inventoryUrl: "https://www.clemson.edu/degrees/",
-    sourceId: "clemson-major-inventory-2026-27",
-  },
-  "umass-lowell": {
-    id: "umass-lowell",
-    name: "University of Massachusetts Lowell",
-    shortName: "UMass Lowell",
-    inventoryUrl: "https://www.uml.edu/catalog/undergraduate/majors.aspx",
-    sourceId: "umass-lowell-undergraduate-majors-fall-2026",
-  },
-};
+/** The four schools, in the order they're shown. */
+export const schoolIds: readonly SchoolId[] = ["clemson", "mcphs", "umass-lowell", "cu-boulder"];
+export const schoolNames: Record<SchoolId, string> = { clemson: "Clemson", mcphs: "MCPHS", "umass-lowell": "UMass Lowell", "cu-boulder": "CU Boulder" };
 
-const askTrackFor = (record: SchoolMajorRecord): AskTrack => {
-  if (record.profileId === "nursing") return "Nursing";
-  if (record.category === "Health") return "Health sciences";
-  if (["agriculture", "agribusiness", "animal-science", "food-science", "nutrition", "packaging-science", "plant-science"].includes(record.profileId)) {
-    return "Agriculture and food systems";
-  }
-  if (record.category === "Engineering") return "Engineering";
-  if (record.profileId === "computer-science" || record.profileId === "software-engineering" || record.profileId === "information-systems" || record.profileId === "cybersecurity") return "Computer Science";
-  if (record.profileId === "data-science") return "Data science";
-  if (record.category === "Math & Data") return "Math";
-  if (record.profileId === "chemistry" || record.profileId === "biochemistry") return "Chemistry";
-  if (["biology", "genetics", "microbiology", "neuroscience"].includes(record.profileId)) return "Biology";
-  if (record.profileId === "physics" || record.profileId === "astronomy") return "Physics";
-  if (record.category === "Environment") return "Environmental science";
-  return "General STEM";
-};
+/** "Bachelor of Science (B.S.)" and "B.A. / B.S." the way people say them. */
+const degree = (credential: string) => (credential.match(/\(([^)]+)\)/)?.[1] ?? credential).replaceAll(" / ", " or ");
 
-const generatedDescription = (
-  record: SchoolMajorRecord,
-  profile: NationalMajorEvidenceProfile,
-): string => {
-  const school = schoolDirectoryDefinitions[record.schoolId].shortName;
-  return `At ${school}, ${record.officialName} students examine ${profile.studyFocus}. They learn through ${profile.learningPattern}. The program connects foundational ideas with methods used to investigate, design, measure, or improve work in this field. Linked requirements explain each credential, option, campus, and delivery path.`;
-};
-
-const preserveApprovedClemsonDetails = (record: SchoolMajorRecord): SchoolMajorRecord => {
-  if (record.schoolId !== "clemson") return record;
-  const requirements: ClemsonMajorRequirements | undefined = clemsonMajorRequirements[
-    record.id as keyof typeof clemsonMajorRequirements
-  ];
-  if (!requirements) throw new Error(`Missing Clemson major requirements for ${record.id}`);
-  const snapshot = majorProgramSnapshots[record.id];
-
+function fromInventory(record: SchoolMajorRecord): SchoolMajor {
+  const clemson: ClemsonMajorRequirements | undefined = record.schoolId === "clemson" ? clemsonMajorRequirements[record.id as keyof typeof clemsonMajorRequirements] : undefined;
+  const snapshot = clemson && majorProgramSnapshots[record.id];
+  const name = clemson?.officialName ?? snapshot?.officialName ?? record.officialName;
+  const page = snapshot?.programPageUrl ?? record.overviewUrl;
+  const listed = clemson ? clemson.variants : record.variants.map((variant) => ({ label: variant.label, href: variant.requirementsUrl }));
+  // "Civil Engineering: General Concentration, B.S." sits under that heading already, so the list shows "General Concentration".
+  const requirements = listed.filter((item) => item.href !== page).map((item) => ({ ...item, label: item.label.startsWith(`${name}: `) ? item.label.slice(name.length + 2).replace(/, B\.\w+\.$/, "") : item.label }));
+  const notes = notesFor(record.id);
   return {
-    ...record,
-    officialName: requirements.officialName ?? snapshot?.officialName ?? record.officialName,
-    credential: requirements.credential ?? record.credential,
-    overviewUrl: snapshot?.programPageUrl ?? record.overviewUrl,
-    variants: requirements.variants.map((variant, index) => ({
-      id: `${record.id}-${index + 1}`,
-      label: variant.label,
-      credential: requirements.credential ?? record.credential,
-      options: [],
-      requirementsUrl: variant.href,
-      campuses: ["Clemson, South Carolina"],
-      delivery: ["In person"],
-      admissionStatus: "active",
-    })),
+    schoolId: record.schoolId,
+    id: record.id,
+    name,
+    category: record.category,
+    degree: degree(clemson?.credential ?? record.credential),
+    college: record.college.replace(/^The /, ""),
+    where: record.variants[0].campuses[0],
+    page,
+    requirements,
+    aliases: record.aliases,
+    group: nationalGroupFor[record.profileId],
+    study: notes.study,
+    near: clemson ? clemsonMajorCareerPaths[record.id as keyof typeof clemsonMajorCareerPaths].relatedMajorIds : generatedSchoolMajorRecords
+      .filter((other) => other.schoolId === record.schoolId && notes.near?.includes(programFor(other.id)))
+      .sort((a, b) => notes.near!.indexOf(programFor(a.id)) - notes.near!.indexOf(programFor(b.id)))
+      .slice(0, 3).map((other) => other.id),
+    checkedAt: record.checkedAt,
   };
-};
-
-export interface MajorDirectoryItem extends SchoolMajorRecord {
-  school: SchoolDirectoryDefinition;
-  evidenceProfile: NationalMajorEvidenceProfile;
-  description: string;
-  summary: string;
-  askTrack: AskTrack;
-  locations: readonly string[];
 }
 
-export const schoolMajorDirectory: readonly MajorDirectoryItem[] = generatedSchoolMajorRecords.map((rawRecord) => {
-  const record = preserveApprovedClemsonDetails(rawRecord);
-  const profile = (nationalMajorEvidenceProfiles as Record<string, NationalMajorEvidenceProfile>)[record.profileId];
-  if (!profile) throw new Error(`Missing national evidence profile for ${record.key}: ${record.profileId}`);
-
-  const approvedClemsonDescription = record.schoolId === "clemson"
-    ? getMajorProgramDescription(record.id)
-    : undefined;
-  const description = approvedClemsonDescription ?? generatedDescription(record, profile);
-  const locations = [...new Set(record.variants.flatMap((variant) => variant.campuses))].sort();
-
-  return {
-    ...record,
-    school: schoolDirectoryDefinitions[record.schoolId],
-    evidenceProfile: profile,
-    description,
-    summary: `${record.officialName} combines ${profile.studyFocus} through ${profile.learningPattern}.`,
-    askTrack: askTrackFor(record),
-    locations,
-  };
+const fromList = (schoolId: SchoolId, where: string) => (major: NewMajor): SchoolMajor => ({
+  schoolId,
+  id: major.id,
+  name: major.name,
+  category: major.category,
+  degree: major.degrees.map(([name]) => name).join(" or "),
+  college: major.college,
+  where,
+  length: major.length,
+  page: major.degrees[0][1],
+  requirements: major.degrees.length > 1 ? major.degrees.map(([label, href]) => ({ label, href })) : [],
+  aliases: [],
+  group: major.group,
+  study: major.study ?? notesFor(major.id).study,
+  near: major.near,
+  checkedAt: "2026-12-25",
 });
 
+export const schoolMajorDirectory: readonly SchoolMajor[] = [
+  ...generatedSchoolMajorRecords.map(fromInventory),
+  ...mcphsMajors.map(fromList("mcphs", "Boston, Massachusetts")),
+  ...boulderMajors.map(fromList("cu-boulder", "Boulder, Colorado")),
+].sort((a, b) => a.name.localeCompare(b.name));
+
 export const schoolMajorDirectoryBySchool = Object.fromEntries(
-  (Object.keys(schoolDirectoryDefinitions) as SchoolId[]).map((schoolId) => [
-    schoolId,
-    schoolMajorDirectory.filter((record) => record.schoolId === schoolId),
-  ]),
-) as unknown as Record<SchoolId, readonly MajorDirectoryItem[]>;
+  schoolIds.map((schoolId) => [schoolId, schoolMajorDirectory.filter((major) => major.schoolId === schoolId)]),
+) as unknown as Record<SchoolId, readonly SchoolMajor[]>;
 
-export function resolveSchoolId(value: string | null | undefined): SchoolId {
-  return value && value in schoolDirectoryDefinitions ? value as SchoolId : "clemson";
-}
+export const getSchoolMajorRecord = (schoolId: SchoolId, majorId: string) => schoolMajorDirectory.find((major) => major.schoolId === schoolId && major.id === majorId);
 
-export function getSchoolMajorRecord(schoolId: SchoolId, majorId: string | null | undefined) {
-  if (!majorId) return undefined;
-  return schoolMajorDirectory.find((record) => record.schoolId === schoolId && record.id === majorId);
-}
+export const getMajorDirectoryHref = (major: Pick<SchoolMajor, "schoolId" | "id">) => `/majors/${major.schoolId}/${major.id}`;
 
-export function getMajorDirectoryHref(record: Pick<SchoolMajorRecord, "schoolId" | "id">) {
-  return `/majors/${encodeURIComponent(record.schoolId)}/${encodeURIComponent(record.id)}`;
-}
-
-export function getSchoolDirectoryHref(schoolId: SchoolId) {
-  return `/majors?school=${encodeURIComponent(schoolId)}`;
-}
+/** Clemson's list is at /majors, the address everything else links to. */
+export const getSchoolDirectoryHref = (schoolId: SchoolId) => (schoolId === "clemson" ? "/majors" : `/majors/${schoolId}`);

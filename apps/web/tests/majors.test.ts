@@ -1,25 +1,15 @@
 import { describe, expect, it } from "vitest";
+import { listingsFor, majorNames } from "@/content/all-majors";
 import { clemsonMajorCareerPaths } from "@/content/clemson-major-career-paths";
-import { allMajors } from "@/content/all-majors";
+import { clemsonMajorRequirements, clemsonMajorRequirementsRelease } from "@/content/clemson-major-requirements";
+import { guideFor } from "@/content/major-guide";
 import { jobs, jobUrl } from "@/content/major-jobs";
 import { notesFor, programFor } from "@/content/major-notes";
+import { getMajorDirectoryHref, getSchoolMajorRecord, schoolIds, schoolMajorDirectory, schoolMajorDirectoryBySchool } from "@/content/school-major-directory";
 import { avoidsMath, searchMajors } from "@/lib/public-site/search-majors";
-import {
-  clemsonMajorRequirements,
-  clemsonMajorRequirementsRelease,
-} from "@/content/clemson-major-requirements";
-import {
-  buildMajorDiscoveryPresentation,
-  canRenderEvidenceValue,
-} from "@/content/multi-school-major-presentation";
-import {
-  getMajorDirectoryHref,
-  getSchoolMajorRecord,
-  schoolMajorDirectory,
-  schoolMajorDirectoryBySchool,
-} from "@/content/school-major-directory";
 
-const wordCount = (value: string) => value.trim().split(/\s+/).length;
+const words = (value: string) => value.trim().split(/\s+/).length;
+const label = (major: { schoolId: string; id: string }) => `${major.schoolId}:${major.id}`;
 
 const expectedClemsonMajorsByCollege = {
   "College of Agriculture, Forestry and Life Sciences": [
@@ -70,222 +60,126 @@ const expectedClemsonMajorsByCollege = {
   ],
 } as const;
 
-describe("three-school Major Discovery inventory", () => {
-  it("contains the reviewed official inventory totals", () => {
-    expect(schoolMajorDirectoryBySchool.clemson).toHaveLength(39);
-    expect(schoolMajorDirectoryBySchool["umass-lowell"]).toHaveLength(28);
-    expect(schoolMajorDirectory).toHaveLength(67);
-  });
-
-  it("matches Clemson's 2026-27 official college affiliations and direct degree links", () => {
-    const clemsonMajors = schoolMajorDirectoryBySchool.clemson;
-    expect([...new Set(clemsonMajors.map((major) => major.college))].sort()).toEqual(
-      Object.keys(expectedClemsonMajorsByCollege).sort(),
-    );
-
-    for (const [college, expectedNames] of Object.entries(expectedClemsonMajorsByCollege)) {
-      const actualNames = clemsonMajors
-        .filter((major) => major.college === college)
-        .map((major) => major.officialName)
-        .sort();
-      expect(actualNames, college).toEqual([...expectedNames].sort());
-    }
-
-    for (const major of clemsonMajors) {
-      expect(major.overviewUrl, major.id).toMatch(/^https:\/\/www\.clemson\.edu\/degrees\/[a-z0-9-]+$/);
-      expect(
-        major.variants.every((variant) =>
-          /^https:\/\/(?:www\.clemson\.edu\/degrees\/[a-z0-9-]+|catalog\.clemson\.edu\/preview_program\.php\?)/.test(variant.requirementsUrl),
-        ),
-        major.id,
-      ).toBe(true);
+describe("majors at four schools", () => {
+  it("lists every major once, at a school with a chapter", () => {
+    expect(Object.fromEntries(schoolIds.map((school) => [school, schoolMajorDirectoryBySchool[school].length]))).toEqual({ clemson: 39, mcphs: 21, "umass-lowell": 28, "cu-boulder": 32 });
+    expect(new Set(schoolMajorDirectory.map(label)).size).toBe(schoolMajorDirectory.length);
+    for (const school of schoolIds) {
+      const names = schoolMajorDirectoryBySchool[school].map((major) => major.name);
+      expect(new Set(names).size, school).toBe(names.length);
     }
   });
 
-  it("uses collision-safe composite keys and one card per school major", () => {
-    const keys = schoolMajorDirectory.map((record) => record.key);
-    expect(new Set(keys).size).toBe(keys.length);
-    expect(keys.every((key) => key.includes(":"))).toBe(true);
-  });
-
-  it("keeps every guide fully populated and source-bound", () => {
-    for (const record of schoolMajorDirectory) {
-      const presentation = buildMajorDiscoveryPresentation(record);
-      expect(wordCount(record.description), record.key).toBeGreaterThanOrEqual(45);
-      expect(wordCount(record.description), record.key).toBeLessThanOrEqual(65);
-      expect(record.overviewUrl, record.key).toMatch(/^https:\/\//);
-      expect(record.variants.length, record.key).toBeGreaterThan(0);
-      expect(record.variants.every((variant) => variant.admissionStatus === "active"), record.key).toBe(true);
-      expect(record.variants.every((variant) => variant.requirementsUrl.startsWith("https://")), record.key).toBe(true);
-      expect(presentation.positions, record.key).toHaveLength(3);
-      expect(presentation.positions.every((position) => Boolean(position.socCode && position.href && position.sourceLocator)), record.key).toBe(true);
-      expect(presentation.appealClaims, record.key).toHaveLength(3);
-      expect(presentation.verificationPrompts, record.key).toHaveLength(3);
-      expect(presentation.sources.length, record.key).toBeGreaterThanOrEqual(3);
-      expect(canRenderEvidenceValue(presentation.midCareerPay), record.key).toBe(true);
-      expect(canRenderEvidenceValue(presentation.pay), record.key).toBe(true);
-      expect(canRenderEvidenceValue(presentation.nationalOutcomes.unemployment), record.key).toBe(true);
-      expect(presentation.pay.sourceCategory, record.key).toBe(record.evidenceProfile.nationalCategory);
-      expect(presentation.program.cip6, record.key).toMatch(/^\d{2}\.\d{4}$/);
+  it("matches Clemson's 2026-27 colleges and catalog", () => {
+    const clemson = schoolMajorDirectoryBySchool.clemson;
+    for (const [college, names] of Object.entries(expectedClemsonMajorsByCollege)) {
+      expect(clemson.filter((major) => major.college === college).map((major) => major.name).sort(), college).toEqual([...names].sort());
     }
-  });
-
-  it("opens every Clemson requirement action on a current major-specific catalog page", () => {
-    const ClemsonRecords = schoolMajorDirectoryBySchool.clemson;
-    expect(Object.keys(clemsonMajorRequirements).sort()).toEqual(ClemsonRecords.map((record) => record.id).sort());
     expect(clemsonMajorRequirementsRelease.catalog).toBe("2026-2027 Undergraduate Catalog");
-    const requirementUrls: string[] = [];
-
-    for (const record of ClemsonRecords) {
-      const expected = clemsonMajorRequirements[record.id as keyof typeof clemsonMajorRequirements];
-      expect(record.variants.map((variant) => variant.label), record.key).toEqual(expected.variants.map((variant) => variant.label));
-      expect(record.variants.map((variant) => variant.requirementsUrl), record.key).toEqual(expected.variants.map((variant) => variant.href));
-      for (const variant of record.variants) {
-        const url = new URL(variant.requirementsUrl);
-        expect(url.hostname, record.key).toBe("catalog.clemson.edu");
-        expect(url.pathname, record.key).toBe("/preview_program.php");
-        expect(url.searchParams.get("catoid"), record.key).toBe(clemsonMajorRequirementsRelease.catalogId);
-        expect(url.searchParams.get("poid"), record.key).toMatch(/^\d+$/);
-        requirementUrls.push(variant.requirementsUrl);
+    expect(Object.keys(clemsonMajorRequirements).sort()).toEqual(clemson.map((major) => major.id).sort());
+    const links: string[] = [];
+    for (const major of clemson) {
+      expect(major.page, major.id).toMatch(/^https:\/\/www\.clemson\.edu\/degrees\/[a-z0-9-]+$/);
+      expect(major.requirements.length, major.id).toBeGreaterThan(0);
+      for (const { href } of major.requirements) {
+        expect(href, major.id).toMatch(new RegExp(`^https://catalog\\.clemson\\.edu/preview_program\\.php\\?catoid=${clemsonMajorRequirementsRelease.catalogId}&poid=\\d+$`));
+        links.push(href);
       }
     }
+    expect(new Set(links).size).toBe(links.length);
+  });
 
-    expect(new Set(requirementUrls)).toHaveLength(requirementUrls.length);
-    expect(getSchoolMajorRecord("clemson", "environmental-engineering")?.officialName).toBe("Environmental Engineering");
-    expect(getSchoolMajorRecord("clemson", "geology")?.credential).toBe("B.S.");
-    for (const schoolId of ["umass-lowell"] as const) {
-      expect(schoolMajorDirectoryBySchool[schoolId].every((record) => !record.variants.some((variant) => variant.requirementsUrl.includes("catalog.clemson.edu")))).toBe(true);
+  it("links each major to its own school", () => {
+    const sites = { clemson: /^https:\/\/www\.clemson\.edu\//, mcphs: /^https:\/\/www\.mcphs\.edu\/academics\/programs\/[a-z-]+$/, "umass-lowell": /^https:\/\/www\.uml\.edu\//, "cu-boulder": /^https:\/\/catalog\.colorado\.edu\/undergraduate\/colleges-schools\/[a-z/-]+\/$/ };
+    for (const major of schoolMajorDirectory) {
+      expect(major.page, label(major)).toMatch(sites[major.schoolId]);
+      expect(major.degree, label(major)).toMatch(/^[A-Z][A-Za-z.]*\.( or [A-Z.]+)?$/);
+      expect(major.college.length, label(major)).toBeGreaterThan(5);
     }
   });
 
-  it("has short notes in a student's words for every major at both schools", () => {
-    for (const records of Object.values(schoolMajorDirectoryBySchool)) {
-      for (const record of records) {
-        const notes = notesFor(record.id);
-        expect(wordCount(notes.feel), record.key).toBeLessThanOrEqual(45);
-        expect(wordCount(notes.know), record.key).toBeLessThanOrEqual(35);
-        for (const question of notes.ask) {
-          expect(question, record.key).toMatch(/\?$/);
-          expect(wordCount(question), `${record.key}: ${question}`).toBeLessThanOrEqual(18);
-        }
-      }
-    }
-  });
-
-  it("gives every major its own topics, real job pages and close majors at the same school", () => {
-    for (const records of Object.values(schoolMajorDirectoryBySchool)) {
-      const study = new Set<string>();
-      for (const record of records) {
-        const notes = notesFor(record.id);
-        expect(notes.study.length, record.key).toBeGreaterThanOrEqual(4);
-        study.add(notes.study.join());
-        expect(new Set(notes.jobs).size, record.key).toBe(3);
-        const near = records.filter((other) => notes.near.includes(programFor(other.id)));
-        expect(near.length, record.key).toBeGreaterThanOrEqual(3);
-        expect(near, record.key).not.toContain(record);
-      }
-      expect(study.size).toBe(records.length);
+  it("fills in every guide: a line, three jobs, three similar majors at the same school, advice", () => {
+    for (const major of schoolMajorDirectory) {
+      const guide = guideFor(major);
+      const at = label(major);
+      expect(words(guide.line), at).toBeLessThanOrEqual(12);
+      expect(guide.line, at).toMatch(/\.$/);
+      if (guide.classes) expect(words(guide.classes), at).toBeLessThanOrEqual(24);
+      expect(new Set(guide.jobs.list.map((job) => job.title)).size, at).toBe(3);
+      expect(guide.jobs.list.every((job) => !job.href || job.href.startsWith("https://")), at).toBe(true);
+      expect(new Set(guide.similar.map((other) => other.id)).size, at).toBe(3);
+      expect(guide.similar.every((other) => other.schoolId === major.schoolId && other.id !== major.id), at).toBe(true);
+      expect(words(guide.know), at).toBeLessThanOrEqual(28);
+      expect(guide.ask, at).toHaveLength(2);
+      for (const question of guide.ask) expect(question, at).toMatch(/\?$/);
+      if (guide.numbers) for (const value of [guide.numbers.early, guide.numbers.mid]) expect(value, at).toMatch(/^\$\d{2,3},\d{3}$/);
     }
     for (const job of Object.values(jobs)) expect(jobUrl(job) ?? "https://www.mynextmove.org/profile/summary/00-0000.00").toMatch(/summary\/\d{2}-\d{4}\.\d{2}$/);
   });
 
+  it("never uses one sentence for two majors, or cuts one off", () => {
+    const used = new Map<string, string>();
+    for (const major of schoolMajorDirectory) {
+      const program = programFor(major.id);
+      const guide = guideFor(major);
+      for (const sentence of [guide.line, guide.know, ...guide.ask]) {
+        expect(used.get(sentence) ?? program, `${program}: ${sentence}`).toBe(program);
+        expect(sentence, program).not.toMatch(/…|—| – /);
+        used.set(sentence, program);
+      }
+    }
+  });
+
+  it("says what a number counts when it isn't quite this major", () => {
+    const numbers = (school: (typeof schoolIds)[number], id: string) => guideFor(getSchoolMajorRecord(school, id)!).numbers;
+    expect(numbers("clemson", "mechanical-engineering")).toMatchObject({ early: "$80,000", mid: "$120,000", unemployed: "4.4%", noDegreeNeeded: "20.1%", graduateDegree: "39.1%", group: undefined });
+    expect(numbers("clemson", "bioengineering")?.group).toBe("smaller engineering majors");
+    expect(numbers("mcphs", "health-psychology")).toMatchObject({ early: "$45,000", group: "psychology" });
+    expect(numbers("cu-boulder", "geography")).toMatchObject({ early: "$50,000", group: undefined });
+    expect(numbers("mcphs", "pharmacy")).toBeUndefined();
+  });
+
+  it("uses counted jobs for Clemson and calls the others related", () => {
+    for (const major of schoolMajorDirectory) expect(guideFor(major).jobs.title, label(major)).toBe(major.schoolId === "clemson" ? "Most common jobs" : "Related jobs");
+    for (const major of schoolMajorDirectoryBySchool.clemson) {
+      const path = clemsonMajorCareerPaths[major.id as keyof typeof clemsonMajorCareerPaths];
+      expect(path.unweightedSample, major.id).toBeGreaterThanOrEqual(100);
+      for (const position of path.positions) expect(position.unweightedSample, `${major.id}: ${position.title}`).toBeGreaterThanOrEqual(30);
+      expect(guideFor(major).jobs.list.map((job) => job.title)).toEqual(path.positions.map((position) => position.title));
+    }
+  });
+
   it("finds majors by the words a student would type, best match first", () => {
-    const top = (query: string) => searchMajors(allMajors, query)[0]?.name;
-    const names = (query: string) => searchMajors(allMajors, query).map((major) => major.name);
-    expect(top("I like animals")).toBe("Animal and Veterinary Sciences");
-    expect(top("nurse")).toBe("Nursing");
-    expect(top("cooking")).toBe("Food Science and Human Nutrition");
-    expect(top("compsci")).toBe("Computer Science");
-    expect(top("com")).toMatch(/^Computer/);
-    expect(names("sports")).toContain("Exercise Science");
+    const names = (query: string, school: (typeof schoolIds)[number] = "clemson") => searchMajors(listingsFor(school), query).map((major) => major.name);
+    expect(names("I like animals")[0]).toBe("Animal and Veterinary Sciences");
+    expect(names("nurse")[0]).toBe("Nursing");
+    expect(names("cooking")[0]).toBe("Food Science and Human Nutrition");
+    expect(names("compsci")[0]).toBe("Computer Science");
+    expect(names("com")[0]).toMatch(/^Computer/);
+    expect(names("sports", "umass-lowell")).toContain("Exercise Science");
     expect(names("marine biology")[0]).toMatch(/Biolog/);
     expect(names("art")).toContain("Architecture");
     expect(names("art").join()).not.toMatch(/Intelligence|Math/);
     expect(names("ocean")).not.toContain("Agribusiness");
+    expect(names("ultrasound", "mcphs")[0]).toBe("Diagnostic Medical Sonography");
+    expect(names("dentist", "mcphs")[0]).toBe("Dental Hygiene");
+    expect(names("space", "cu-boulder").slice(0, 2).sort()).toEqual(["Aerospace Engineering Sciences", "Astrophysical and Planetary Sciences"]);
+    expect(names("video games", "cu-boulder")).toContain("Creative Technology and Design");
     for (const query of ["helping people", "building things", "drawing", "PT", "money", "calculus", "space"]) expect(names(query).length, query).toBeGreaterThan(0);
     expect(names("underwater basket weaving")).toEqual([]);
     expect(avoidsMath("I hate math")).toBe(true);
     expect(avoidsMath("math teacher")).toBe(false);
   });
 
-  it("covers every Clemson guide with reliable observed positions and three working related-guide destinations", () => {
-    const ClemsonRecords = schoolMajorDirectoryBySchool.clemson;
-    expect(Object.keys(clemsonMajorCareerPaths).sort()).toEqual(ClemsonRecords.map((record) => record.id).sort());
-    const relatedHrefs: string[] = [];
-
-    for (const record of ClemsonRecords) {
-      const path = clemsonMajorCareerPaths[record.id as keyof typeof clemsonMajorCareerPaths];
-      const presentation = buildMajorDiscoveryPresentation(record);
-
-      expect(path.unweightedSample, record.key).toBeGreaterThanOrEqual(100);
-      expect(path.positions, record.key).toHaveLength(3);
-      expect(new Set(path.positions.map((position) => position.title)), record.key).toHaveLength(3);
-      for (const position of path.positions) {
-        expect(position.unweightedSample, `${record.key}: ${position.title}`).toBeGreaterThanOrEqual(30);
-        expect(position.censusSocCode, `${record.key}: ${position.title}`).toMatch(/^\d{6}$/);
-      }
-
-      expect(presentation.positions, record.key).toHaveLength(3);
-      expect(presentation.positions.every((position) => position.sourceIds.includes("acs-pums-2018-2024-career-paths")), record.key).toBe(true);
-      expect(presentation.positions.every((position) => position.href.startsWith("https://")), record.key).toBe(true);
-      expect(presentation.careerSource?.censusFieldCodes, record.key).toEqual(path.censusFieldCodes);
-      expect(presentation.careerPreparation.summary, record.key).toBe(path.careerPreparationSummary);
-      expect(path.careerPreparationSummary.split(/[.!?]+/).filter(Boolean), record.key).toHaveLength(2);
-
-      expect(path.relatedMajorIds, record.key).toHaveLength(3);
-      expect(new Set(path.relatedMajorIds), record.key).toHaveLength(3);
-      expect(path.relatedMajorIds, record.key).not.toContain(record.id);
-      expect(presentation.relatedMajors, record.key).toHaveLength(3);
-      for (const related of presentation.relatedMajors) {
-        const destination = getSchoolMajorRecord("clemson", related.id);
-        expect(destination, `${record.key} -> ${related.id}`).toBeDefined();
-        expect(related.href, `${record.key} -> ${related.id}`).toBe(getMajorDirectoryHref(destination!));
-        relatedHrefs.push(related.href);
-      }
-
-      if (record.id === "health-science") {
-        expect(presentation.onetMajorMapUrl, record.key).toBeUndefined();
-      } else {
-        const onetUrl = new URL(presentation.onetMajorMapUrl!);
-        expect(onetUrl.hostname, record.key).toBe("www.onetonline.org");
-        expect(onetUrl.pathname, record.key).toBe("/crosswalk/CIP");
-        expect(onetUrl.searchParams.get("s"), record.key).toBe(record.evidenceProfile.cip6.replace(".", ""));
-      }
-    }
-
-    expect(relatedHrefs).toHaveLength(117);
-  });
-
-  it("lists majors only for schools with a Future of STEM chapter", () => {
-    expect(Object.keys(schoolMajorDirectoryBySchool).sort()).toEqual(["clemson", "umass-lowell"]);
-    expect(schoolMajorDirectory.some((record) => (record.schoolId as string) === "penn-state")).toBe(false);
+  it("offers each name once on Ask a student", () => {
+    expect(new Set(majorNames).size).toBe(majorNames.length);
+    for (const major of schoolMajorDirectory) expect(majorNames).toContain(major.name);
   });
 
   it("keeps the ids that old links use", () => {
-    const legacyIds = [
-      "computer-science",
-      "computer-information-systems",
-      "computer-engineering",
-      "electrical-engineering",
-      "mechanical-engineering",
-      "civil-engineering",
-      "chemical-engineering",
-      "bioengineering",
-      "environmental-engineering",
-      "industrial-engineering",
-      "materials-science-engineering",
-      "biological-sciences",
-      "genetics",
-      "microbiology",
-      "chemistry",
-      "physics",
-      "geology",
-      "mathematical-sciences",
-    ];
-    for (const id of legacyIds) {
-      const record = getSchoolMajorRecord("clemson", id);
-      expect(record, id).toBeDefined();
-      expect(getMajorDirectoryHref(record!), id).toBe(`/majors/clemson/${id}`);
+    for (const id of ["computer-science", "computer-information-systems", "computer-engineering", "electrical-engineering", "mechanical-engineering", "civil-engineering", "chemical-engineering", "bioengineering", "environmental-engineering", "industrial-engineering", "materials-science-engineering", "biological-sciences", "genetics", "microbiology", "chemistry", "physics", "geology", "mathematical-sciences"]) {
+      expect(getMajorDirectoryHref(getSchoolMajorRecord("clemson", id)!), id).toBe(`/majors/clemson/${id}`);
+      expect(notesFor(id).line, id).toBeTruthy();
     }
   });
 });

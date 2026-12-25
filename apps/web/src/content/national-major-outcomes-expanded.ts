@@ -23,6 +23,9 @@ const additionalNationalMajorOutcomes = {
   "Treatment Therapy": { category: "Treatment Therapy", unemploymentRate: 2.616, underemploymentRate: 39.066, earlyCareerMedianWage: 50000, midCareerMedianWage: 70000, graduateDegreeShare: 53.363 },
   "Engineering Technologies": { category: "Engineering Technologies", unemploymentRate: 1.74, underemploymentRate: 44.365, earlyCareerMedianWage: 65000, midCareerMedianWage: 104000, graduateDegreeShare: 27.941 },
   "Miscellaneous Technologies": { category: "Miscellaneous Technologies", unemploymentRate: 3.597, underemploymentRate: 49.028, earlyCareerMedianWage: 54000, midCareerMedianWage: 96000, graduateDegreeShare: 19.517 },
+  Psychology: { category: "Psychology", unemploymentRate: 5, underemploymentRate: 48.3, earlyCareerMedianWage: 45000, midCareerMedianWage: 72000, graduateDegreeShare: 51.9 },
+  Geography: { category: "Geography", unemploymentRate: 1.6, underemploymentRate: 43, earlyCareerMedianWage: 50000, midCareerMedianWage: 88000, graduateDegreeShare: 34.7 },
+  "General Business": { category: "General Business", unemploymentRate: 4.3, underemploymentRate: 50.4, earlyCareerMedianWage: 60000, midCareerMedianWage: 90000, graduateDegreeShare: 25.3 },
 } as const satisfies Record<string, NationalMajorOutcomeRecord>;
 
 export const expandedNationalMajorOutcomes: Record<string, NationalMajorOutcomeRecord> = {

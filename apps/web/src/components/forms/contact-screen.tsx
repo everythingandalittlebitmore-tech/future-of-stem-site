@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useRef } from "react";
 import { useContactForm, type Rule, type Values } from "@/components/forms/use-contact-form";
 import { Orbits } from "@/components/site/orbits";
-import { CONTACT_EMAIL } from "@/lib/public-site/chapters";
+import { CONTACT_EMAIL, mailTo } from "@/lib/public-site/chapters";
 
 export type Field = {
   name: string;
@@ -15,7 +15,9 @@ export type Field = {
   autoComplete?: string;
   max: number;
   rows?: number;
-  options?: readonly { value: string; label: string }[];
+  options?: readonly { value: string; label: string; sub?: string; note?: string }[];
+  /** "places" lays a choice out two by two, with a place under each name. */
+  look?: "places";
 };
 
 export type ContactScreenProps = {
@@ -66,11 +68,11 @@ function FieldRow({ field, error, length, typo, onFixTypo }: { field: Field; err
     <fieldset className="f" aria-describedby={describedBy}>
       <legend className="lab">{words}</legend>
       {message}
-      <div className="choices">
+      <div className={field.look ? `choices ${field.look}` : "choices"}>
         {field.options?.map((option) => (
           <label key={option.value}>
             <input type="radio" name={name} value={option.value} />
-            <span>{option.label}</span>
+            {option.sub ? <span>{option.label}<small>{option.sub}</small>{option.note ? <small>{option.note}</small> : null}</span> : <span>{option.label}</span>}
           </label>
         ))}
       </div>
@@ -152,7 +154,7 @@ export function ContactScreen(props: ContactScreenProps) {
           <button ref={button} className="btn send" type="submit" disabled={!ready} aria-disabled={sending || undefined}>
             {sending ? <><span className="spin" aria-hidden="true" />Sending</> : props.send}
           </button>
-          <noscript><p className="own">This form needs JavaScript. Write to {CONTACT_EMAIL} instead.</p></noscript>
+          <noscript><p className="own">This form needs JavaScript. Write to <a className="link" href={mailTo().href}>{CONTACT_EMAIL}</a> instead.</p></noscript>
           {props.note ? (
             <div className="to">
               <Image src="/leadership/niels-restrepo.webp" alt="" width={112} height={140} />

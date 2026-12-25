@@ -12,7 +12,7 @@ export default function StartChapterPage() {
     <SitePage cta="quiet" className="screen-light">
       <StartScreen>
         <h2>What a chapter does</h2>
-        <p>College STEM students visit high schools near campus and talk about picking a major and getting ready for college. It’s free for the schools.</p>
+        <p>Members visit high schools near campus and talk about picking a major. It’s free for the schools.</p>
         <h2>Where we are</h2>
         <ul className="where">
           {chapters.map((chapter) => (
