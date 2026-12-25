@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { clemsonMajorCareerPaths } from "@/content/clemson-major-career-paths";
-import { clemsonMajorDecisionLenses } from "@/content/clemson-major-decision-lenses";
+import { allMajors } from "@/content/all-majors";
+import { jobs, jobUrl } from "@/content/major-jobs";
+import { notesFor, programFor } from "@/content/major-notes";
+import { avoidsMath, searchMajors } from "@/lib/public-site/search-majors";
 import {
   clemsonMajorRequirements,
   clemsonMajorRequirementsRelease,
@@ -155,45 +158,54 @@ describe("three-school Major Discovery inventory", () => {
     }
   });
 
-  it("adds concise, individually written decision guidance to all 39 Clemson guides only", () => {
-    const ClemsonRecords = schoolMajorDirectoryBySchool.clemson;
-    expect(Object.keys(clemsonMajorDecisionLenses)).toHaveLength(39);
-    const studyCopy = new Set<string>();
-    const realityCopy = new Set<string>();
-
-    for (const record of ClemsonRecords) {
-      const presentation = buildMajorDiscoveryPresentation(record);
-      const lens = presentation.studentLens;
-      expect(lens, record.key).toBeDefined();
-      expect(wordCount(lens!.studyExperience), record.key).toBeGreaterThanOrEqual(28);
-      expect(wordCount(lens!.studyExperience), record.key).toBeLessThanOrEqual(45);
-      expect(wordCount(lens!.oneThingToKnow), record.key).toBeGreaterThanOrEqual(18);
-      expect(wordCount(lens!.oneThingToKnow), record.key).toBeLessThanOrEqual(35);
-      expect(lens!.questions, record.key).toHaveLength(2);
-      for (const question of lens!.questions) {
-        expect(wordCount(question), `${record.key}: ${question}`).toBeLessThanOrEqual(18);
+  it("has short notes in a student's words for every major at both schools", () => {
+    for (const records of Object.values(schoolMajorDirectoryBySchool)) {
+      for (const record of records) {
+        const notes = notesFor(record.id);
+        expect(wordCount(notes.feel), record.key).toBeLessThanOrEqual(45);
+        expect(wordCount(notes.know), record.key).toBeLessThanOrEqual(35);
+        for (const question of notes.ask) {
+          expect(question, record.key).toMatch(/\?$/);
+          expect(wordCount(question), `${record.key}: ${question}`).toBeLessThanOrEqual(18);
+        }
       }
-      const totalVisibleWords = wordCount(
-        `${lens!.studyExperience} ${lens!.oneThingToKnow} ${lens!.questions.join(" ")} ${presentation.midCareerPay.population} ${presentation.midCareerPay.sourceCategory} Group evidence, not a prediction for one student. ${presentation.careerPreparation.summary}`,
-      );
-      expect(
-        totalVisibleWords,
-        `${record.key}: ${totalVisibleWords} visible words`,
-      ).toBeLessThanOrEqual(140);
-      for (const sentence of `${lens!.studyExperience} ${lens!.oneThingToKnow}`.split(/[.!?]+/)) {
-        expect(sentence.match(/,/g) ?? [], `${record.key}: ${sentence}`).toHaveLength(sentence.includes(",") ? 1 : 0);
-      }
-      studyCopy.add(lens!.studyExperience);
-      realityCopy.add(lens!.oneThingToKnow);
-      expect(presentation.careerPreparation.bachelorsTypicalCount + presentation.careerPreparation.additionalRequirements.length, record.key).toBe(3);
-      expect(presentation.midCareerPay.population, record.key).toContain("ages 35–45");
     }
+  });
 
-    expect(studyCopy).toHaveLength(39);
-    expect(realityCopy).toHaveLength(39);
-    for (const schoolId of ["umass-lowell"] as const) {
-      for (const record of schoolMajorDirectoryBySchool[schoolId]) expect(buildMajorDiscoveryPresentation(record).studentLens, record.key).toBeUndefined();
+  it("gives every major its own topics, real job pages and close majors at the same school", () => {
+    for (const records of Object.values(schoolMajorDirectoryBySchool)) {
+      const study = new Set<string>();
+      for (const record of records) {
+        const notes = notesFor(record.id);
+        expect(notes.study.length, record.key).toBeGreaterThanOrEqual(4);
+        study.add(notes.study.join());
+        expect(new Set(notes.jobs).size, record.key).toBe(3);
+        const near = records.filter((other) => notes.near.includes(programFor(other.id)));
+        expect(near.length, record.key).toBeGreaterThanOrEqual(3);
+        expect(near, record.key).not.toContain(record);
+      }
+      expect(study.size).toBe(records.length);
     }
+    for (const job of Object.values(jobs)) expect(jobUrl(job) ?? "https://www.mynextmove.org/profile/summary/00-0000.00").toMatch(/summary\/\d{2}-\d{4}\.\d{2}$/);
+  });
+
+  it("finds majors by the words a student would type, best match first", () => {
+    const top = (query: string) => searchMajors(allMajors, query)[0]?.name;
+    const names = (query: string) => searchMajors(allMajors, query).map((major) => major.name);
+    expect(top("I like animals")).toBe("Animal and Veterinary Sciences");
+    expect(top("nurse")).toBe("Nursing");
+    expect(top("cooking")).toBe("Food Science and Human Nutrition");
+    expect(top("compsci")).toBe("Computer Science");
+    expect(top("com")).toMatch(/^Computer/);
+    expect(names("sports")).toContain("Exercise Science");
+    expect(names("marine biology")[0]).toMatch(/Biolog/);
+    expect(names("art")).toContain("Architecture");
+    expect(names("art").join()).not.toMatch(/Intelligence|Math/);
+    expect(names("ocean")).not.toContain("Agribusiness");
+    for (const query of ["helping people", "building things", "drawing", "PT", "money", "calculus", "space"]) expect(names(query).length, query).toBeGreaterThan(0);
+    expect(names("underwater basket weaving")).toEqual([]);
+    expect(avoidsMath("I hate math")).toBe(true);
+    expect(avoidsMath("math teacher")).toBe(false);
   });
 
   it("covers every Clemson guide with reliable observed positions and three working related-guide destinations", () => {

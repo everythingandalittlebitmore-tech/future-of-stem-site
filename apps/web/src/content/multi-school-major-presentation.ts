@@ -29,10 +29,6 @@ import {
   verifiedContentSources,
   type VerifiedContentSource,
 } from "@/content/source-registry";
-import {
-  getClemsonMajorDecisionLens,
-  type ClemsonMajorDecisionLens,
-} from "@/content/clemson-major-decision-lenses";
 
 export {
   canRenderEvidenceValue,
@@ -102,7 +98,6 @@ export interface MajorDiscoveryPresentation {
     href: string;
   }>;
   onetMajorMapUrl?: string;
-  studentLens?: ClemsonMajorDecisionLens;
   appealClaims: MajorEvidenceClaim[];
   verificationPrompts: MajorEvidenceClaim[];
   sources: VerifiedContentSource[];
@@ -262,12 +257,6 @@ export function buildMajorDiscoveryPresentation(record: MajorDirectoryItem): Maj
         reviewBy: occupationEvidenceRelease.reviewBy,
       }));
 
-  const studentLens = record.schoolId === "clemson"
-    ? getClemsonMajorDecisionLens(record.id)
-    : undefined;
-  if (record.schoolId === "clemson" && !studentLens) {
-    throw new Error(`Missing Clemson student decision lens for ${record.id}`);
-  }
   const additionalRequirements = positions
     .filter((position) => position.preparation !== "Bachelor's typical")
     .map(({ title, preparation, href }) => ({ title, preparation, href }));
@@ -393,7 +382,6 @@ export function buildMajorDiscoveryPresentation(record: MajorDirectoryItem): Maj
     onetMajorMapUrl: record.schoolId === "clemson" && record.id !== "health-science"
       ? `https://www.onetonline.org/crosswalk/CIP?s=${profile.cip6.replace(".", "")}&g=Go`
       : undefined,
-    studentLens,
     appealClaims,
     verificationPrompts,
     sources: evidenceSources,

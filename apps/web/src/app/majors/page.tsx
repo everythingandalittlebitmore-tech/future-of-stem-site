@@ -7,5 +7,5 @@ import "@/styles/majors.css";
 export const metadata = metadataFor("/majors");
 
 export default function MajorsPage() {
-  return <SitePage className="p-majors"><MajorsBrowser majors={allMajors} /></SitePage>;
+  return <SitePage cta="quiet" className="p-majors"><MajorsBrowser majors={allMajors} /></SitePage>;
 }
