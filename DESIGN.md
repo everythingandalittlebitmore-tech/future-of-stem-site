@@ -10,7 +10,7 @@ Someone who knows the original site should recognise it straight away. These are
 
 ## Keep
 
-- **The orbit.** The logo's rings and nodes are the site's one illustration. `Orbits` draws them behind headings, `OrbitLogo` is the big one on Home, and on the Page not found screen a node has left its path.
+- **The logo and its orbit.** `OrionMark` is the big logo on Home and Request a talk, drawn in the page so it always loads. It swirls in on Home and glows on hover or tap. `Orbits` draws the rings behind headings, and on the Page not found screen a node has left its path.
 - **Graph paper** behind headings (`--grid` in `globals.css`).
 - **Flat colour, ink outlines, hard offset shadows.** No gradients, blur or soft grey shadows.
 - **Teal, mint, gold and red** on warm paper. Each chapter and each group of majors has its own flat colour.
@@ -24,8 +24,9 @@ Someone who knows the original site should recognise it straight away. These are
 | `.h2` | Section headings |
 | `.h3` | Smaller headings inside a section |
 | `.lead` | One sentence under a heading, at most |
+| `.note` | Small print under a field or figure |
 
-Body text is 17 px and never smaller than 15 px.
+Body text is 17 px and never smaller than 15 px. Use these before adding a new size.
 
 ## Buttons and links
 
@@ -39,8 +40,8 @@ Body text is 17 px and never smaller than 15 px.
 
 ## Leave out
 
-Rows of identical cards, icon tiles, small capital-letter labels, status pills, middle dots between facts, sentences that describe the website, and photo credits. Photos have to be sharp, real and free to use without a credit.
+Small capital-letter labels, status pills, middle dots between facts, long dashes, sentences that describe the website, and photo credits. Majors keep the live site's cards, because a list of majors is what cards are good at.
 
 ## Words
 
-A friendly, direct college student. Short, specific and useful. Don't add numbers, quotes, names, schools or reply times that Niels hasn't confirmed.
+A friendly, direct college student. Short, specific and useful. Read it out loud: if you wouldn't say it to a teacher, change it. Don't add numbers, quotes, names, schools or reply times that Niels hasn't confirmed.

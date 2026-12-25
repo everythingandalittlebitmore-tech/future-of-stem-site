@@ -1,6 +1,6 @@
 # Progress on the `final` branch
 
-Plan and mockups: approved by Niels on 24 December 2026. Work in `apps/web`. Needs Node 24.
+Plan and mockups: approved by Niels on 24 December 2026. Final version plan: approved on 25 December 2026. Work in `apps/web`. Needs Node 24.
 
 ## Decisions
 
@@ -15,29 +15,50 @@ Plan and mockups: approved by Niels on 24 December 2026. Work in `apps/web`. Nee
 - **Planners** are saved, working, on the `archive/planners` branch (the site as it was at `5979fc6`).
 - **New chapters:** MCPHS Boston, UMass Lowell and CU Boulder are all shown as starting in spring 2027.
 - **Joining at MCPHS** is by email for now. The club isn't in the MCPHS directory yet, so the old button led to a search with no results. When its page is up, change `join` in `chapters.ts`.
-- **Major pages** are written by hand for all 67 programs. The study topics and jobs used to come from a national category, so Plastics Engineering listed ceramics. Each job links to My Next Move.
+- **Majors work like the live site:** pick a school, pick a subject or search, open a major. Comparing two or three is behind one link, so nobody meets it unless they want it. The subject, search, comparison and scroll spot are in the address, so Back and shared links work.
+- **Four schools, 120 majors:** Clemson 39, UMass Lowell 28, MCPHS 21, CU Boulder 32. Clemson stays at `/majors`, the others are `/majors/<school>`.
+- **Comparing shows only checked facts** side by side: degree, pay, unemployment and graduate school. Nothing written by us or by AI goes in that table. A major with no close national group says so instead of borrowing a number.
+- **"Classes include"** only appears where the school's own page was read.
+- **Related jobs outside Clemson** are picked by hand and link to My Next Move. The live site's mapped list put mechanical engineer under physics.
+- **"Before you choose" is labelled as our advice.**
 - **Majors search** knows everyday words ("I like animals", "PT", "cooking") and ranks the best match first. The words are in `major-facts.ts`.
+- **"What college are you closest to?"** is on the request form and optional. A chapter's own page fills it in, including from the header and menu there. It goes at the start of the email subject ("UMass Lowell talk request: ...") so requests are easy to sort, and the ready-made reply mentions spring 2027 for new chapters.
+- **Every email address on the site is a link** that opens an email with the subject filled in.
+- **The logo is drawn in the page** (`orion-mark.tsx`), not loaded as a picture, so it's there from the first moment. It swirls in on Home and glows on hover or tap, as on the live site. With motion turned off it just shows.
 - **MCPHS photo** shows Boston from above, because no credit-free photo of the building was found.
 - **Form code is one small file per job.** `src/lib/public-site/contact.ts` says what each form sends and writes the email, `src/app/api/contact/route.ts` sends it. The Gmail sender and the per-major answer list are gone because everything goes to Niels.
 - **Class numbers were corrected** against Clemson's own curriculum sheets. The old page had Dynamics as ME 2050 (that's Statics; Dynamics is ME 2060), mass and energy balances as CHE 2200 (it's CHE 2110) and biomaterials as BIOE 3700 (it's BIOE 3020). Links that opened a search page now open the course itself.
 - **Semester Setup starts on the coming term** instead of always Fall 2026. Penn State is gone. MCPHS and CU Boulder students use "Other".
 - **Tab icon** is now made from the logo. It was the default Vercel triangle.
+- **One set of text sizes** on every page. Pages used to have up to 22 different text styles, now 5 to 12.
 - **Removed for good from this branch:** Tailwind, the old component library, the old Semester Command Center, the unused database files, and photos that needed a credit. All of it is on `archive/planners`.
+
+## Left alone on purpose
+
+- **Portraits and photos.** Niels asked for both to stay.
+- **The header, the footer, chapter colours, graph paper and big headings.** They already work and they're what people recognise.
+- **Semester Setup's instructions for ChatGPT.** Niels wrote and tested them and only ChatGPT reads them. Rewording could break a working tool.
+- **The three clubs' layouts.** The chapter pages keep their order: join, what you'd do, the president, the other chapters.
 
 ## Done
 
 - [x] Every page, form and state built, pushed and on the preview
-- [x] Final review: a fresh reviewer went through the site as five visitors, then a page-by-page look at 360 to 1536 px beside the original screenshots
-- [x] Everything found was fixed, then the whole site was looked at again
-- [x] 43 unit tests and 99 browser tests, at 320 to 1536 px, with accessibility checks on every page
-- [x] All four forms checked: empty, bad email, typo, refresh, slow, double tap, failed send, sent, wrong address fixed, send another
-- [x] Safari's engine: every page, a refresh halfway through the form, and a send
-- [x] Page weight: every page is about 620 KB or less, scrolled to the end
+- [x] Final version: majors, closest college, logo, chapters, Home, one set of text sizes, plainer words
+- [x] 43 unit tests and 121 browser tests on phone and laptop, with accessibility checks on every page
+- [x] All 120 major guides opened at 320, 390, 768 and 1280 px: nothing cut off, nothing sideways
+- [x] Every form sent to a pretend mailbox from every chapter, Home and the menu: right subject, right reply address
+- [x] Safari's engine: every page on both sizes, filter, open, back, compare, refresh halfway through the form, and a send
+- [x] Very slow internet: words show in about 1.6 seconds and nothing jumps
+
+## Couldn't be checked from here
+
+- 24 of the 32 CU Boulder majors have a one-line description and no list of classes, because their pages couldn't be opened. Names, degrees and links came from the 2026-2027 catalog list.
+- MCPHS's pharmacy page doesn't say whether high school seniors can apply straight in, so the guide doesn't say either.
+- A real email, and the site on a real iPhone.
 
 ## Next
 
 - [ ] Go live, when Niels says so: `docs/go-live.md`
-- [ ] From Niels: spring 2027 confirmed for all three new chapters, a real MCPHS photo, and phone photos of Micheal, James, Aiden and Drake if theirs were edited (all four show the same clothes and background)
 - [ ] Optional: Google Sheet backup
 
 ## Good to know

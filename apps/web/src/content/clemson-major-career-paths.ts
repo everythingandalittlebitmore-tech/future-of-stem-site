@@ -68,7 +68,7 @@ const roles = {
   chemicalEngineer: position("Chemical engineer", "172041", "17-2041.00", "Designs safe ways to transform materials.", "Bachelor's typical"),
   computerProgrammer: position("Computer programmer", "151251", "15-1251.00", "Writes and tests software code.", "Bachelor's typical"),
   systemsAnalyst: position("Computer systems analyst", "151211", "15-1211.00", "Improves an organization’s computer systems.", "Bachelor's typical"),
-  computerOccupation: position("Computer occupation, other", "151299", "15-1299.00", "IT and computing work that doesn’t fit a standard job title.", "Bachelor's typical", "https://www.bls.gov/oes/2023/may/oes151299.htm"),
+  computerOccupation: position("Other computer jobs", "151299", "15-1299.00", "IT and computing work that doesn’t fit a standard job title.", "Bachelor's typical", "https://www.bls.gov/oes/2023/may/oes151299.htm"),
   computerSupport: position("Computer support specialist", "151230", "15-1232.00", "Diagnoses technical problems for users.", "Certifications or college study common", "https://www.bls.gov/ooh/computer-and-information-technology/computer-support-specialists.htm"),
   electricalEngineer: position("Electrical or electronics engineer", "172070", "17-2071.00", "Designs electrical or electronic systems.", "Bachelor's typical", "https://www.bls.gov/ooh/architecture-and-engineering/electrical-and-electronics-engineers.htm"),
   environmentalEngineer: position("Environmental engineer", "172081", "17-2081.00", "Protects water and reduces harmful waste.", "Bachelor's typical"),

@@ -148,6 +148,10 @@
   color: color-mix(in srgb, var(--c) 34%, transparent);
   --node-line: var(--deep);
 }
+/* Dots that would land behind a photo or get cut off by the edge stay hidden. */
+.p-chapter .people .orbits g + g {
+  display: none;
+}
 .p-chapter .people .wrap {
   position: relative;
 }
@@ -283,6 +287,12 @@
     top: 50%;
     width: 48vw;
     transform: translateY(-50%);
+  }
+  .p-chapter .people .orbits g + g {
+    display: inline;
+  }
+  .p-chapter:not(.solo) .people .orbits circle:nth-child(3) {
+    display: none;
   }
 }
 
