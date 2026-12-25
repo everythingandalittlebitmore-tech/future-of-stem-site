@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 const forms = {
-  request: { path: "/request", send: "Send request", sent: "Request sent", fill: { "Your name": "Ms. Test", "Email": "teacher@example.org", "School and town": "Example High School, Greenville" } },
+  request: { path: "/request", send: "Send request", sent: "Request sent", fill: { "Your name": "Ms. Test", "Email": "teacher@example.org", "School, town and state": "Example High School, Greenville" } },
   start: { path: "/chapters/new", send: "Send to Niels", sent: "Sent to Niels", fill: { "Your name": "Sam Test", "Email": "sam@example.edu", "Your college": "Example College" } },
   ask: { path: "/ask", send: "Send question", sent: "Got it", fill: { "Your question": "What is statics like?", "Email for the answer": "kid@example.com" } },
 } as const;
@@ -47,9 +47,13 @@ for (const [name, form] of Object.entries(forms)) {
     for (const value of Object.values(form.fill)) await expect(page.locator(".sent")).toContainText(value);
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({ website: "", sourcePath: form.path });
-    // Coming back later starts fresh.
+    // A refresh still says it was sent. Asking for another starts fresh.
     await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: form.sent })).toBeVisible();
+    await page.locator(".after button").click();
     await expect(page.getByLabel(Object.keys(form.fill)[0], { exact: false }).first()).toHaveValue("");
+    await expect(page.getByLabel(Object.keys(form.fill)[0], { exact: false }).first()).toBeFocused();
+    expect(sent).toHaveLength(1);
   });
 
   test(`${name}: a failed send keeps everything and offers their own email`, async ({ page }) => {
@@ -60,6 +64,8 @@ for (const [name, form] of Object.entries(forms)) {
     const problem = page.locator(".fail");
     await expect(problem).toBeFocused();
     await expect(problem).toContainText("Everything you typed is still here");
+    await expect(problem).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: form.send })).toBeInViewport({ ratio: 1 });
     for (const [label, value] of Object.entries(form.fill)) await expect(page.getByLabel(label, { exact: false }).first()).toHaveValue(value);
     const href = decodeURIComponent((await problem.getByRole("link").getAttribute("href"))!);
     expect(href).toContain("mailto:nielsr@clemson.edu");
@@ -77,7 +83,7 @@ test("a refresh or the back button loses nothing", async ({ page }) => {
   await expect(page.getByLabel("Your name")).toHaveValue("Ms. Test");
   await page.goto("/majors");
   await page.goBack();
-  await expect(page.getByLabel("School and town")).toHaveValue("Example High School, Greenville");
+  await expect(page.getByLabel("School, town and state")).toHaveValue("Example High School, Greenville");
 });
 
 test("a bad address is caught when they leave the box, and clears as they fix it", async ({ page }) => {
@@ -89,6 +95,28 @@ test("a bad address is caught when they leave the box, and clears as they fix it
   await expect(page.locator("#email-error")).toContainText("name@school.org");
   await email.fill("teacher@school.org");
   await expect(page.locator("#email-error")).toBeEmpty();
+});
+
+test("a slip like gmial.com gets a suggestion, not a wall", async ({ page }) => {
+  await page.goto("/request");
+  await expect(page.getByRole("button", { name: "Send request" })).toBeEnabled();
+  const email = page.getByLabel("Email", { exact: true });
+  await email.fill("teacher@gmial.com");
+  await page.getByLabel("Your name").focus();
+  await page.getByRole("button", { name: "Did you mean teacher@gmail.com?" }).click();
+  await expect(email).toHaveValue("teacher@gmail.com");
+  await expect(page.getByRole("button", { name: /Did you mean/ })).toHaveCount(0);
+});
+
+test("tapping an idea starts the question, and never wipes what's typed", async ({ page }) => {
+  await page.goto("/ask");
+  const box = page.getByLabel("Your question", { exact: false }).first();
+  await expect(page.getByRole("button", { name: "Send question" })).toBeEnabled();
+  await page.getByRole("button", { name: "Is computer science mostly coding?" }).click();
+  await expect(box).toHaveValue("Is computer science mostly coding?");
+  await box.fill("My own question.");
+  await page.getByRole("button", { name: "Is computer science mostly coding?" }).click();
+  await expect(box).toHaveValue("My own question.\n\nIs computer science mostly coding?");
 });
 
 test("a pasted address with stray bits still works", async ({ page }) => {

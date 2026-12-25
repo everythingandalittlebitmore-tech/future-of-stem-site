@@ -14,7 +14,7 @@ export default function RequestPage() {
         <dl>
           <div><dt>You need</dt><dd>A TV or projector we can plug a laptop into</dd></div>
           <div><dt>Students keep</dt><dd>A take-home recap</dd></div>
-          <div><dt>Where we go</dt><dd>Schools within about an hour of Clemson, Boston, Lowell or Boulder. Farther away? Ask anyway.</dd></div>
+          <div><dt>Where we go</dt><dd>Schools within about an hour of Clemson. From spring 2027, Boston, Lowell and Boulder too. Farther away? Ask anyway.</dd></div>
         </dl>
       </RequestScreen>
     </SitePage>

@@ -22,10 +22,10 @@ export default function PrivacyPage() {
             <div>
               <p>Every form goes to Niels Restrepo, who started Future of STEM, as an email.</p>
               <dl>
-                <div><dt><Link className="link" href="/request">Request a talk</Link></dt><dd>Your name, email, school and town, and your note if you leave one.</dd></div>
+                <div><dt><Link className="link" href="/request">Request a talk</Link></dt><dd>Your name, email, school and where it is, and your note if you leave one.</dd></div>
                 <div><dt><Link className="link" href="/chapters/new">Start a chapter</Link></dt><dd>Your name, email, college, and your message if you leave one.</dd></div>
                 <div><dt><Link className="link" href="/ask">Ask a student</Link></dt><dd>Your question, your email, and the major you picked. Niels may share it with another Future of STEM student who can answer it better.</dd></div>
-                <div><dt>Talk feedback</dt><dd>Your rating and anything you write. We don’t ask who you are.</dd></div>
+                <div><dt>Talk feedback</dt><dd>Your rating, and anything you write or the school you name. We don’t ask who you are.</dd></div>
               </dl>
               <p>Please don’t put anything private in a question, like grades with your name on them.</p>
             </div>
@@ -33,7 +33,7 @@ export default function PrivacyPage() {
           <div className="row">
             <h2 className="h3">What stays on your device</h2>
             <div>
-              <p>While you fill in a form, a draft is kept in that browser tab so a refresh doesn’t lose it. It’s cleared when you send the form or close the tab.</p>
+              <p>While you fill in a form, a draft is kept in that browser tab so a refresh doesn’t lose it. Once you send it, the tab remembers what you sent, so a refresh still shows it went. Closing the tab clears both.</p>
               <p>Semester Setup remembers your school, semester, year and time zone in your browser. Your schedule and syllabi never come to us. You give those to ChatGPT yourself, and OpenAI’s own privacy policy covers them there.</p>
             </div>
           </div>
@@ -48,7 +48,7 @@ export default function PrivacyPage() {
             <h2 className="h3">Get something deleted</h2>
             <div>
               <p>Email <a className="link" href={`mailto:${CONTACT_EMAIL}?subject=Privacy`}>{CONTACT_EMAIL}</a> and tell us what to delete. The same address works for any question about this page.</p>
-              <p className="date">Updated December 24, 2026</p>
+              <p className="date">Updated December 25, 2026</p>
             </div>
           </div>
         </div>

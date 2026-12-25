@@ -7,13 +7,13 @@ import { emailRule, required, type Values } from "@/components/forms/use-contact
 const fields: readonly Field[] = [
   { name: "name", label: "Your name", autoComplete: "name", max: 120 },
   { name: "email", label: "Email", kind: "email", autoComplete: "email", max: 180 },
-  { name: "school", label: "School and town", hint: "So we know which chapter is closest.", autoComplete: "organization", max: 200 },
+  { name: "school", label: "School, town and state", hint: "So we know which chapter is closest. Far from all of them? Ask anyway.", autoComplete: "organization", max: 200 },
   { name: "note", label: "Anything else?", kind: "area", hint: "Days that could work, or any questions.", optional: true, max: 2000 },
 ];
 const rules = {
   name: required("Enter your name."),
   email: emailRule("Enter the email we should write back to."),
-  school: required("Enter your school and town."),
+  school: required("Enter your school, town and state."),
 };
 const toPayload = (values: Values) => ({ kind: "talk", name: values.name, email: values.email, school: values.school, note: values.note });
 const ownEmail = ({ name, school, note }: Values) => ({
@@ -42,7 +42,8 @@ export function RequestScreen({ children }: { children: React.ReactNode }) {
           <p className="spam">If our reply doesn’t show up, check your spam folder.</p>
         </section>
       }
-      after={<p>Your students can look through <Link className="link" href="/majors">55 STEM majors</Link> before we visit.</p>}
+      after={<p>While you wait, your students can look through <Link className="link" href="/majors">55 STEM majors</Link>.</p>}
+      again="Request another talk"
     >
       {children}
     </ContactScreen>

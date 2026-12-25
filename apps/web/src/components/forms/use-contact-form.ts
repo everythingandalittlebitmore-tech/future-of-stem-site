@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { emailTypo } from "@/lib/public-site/email-typos";
 
 export type Values = Record<string, string>;
 export type Rule = (value: string) => string;
@@ -15,6 +16,25 @@ export const emailRule = (empty: string): Rule => (value) => {
 export const required = (message: string): Rule => (value) => (value ? "" : message);
 
 /** Extra spaces, and the odd "mailto:" or trailing full stop from a paste, shouldn't stop anyone. */
+const newVisit = () => crypto.randomUUID?.() ?? String(Math.random()).slice(2);
+const wasReloaded = () => (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload";
+const load = (key: string): Values => {
+  try {
+    return JSON.parse(sessionStorage.getItem(key) ?? "{}") as Values;
+  } catch {
+    // Private windows can refuse storage. The form works without it.
+    return {};
+  }
+};
+const store = (key: string, values: Values | null) => {
+  try {
+    if (values) sessionStorage.setItem(key, JSON.stringify(values));
+    else sessionStorage.removeItem(key);
+  } catch {
+    // Storage is full or blocked.
+  }
+};
+
 const clean = (name: string, value: string) => {
   const trimmed = value.trim();
   return name === "email" ? trimmed.replace(/^mailto:/i, "").replace(/\s+/g, "").replace(/[.,;]+$/, "") : trimmed;
@@ -23,6 +43,7 @@ const clean = (name: string, value: string) => {
 /**
  * One behaviour for every form on the site: keeps a draft in this browser tab, checks a field when the
  * person leaves it, takes them to the first mistake, sends once, and never says "sent" unless it was.
+ * Refreshing after sending still says it was sent, so nobody wonders and sends it twice.
  */
 export function useContactForm({ id, rules, toPayload, prefill }: { id: string; rules: Record<string, Rule>; toPayload: (values: Values, visit: string) => Record<string, unknown>; prefill?: (query: URLSearchParams) => Values }) {
   const form = useRef<HTMLFormElement>(null);
@@ -31,10 +52,13 @@ export function useContactForm({ id, rules, toPayload, prefill }: { id: string; 
   const [errors, setErrors] = useState<Values>({});
   const [status, setStatus] = useState<Status>("idle");
   const [problem, setProblem] = useState("");
+  /** What the email probably should have been, like gmail.com for gmial.com. */
+  const [typo, setTypo] = useState("");
   const sending = useRef(false);
   const sentAs = useRef("");
   const visit = useRef("");
   const key = `fos-draft-${id}`;
+  const sentKey = `fos-sent-${id}`;
 
   const read = useCallback((): Values => {
     if (!form.current) return {};
@@ -49,12 +73,9 @@ export function useContactForm({ id, rules, toPayload, prefill }: { id: string; 
   useEffect(() => {
     const node = form.current;
     if (!node) return;
-    let draft: Values = {};
-    try {
-      draft = JSON.parse(sessionStorage.getItem(key) ?? "{}") as Values;
-    } catch {
-      // Private windows can refuse storage. The form works without it.
-    }
+    const before = wasReloaded() ? load(sentKey) : {};
+    const alreadySent = Object.keys(before).length > 0;
+    const draft = alreadySent ? before : load(key);
     const typed = read();
     // What a link asked for wins over an old draft, for example the major on "Ask about this major".
     for (const [name, value] of Object.entries({ ...draft, ...prefill?.(new URLSearchParams(window.location.search)) })) {
@@ -63,10 +84,15 @@ export function useContactForm({ id, rules, toPayload, prefill }: { id: string; 
       if (field instanceof RadioNodeList) field.value = value;
       else if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) field.value = value;
     }
-    visit.current = crypto.randomUUID?.() ?? String(Math.random()).slice(2);
-    setValues(read());
+    visit.current = newVisit();
+    if (alreadySent) {
+      sentAs.current = before.email ?? "";
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- only this tab knows, and only after the page loads
+      setStatus("sent");
+    }
+    setValues(alreadySent ? before : read());
     setReady(true);
-  }, [key, prefill, read]);
+  }, [key, prefill, read, sentKey]);
 
   const check = useCallback((name: string, raw: string, force: boolean) => {
     const rule = rules[name];
@@ -79,14 +105,11 @@ export function useContactForm({ id, rules, toPayload, prefill }: { id: string; 
   const onInput = useCallback((event: React.FormEvent<HTMLFormElement>) => {
     const next = read();
     setValues(next);
-    try {
-      const draft = { ...next };
-      delete draft.website;
-      sessionStorage.setItem(key, JSON.stringify(draft));
-    } catch {
-      // Storage is full or blocked.
-    }
+    const draft = { ...next };
+    delete draft.website;
+    store(key, draft);
     const name = (event.target as HTMLInputElement).name;
+    if (name === "email") setTypo("");
     setErrors((current) => (current[name] ? { ...current, [name]: check(name, next[name] ?? "", true) } : current));
   }, [check, key, read]);
 
@@ -95,7 +118,20 @@ export function useContactForm({ id, rules, toPayload, prefill }: { id: string; 
     if (!name || !rules[name]) return;
     const message = check(name, value, false);
     setErrors((current) => (current[name] === message ? current : { ...current, [name]: message }));
+    // A moment later, so the page doesn't move under a finger that's already on its way to the button.
+    if (name === "email" && !message) setTimeout(() => {
+      const field = form.current?.elements.namedItem("email");
+      if (field instanceof HTMLInputElement && field !== document.activeElement) setTypo(emailTypo(clean("email", field.value)));
+    }, 300);
   }, [check, rules]);
+
+  const fixTypo = useCallback(() => {
+    const field = form.current?.elements.namedItem("email");
+    if (!(field instanceof HTMLInputElement)) return;
+    field.value = typo;
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+    field.focus();
+  }, [typo]);
 
   const focusField = useCallback((name: string) => {
     const field = form.current?.elements.namedItem(name);
@@ -148,13 +184,10 @@ export function useContactForm({ id, rules, toPayload, prefill }: { id: string; 
     }
     setValues(cleaned);
     sentAs.current = cleaned.email ?? "";
-    try {
-      sessionStorage.removeItem(key);
-    } catch {
-      // Nothing to clear.
-    }
+    store(key, null);
+    store(sentKey, cleaned);
     setStatus("sent");
-  }, [check, focusField, key, read, rules, toPayload]);
+  }, [check, focusField, key, read, rules, sentKey, toPayload]);
 
   /** Back to the form after sending, with everything still filled in and the email ready to fix. */
   const fixEmail = useCallback(() => {
@@ -168,5 +201,20 @@ export function useContactForm({ id, rules, toPayload, prefill }: { id: string; 
     });
   }, []);
 
-  return { form, ready, values, errors, status, problem, fixEmail, handlers: { onInput, onBlur, onSubmit } };
+  /** An empty form again, for a second question or another school. */
+  const startOver = useCallback(() => {
+    store(sentKey, null);
+    form.current?.reset();
+    sentAs.current = "";
+    visit.current = newVisit();
+    setValues({});
+    setStatus("idle");
+    requestAnimationFrame(() => {
+      window.scrollTo(0, 0);
+      const first = form.current?.querySelector<HTMLElement>("input, textarea");
+      first?.focus({ preventScroll: true });
+    });
+  }, [sentKey]);
+
+  return { form, ready, values, errors, status, problem, typo, fixTypo, fixEmail, startOver, handlers: { onInput, onBlur, onSubmit } };
 }

@@ -37,6 +37,8 @@ export type ContactScreenProps = {
   /** What goes under the confirmation, beside "What you sent". */
   sentExtra?: React.ReactNode;
   after?: React.ReactNode;
+  /** The button that brings back an empty form. */
+  again: string;
   /** Orbit lines to fill the colour panel when there's nothing to say in it. Desktop only. */
   art?: boolean;
   /** Facts beside the form on desktop and under it on phones. */
@@ -47,7 +49,7 @@ function mailto({ subject, body }: { subject: string; body: string }) {
   return `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replaceAll("\n", "\r\n"))}`;
 }
 
-function FieldRow({ field, error, length }: { field: Field; error: string; length: number }) {
+function FieldRow({ field, error, length, typo, onFixTypo }: { field: Field; error: string; length: number; typo: string; onFixTypo: () => void }) {
   const { name, label, hint, optional, max, kind = "text" } = field;
   const describedBy = [hint ? `${name}-hint` : "", `${name}-error`].filter(Boolean).join(" ");
   const shared = { id: name, name, maxLength: max, "aria-describedby": describedBy, "aria-invalid": error ? true : undefined, "aria-required": optional ? undefined : true } as const;
@@ -88,6 +90,7 @@ function FieldRow({ field, error, length }: { field: Field; error: string; lengt
       {kind === "text" || kind === "email" ? (
         <input className="in" type={kind} autoComplete={field.autoComplete} {...(kind === "email" ? { inputMode: "email" as const, autoCapitalize: "none", spellCheck: false } : {})} {...shared} />
       ) : null}
+      {kind === "email" ? <p className="typo" role="status">{typo ? <button type="button" onClick={onFixTypo}>Did you mean <b>{typo}</b>?</button> : null}</p> : null}
       {kind === "area" && length > max - 200 ? <p className="count" role="status">{max - length === 0 ? "That’s the most this box can hold." : `${max - length} characters left`}</p> : null}
     </div>
   );
@@ -96,11 +99,12 @@ function FieldRow({ field, error, length }: { field: Field; error: string; lengt
 /** The one screen behind Request a talk, Start a chapter, Ask a student and Feedback. */
 export function ContactScreen(props: ContactScreenProps) {
   const { id, fields, rules, toPayload, prefill, ownEmail } = props;
-  const { form, ready, values, errors, status, problem, fixEmail, handlers } = useContactForm({ id, rules, toPayload, prefill });
+  const { form, ready, values, errors, status, problem, typo, fixTypo, fixEmail, startOver, handlers } = useContactForm({ id, rules, toPayload, prefill });
   const sent = status === "sent";
   const sending = status === "sending";
   const heading = useRef<HTMLHeadingElement>(null);
   const failure = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
   const href = useMemo(() => {
     if (!ownEmail) return "";
     const trimmed = Object.fromEntries(Object.entries(values).map(([name, value]) => [name, value.trim()]));
@@ -113,7 +117,10 @@ export function ContactScreen(props: ContactScreenProps) {
     heading.current?.focus({ preventScroll: true });
   }, [sent]);
   useEffect(() => {
-    if (status === "failed") failure.current?.focus();
+    if (status !== "failed") return;
+    failure.current?.focus({ preventScroll: true });
+    // The message sits right above the button, so showing the button shows both.
+    button.current?.scrollIntoView({ block: "nearest" });
   }, [status]);
 
   const labelFor = (value: string, field: Field) => field.options?.find((option) => option.value === value)?.label ?? value;
@@ -130,7 +137,7 @@ export function ContactScreen(props: ContactScreenProps) {
 
       <div className="body">
         <form ref={form} noValidate hidden={sent} onInput={handlers.onInput} onBlur={handlers.onBlur} onSubmit={handlers.onSubmit} aria-busy={sending}>
-          {fields.map((field) => <FieldRow key={field.name} field={field} error={errors[field.name] ?? ""} length={values[field.name]?.length ?? 0} />)}
+          {fields.map((field) => <FieldRow key={field.name} field={field} error={errors[field.name] ?? ""} length={values[field.name]?.length ?? 0} typo={typo} onFixTypo={fixTypo} />)}
           <p className="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label></p>
           {status === "failed" ? (
             <div className="fail" ref={failure} tabIndex={-1} role="alert">
@@ -142,11 +149,10 @@ export function ContactScreen(props: ContactScreenProps) {
             </div>
           ) : null}
           {/* Nothing can be sent until the script is ready, so a very early tap can't reload the page and lose what's typed. */}
-          <button className="btn send" type="submit" disabled={!ready} aria-disabled={sending || undefined}>
+          <button ref={button} className="btn send" type="submit" disabled={!ready} aria-disabled={sending || undefined}>
             {sending ? <><span className="spin" aria-hidden="true" />Sending</> : props.send}
           </button>
           <noscript><p className="own">This form needs JavaScript. Write to {CONTACT_EMAIL} instead.</p></noscript>
-          {href ? <p className="own">Rather use your own email? Write to <a className="link" href={href}>{CONTACT_EMAIL}</a>.</p> : null}
           {props.note ? (
             <div className="to">
               <Image src="/leadership/niels-restrepo.webp" alt="" width={112} height={140} />
@@ -166,7 +172,10 @@ export function ContactScreen(props: ContactScreenProps) {
                 ))}
               </dl>
             </section>
-            {props.after ? <div className="after">{props.after}</div> : null}
+            <div className="after">
+              {props.after}
+              <button type="button" className="btn-2" onClick={startOver}>{props.again}</button>
+            </div>
           </div>
         ) : null}
       </div>

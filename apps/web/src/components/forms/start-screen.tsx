@@ -8,7 +8,7 @@ const fields: readonly Field[] = [
   { name: "name", label: "Your name", autoComplete: "name", max: 120 },
   { name: "email", label: "College email", kind: "email", autoComplete: "email", max: 180 },
   { name: "school", label: "Your college", autoComplete: "organization", max: 200 },
-  { name: "note", label: "Anything you want to tell us or ask?", kind: "area", optional: true, max: 2000 },
+  { name: "note", label: "Anything else?", kind: "area", optional: true, max: 2000 },
 ];
 const rules = {
   name: required("Enter your name."),
@@ -35,7 +35,8 @@ export function StartScreen({ children }: { children: React.ReactNode }) {
       note="Niels started Future of STEM at Clemson. This goes straight to him."
       sentTitle="Sent to Niels"
       sentIntro={(values) => <>Thanks. He’ll write back to <b>{values.email}</b>. If you don’t see it, check your spam folder.</>}
-      after={<p>While you wait, see <Link className="link" href="/schools/umass-lowell">how the UMass Lowell chapter is starting</Link>.</p>}
+      after={<p>While you wait, see the <Link className="link" href="/schools/umass-lowell">UMass Lowell chapter</Link>. It starts in spring 2027.</p>}
+      again="Send another message"
     >
       {children}
     </ContactScreen>

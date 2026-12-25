@@ -9,7 +9,7 @@ export const metadata = metadataFor("/chapters/new");
 
 export default function StartChapterPage() {
   return (
-    <SitePage className="screen-light">
+    <SitePage cta="quiet" className="screen-light">
       <StartScreen>
         <h2>What a chapter does</h2>
         <p>College STEM students visit high schools near campus and talk about picking a major and getting ready for college. It’s free for the schools.</p>

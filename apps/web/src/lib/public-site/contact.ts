@@ -23,7 +23,7 @@ export const contactPayloadSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("chapter"), ...from, school: text(200).min(1), note: optional(2000), ...shared }).strict(),
   z.object({ kind: z.literal("question"), email: from.email, question: text(4000).min(1), major: optional(120), ...shared }).strict(),
   // `visit` tells two students who wrote the same thing apart from one student who pressed Send twice.
-  z.object({ kind: z.literal("feedback"), rating: z.number().int().min(1).max(5), feedback: optional(4000), visit: optional(64), ...shared }).strict(),
+  z.object({ kind: z.literal("feedback"), rating: z.number().int().min(1).max(5), feedback: optional(4000), school: optional(200), visit: optional(64), ...shared }).strict(),
 ]);
 export type ContactPayload = z.infer<typeof contactPayloadSchema>;
 
@@ -42,7 +42,7 @@ export function buildReadyReply(payload: ContactPayload) {
     body: [
       `Hi ${greeting(payload.name)},`,
       "",
-      `Thanks for asking us to visit ${schoolOnly(payload.school)}. Three quick questions so we can set it up:`,
+      `Thanks for asking us to visit ${schoolOnly(payload.school)}. Three quick questions so we can set it up${payload.note ? ". Skip any you’ve already answered" : ""}:`,
       "",
       "1. Which days and class times could work? We need about 45 minutes.",
       "2. About how many students?",
@@ -69,16 +69,16 @@ function subjectFor(payload: ContactPayload) {
     case "talk": return `Talk request: ${payload.school}`;
     case "chapter": return `Start a chapter: ${payload.school}`;
     case "question": return `Question: ${shorten(oneLine(payload.question), 60)}`;
-    case "feedback": return `Talk feedback: ${usefulness(payload.rating).toLowerCase()} useful`;
+    case "feedback": return `Talk feedback: ${usefulness(payload.rating).toLowerCase()} useful${payload.school ? `, ${payload.school}` : ""}`;
   }
 }
 
 function rowsFor(payload: ContactPayload): [label: string, value: string][] {
   switch (payload.kind) {
-    case "talk": return [["Name", payload.name], ["Email", payload.email], ["School and town", payload.school], ["Anything else", payload.note || "Left blank"]];
+    case "talk": return [["Name", payload.name], ["Email", payload.email], ["School", payload.school], ["Anything else", payload.note || "Left blank"]];
     case "chapter": return [["Name", payload.name], ["Email", payload.email], ["College", payload.school], ["Message", payload.note || "Left blank"]];
     case "question": return [["Question", payload.question], ["Major", payload.major || "Not picked"], ["Email", payload.email]];
-    case "feedback": return [["Useful?", `${usefulness(payload.rating)} (${payload.rating} out of 5)`], ["What they wrote", payload.feedback || "Left blank"]];
+    case "feedback": return [["Useful?", `${usefulness(payload.rating)} (${payload.rating} out of 5)`], ["What they wrote", payload.feedback || "Left blank"], ["High school", payload.school || "Left blank"]];
   }
 }
 

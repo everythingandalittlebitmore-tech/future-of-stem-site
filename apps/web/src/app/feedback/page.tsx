@@ -6,5 +6,5 @@ import "@/styles/screen.css";
 export const metadata = metadataFor("/feedback");
 
 export default function FeedbackPage() {
-  return <SitePage className="screen-light p-feedback"><FeedbackScreen /></SitePage>;
+  return <SitePage cta="quiet" className="screen-light p-feedback"><FeedbackScreen /></SitePage>;
 }

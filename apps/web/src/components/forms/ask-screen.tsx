@@ -14,7 +14,7 @@ const ownEmail = ({ question }: Values) => ({ subject: "A question for a Clemson
 
 export function AskScreen({ majors, children }: { majors: readonly { value: string; label: string }[]; children: React.ReactNode }) {
   const fields = useMemo<readonly Field[]>(() => [
-    { name: "question", label: "Your question", kind: "area", rows: 6, hint: "The more specific, the better the answer. Leave out anything private, like your address or your grades with your name.", max: 4000 },
+    { name: "question", label: "Your question", kind: "area", rows: 7, hint: "The more specific, the better. Leave out anything private.", max: 4000 },
     { name: "major", label: "Which major is it about?", kind: "select", optional: true, options: majors, max: 120 },
     { name: "email", label: "Email for the answer", kind: "email", autoComplete: "email", max: 180 },
   ], [majors]);
@@ -37,6 +37,7 @@ export function AskScreen({ majors, children }: { majors: readonly { value: stri
       sentTitle="Got it"
       sentIntro={(values) => <>We’ll answer at <b>{values.email}</b>. If you don’t see it, check your spam folder.</>}
       after={<p>While you wait, look through <Link className="link" href="/majors">55 STEM majors</Link>.</p>}
+      again="Ask another question"
     >
       {children}
     </ContactScreen>
