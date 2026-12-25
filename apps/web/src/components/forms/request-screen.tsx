@@ -15,7 +15,7 @@ const rules = {
   email: emailRule("Enter the email we should write back to."),
   school: required("Enter your school and town."),
 };
-const toPayload = (values: Values) => ({ kind: "presentation_request", name: values.name, replyEmail: values.email, schoolName: values.school, visitNotes: values.note });
+const toPayload = (values: Values) => ({ kind: "talk", name: values.name, email: values.email, school: values.school, note: values.note });
 const ownEmail = ({ name, school, note }: Values) => ({
   subject: `Talk request${school ? `: ${school}` : ""}`,
   body: ["Hi Niels,", `Could Future of STEM visit ${school || "my school"}?`, note, name].filter(Boolean).join("\n\n"),

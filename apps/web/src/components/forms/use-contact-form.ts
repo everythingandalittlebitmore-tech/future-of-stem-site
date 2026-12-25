@@ -24,7 +24,7 @@ const clean = (name: string, value: string) => {
  * One behaviour for every form on the site: keeps a draft in this browser tab, checks a field when the
  * person leaves it, takes them to the first mistake, sends once, and never says "sent" unless it was.
  */
-export function useContactForm({ id, rules, toPayload }: { id: string; rules: Record<string, Rule>; toPayload: (values: Values) => Record<string, unknown> }) {
+export function useContactForm({ id, rules, toPayload, prefill }: { id: string; rules: Record<string, Rule>; toPayload: (values: Values, visit: string) => Record<string, unknown>; prefill?: (query: URLSearchParams) => Values }) {
   const form = useRef<HTMLFormElement>(null);
   const [ready, setReady] = useState(false);
   const [values, setValues] = useState<Values>({});
@@ -33,6 +33,7 @@ export function useContactForm({ id, rules, toPayload }: { id: string; rules: Re
   const [problem, setProblem] = useState("");
   const sending = useRef(false);
   const sentAs = useRef("");
+  const visit = useRef("");
   const key = `fos-draft-${id}`;
 
   const read = useCallback((): Values => {
@@ -55,15 +56,17 @@ export function useContactForm({ id, rules, toPayload }: { id: string; rules: Re
       // Private windows can refuse storage. The form works without it.
     }
     const typed = read();
-    for (const [name, value] of Object.entries(draft)) {
+    // What a link asked for wins over an old draft, for example the major on "Ask about this major".
+    for (const [name, value] of Object.entries({ ...draft, ...prefill?.(new URLSearchParams(window.location.search)) })) {
       if (typed[name] || !value) continue;
       const field = node.elements.namedItem(name);
       if (field instanceof RadioNodeList) field.value = value;
       else if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement || field instanceof HTMLSelectElement) field.value = value;
     }
+    visit.current = crypto.randomUUID?.() ?? String(Math.random()).slice(2);
     setValues(read());
     setReady(true);
-  }, [key, read]);
+  }, [key, prefill, read]);
 
   const check = useCallback((name: string, raw: string, force: boolean) => {
     const rule = rules[name];
@@ -77,7 +80,8 @@ export function useContactForm({ id, rules, toPayload }: { id: string; rules: Re
     const next = read();
     setValues(next);
     try {
-      const { website: _trap, ...draft } = next;
+      const draft = { ...next };
+      delete draft.website;
       sessionStorage.setItem(key, JSON.stringify(draft));
     } catch {
       // Storage is full or blocked.
@@ -125,7 +129,7 @@ export function useContactForm({ id, rules, toPayload }: { id: string; rules: Re
         headers: { "Content-Type": "application/json" },
         signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
         body: JSON.stringify({
-          ...toPayload(cleaned),
+          ...toPayload(cleaned, visit.current),
           website: raw.website ?? "",
           sourcePath: window.location.pathname,
           ...(sentAs.current ? { corrects: sentAs.current } : {}),

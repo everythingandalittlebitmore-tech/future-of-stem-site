@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { mountSemesterSetup } from "./controller";
 import { semesterSetupMarkup } from "./markup";
-import "./semester-setup.css";
 
 export function SemesterSetupApp({ schoolId, tool }: { schoolId?: string; tool?: string }) {
   const root = useRef<HTMLDivElement>(null);

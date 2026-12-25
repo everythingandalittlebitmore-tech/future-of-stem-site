@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { ContactScreen, type Field } from "@/components/forms/contact-screen";
 import { required, type Values } from "@/components/forms/use-contact-form";
-import { feedbackChoices } from "@/lib/public-site/feedback-choices";
+import { feedbackChoices } from "@/lib/public-site/contact";
 
 const fields: readonly Field[] = [
   { name: "rating", label: "Was it useful?", kind: "choice", options: feedbackChoices, max: 1 },
   { name: "feedback", label: "What should we keep, change or add?", kind: "area", rows: 5, optional: true, max: 4000 },
 ];
 const rules = { rating: required("Pick one.") };
-const toPayload = (values: Values) => ({ kind: "review", rating: Number(values.rating), feedback: values.feedback, submissionToken: crypto.randomUUID() });
+const toPayload = (values: Values, visit: string) => ({ kind: "feedback", rating: Number(values.rating), feedback: values.feedback, visit });
 
 export function FeedbackScreen() {
   return (

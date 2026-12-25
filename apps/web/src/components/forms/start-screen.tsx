@@ -15,7 +15,7 @@ const rules = {
   email: emailRule("Enter the email we should write back to."),
   school: required("Enter your college."),
 };
-const toPayload = (values: Values) => ({ kind: "school_request", name: values.name, replyEmail: values.email, schoolName: values.school, schoolRequestNote: values.note });
+const toPayload = (values: Values) => ({ kind: "chapter", name: values.name, email: values.email, school: values.school, note: values.note });
 const ownEmail = ({ name, school, note }: Values) => ({
   subject: `Starting a chapter${school ? ` at ${school}` : ""}`,
   body: ["Hi Niels,", `I’d like to start a Future of STEM chapter at ${school || "my college"}.`, note, name].filter(Boolean).join("\n\n"),

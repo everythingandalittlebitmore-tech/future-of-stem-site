@@ -1,7 +1,45 @@
 # Future of STEM website
 
-The application is in `apps/web` and uses Node.js 24. Install locked dependencies with `npm ci`, then run `npm run dev` from that directory.
+The site for [futureofstem.site](https://futureofstem.site). It's a Next.js app in `apps/web` and needs Node 24.
 
-Run `npm run release:test` in `apps/web` for lint, types, unit tests, browser tests, and production checks. Browser verification uses configured test browsers. Configure deployment secrets in the hosting project rather than placing them in source.
+```sh
+cd apps/web
+npm ci
+npm run dev
+```
 
-This repository is the successor to the original Future of STEM website repository. Production deployment uses the existing domain and hosting project.
+## Where things are
+
+| To change | Look in |
+| --- | --- |
+| Chapters, people, join links, who gets form emails | `src/lib/public-site/chapters.ts` |
+| Words on a chapter page | `src/lib/public-site/chapter-pages.ts` |
+| Tab titles and search descriptions | `src/lib/site.ts` |
+| Majors | `src/content/all-majors.ts` and `src/content/school-major-directory.ts` |
+| Classes on the Class help page | `src/content/class-help.ts` |
+| What the form emails say | `src/lib/public-site/contact.ts` |
+| Colours, type, buttons, form fields | `src/app/globals.css` (rules in `DESIGN.md`) |
+| Old addresses that redirect | `next.config.ts` |
+
+## Settings
+
+Set these in Vercel under **Settings > Environment Variables**. Never put them in the code.
+
+| Name | What it's for |
+| --- | --- |
+| `RESEND_API_KEY` | Needed. Lets the forms send email. |
+| `FOS_FROM_EMAIL` | Needed before launch. The sender, such as `Future of STEM <hello@futureofstem.site>`, once the domain is verified in Resend. Without it, mail comes from Resend's test sender, which only reaches the address the Resend account was opened with. |
+| `FOS_SHEET_URL` | Optional. Also saves requests to a Google Sheet. See `docs/google-sheet-backup.md`. |
+
+`/api/contact` shows `"available": true` once the key is in place. Opening it never sends anything.
+
+## Checks
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run e2e
+```
+
+The Grade Planner and Registration Planner are saved, working, on the `archive/planners` branch.

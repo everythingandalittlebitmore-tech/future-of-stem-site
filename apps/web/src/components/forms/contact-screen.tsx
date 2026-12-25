@@ -25,7 +25,9 @@ export type ContactScreenProps = {
   fields: readonly Field[];
   rules: Record<string, Rule>;
   send: string;
-  toPayload: (values: Values) => Record<string, unknown>;
+  toPayload: (values: Values, visit: string) => Record<string, unknown>;
+  /** Values taken from the link that opened the page. */
+  prefill?: (query: URLSearchParams) => Values;
   /** The message someone would send from their own email instead. Leave out where that makes no sense. */
   ownEmail?: (values: Values) => { subject: string; body: string };
   /** The line beside Niels's photo. */
@@ -93,8 +95,8 @@ function FieldRow({ field, error, length }: { field: Field; error: string; lengt
 
 /** The one screen behind Request a talk, Start a chapter, Ask a student and Feedback. */
 export function ContactScreen(props: ContactScreenProps) {
-  const { id, fields, rules, toPayload, ownEmail } = props;
-  const { form, ready, values, errors, status, problem, fixEmail, handlers } = useContactForm({ id, rules, toPayload });
+  const { id, fields, rules, toPayload, prefill, ownEmail } = props;
+  const { form, ready, values, errors, status, problem, fixEmail, handlers } = useContactForm({ id, rules, toPayload, prefill });
   const sent = status === "sent";
   const sending = status === "sending";
   const heading = useRef<HTMLHeadingElement>(null);

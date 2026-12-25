@@ -9,7 +9,7 @@ import "@/styles/screen.css";
 export const metadata = metadataFor("/ask");
 
 const majors = schoolMajorDirectoryBySchool.clemson
-  .map((major) => ({ value: major.id, label: major.officialName }))
+  .map((major) => ({ value: major.officialName, label: major.officialName }))
   .sort((a, b) => a.label.localeCompare(b.label));
 
 export default function AskPage() {

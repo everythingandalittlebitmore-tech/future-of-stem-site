@@ -15,6 +15,11 @@ Plan and mockups: approved by Niels on 24 December 2026. Work in `apps/web`. Nee
 - **Planners** are saved, working, on the `archive/planners` branch (the site as it was at `5979fc6`).
 - **New chapters:** MCPHS Boston, UMass Lowell and CU Boulder are all shown as starting in spring 2027.
 - **MCPHS photo** shows Boston from above, because no credit-free photo of the building was found.
+- **Form code is one small file per job.** `src/lib/public-site/contact.ts` says what each form sends and writes the email, `src/app/api/contact/route.ts` sends it. The Gmail sender and the per-major answer list are gone because everything goes to Niels.
+- **Class numbers were corrected** against Clemson's own curriculum sheets. The old page had Dynamics as ME 2050 (that's Statics; Dynamics is ME 2060), mass and energy balances as CHE 2200 (it's CHE 2110) and biomaterials as BIOE 3700 (it's BIOE 3020). Links that opened a search page now open the course itself.
+- **Semester Setup starts on the coming term** instead of always Fall 2026. Penn State is gone. MCPHS and CU Boulder students use "Other".
+- **Tab icon** is now made from the logo. It was the default Vercel triangle.
+- **Removed for good from this branch:** Tailwind, the old component library, the old Semester Command Center, the unused database files, and photos that needed a credit. All of it is on `archive/planners`.
 
 ## Done
 
@@ -22,12 +27,14 @@ Plan and mockups: approved by Niels on 24 December 2026. Work in `apps/web`. Nee
 - [x] Request a talk, Start a chapter, Ask a student, Feedback
 - [x] Home
 - [x] Chapter pages
+- [x] Majors and each major
+- [x] Tools, Semester Setup, Class help
+- [x] Privacy, Page not found, error page, share picture, tab icon
+- [x] Old code removed, unit tests and docs updated
 
 ## Next
 
-- [ ] Majors and each major
-- [ ] Tools, Semester Setup, Class help
-- [ ] Privacy, Page not found, share picture
-- [ ] Remove code the new pages replaced, update tests and docs
-- [ ] Full check at five widths, keyboard, screen reader, slow connection, Safari's engine
+- [ ] Browser tests: forms, menu, search, keyboard, accessibility
+- [ ] Full check at five widths, slow connection, Safari's engine, page weight
 - [ ] Push, preview link, before and after pictures
+- [ ] After Niels adds the email key: ask him, then send one test to nielsr@clemson.edu

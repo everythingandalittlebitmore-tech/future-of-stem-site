@@ -1,13 +1,10 @@
 import type { MetadataRoute } from "next";
-import { absoluteUrl, siteRouteDefinitions } from "@/lib/site";
+import { getMajorDirectoryHref, schoolMajorDirectory } from "@/content/school-major-directory";
+import { absoluteUrl, publicPages } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return siteRouteDefinitions
-    .filter((route) => route.indexable && route.sitemap)
-    .map((route) => ({
-      url: absoluteUrl(route.canonicalPath),
-      ...("reviewedAt" in route && route.reviewedAt ? { lastModified: new Date(route.reviewedAt) } : {}),
-      changeFrequency: route.path === "/" ? "weekly" as const : "monthly" as const,
-      priority: route.path === "/" ? 1 : route.path === "/request" ? 0.9 : 0.7,
-    }));
+  return [
+    ...publicPages.map((page) => ({ url: absoluteUrl(page.path) })),
+    ...schoolMajorDirectory.map((major) => ({ url: absoluteUrl(getMajorDirectoryHref(major)), lastModified: new Date(major.checkedAt) })),
+  ];
 }

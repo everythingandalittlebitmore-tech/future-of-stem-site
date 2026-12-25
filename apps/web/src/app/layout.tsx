@@ -17,10 +17,7 @@ const instrument = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  ...metadataFor("/"),
-  icons: { icon: "/favicon.ico" },
-};
+export const metadata: Metadata = metadataFor("/");
 
 export const viewport: Viewport = {
   width: "device-width",
