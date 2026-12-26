@@ -14,7 +14,7 @@ export function CompareTable({ majors, school }: { majors: readonly MajorListing
     { label: "Pay, ages 35 to 45", big: true, cell: (major) => major.numbers?.mid },
     { label: "Unemployed", cell: (major) => major.numbers?.unemployed },
     { label: "Got a graduate degree", cell: (major) => major.numbers?.graduateDegree },
-    ...(grouped ? [{ label: "Who the numbers count", cell: (major: MajorListing) => (major.numbers ? major.numbers.group?.replace(/^./, (letter) => letter.toUpperCase()) ?? "People with this major" : null) }] : []),
+    ...(grouped ? [{ label: "Who the numbers count", cell: (major: MajorListing) => (major.numbers ? major.numbers.group ? `A wider group: ${major.numbers.group}` : "People with this major" : null) }] : []),
     { label: majors[0].jobs.title, cell: (major) => <ul>{major.jobs.list.map((job) => <li key={job.title}>{job.title}{job.needs ? <span className="needs"> + {job.needs}</span> : null}</li>)}</ul> },
   ];
   return (
