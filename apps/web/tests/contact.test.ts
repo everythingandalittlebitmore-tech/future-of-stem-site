@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildEmail, contactPayloadSchema, type ContactPayload } from "@/lib/public-site/contact";
+import { emailRule } from "@/components/forms/use-contact-form";
+import { tidyEmail } from "@/lib/public-site/email";
 
 vi.mock("next/server", async (original) => ({ ...(await original<typeof import("next/server")>()), after: (run: () => void) => run() }));
 
@@ -21,7 +23,7 @@ describe("the emails Niels gets", () => {
       expect(email.text).toContain(part);
       expect(email.html).toContain(part);
     }
-    expect(email.text).toContain("visit Example High School. Three quick questions");
+    expect(email.text).toContain("visit Example High School. Four quick questions");
     expect(email.text).toContain("Hi Ms. Test,");
     expect(buildEmail(parse({ ...talk, name: "Dana Rivera" })).text).toContain("Hi Dana,");
   });
@@ -39,6 +41,33 @@ describe("the emails Niels gets", () => {
     expect(buildEmail(parse({ ...talk, college: "none" })).text).toContain("Closest college: None of these");
     expect(buildEmail(parse(talk)).text).toContain("Closest college: Not picked");
     expect(contactPayloadSchema.safeParse({ ...talk, college: "penn-state" }).success).toBe(false);
+  });
+
+  it("doesn't promise a visit to a school that may be too far away", () => {
+    const far = buildEmail(parse({ ...talk, college: "none" })).text;
+    expect(far).toContain("How far are you from the closest one?");
+    expect(far).not.toMatch(/Which days|set it up/);
+    const near = buildEmail(parse({ ...talk, college: "clemson" })).text;
+    expect(near).toContain("Three quick questions");
+    expect(near).not.toContain("Which are you closest to");
+    expect(buildEmail(parse(talk)).text).toContain("1. Which are you closest to: Clemson, MCPHS, UMass Lowell or CU Boulder?");
+  });
+
+  it("uses one email rule on the page and the server, and tidies what pasting adds", () => {
+    const tidied = ["dana@school.org)", "(dana@school.org)", "dana@school.org/", "<dana@school.org>", "Dana Rivera <dana@school.org>", " dana@school.org ", "mailto:dana@school.org", "dana@school.org.", "dana@school.org,", "“dana@school.org”"];
+    for (const typed of tidied) expect(tidyEmail(typed), typed).toBe("dana@school.org");
+    const good = ["dana@school.org", "d.r+talks@k12.sc.us", "o'brien@school.org", "DANA@School.ORG", "dana_r@my-school.co.uk", "1234@school.edu", "d@x.io", "-dana@school.org"];
+    const bad = ["dana", "dana@school", "dana@@school.org", "dana..r@school.org", ".dana@school.org", "dana.@school.org", "josé@school.org", "dana@school..org", "dana@school_one.org", "dana@-school.org", "dana@school.o", "a@b@c.org"];
+    for (const email of [...good, ...bad]) {
+      const ok = good.includes(email);
+      expect(emailRule("empty")(tidyEmail(email)) === "", email).toBe(ok);
+      expect(contactPayloadSchema.safeParse({ ...talk, email }).success, email).toBe(ok);
+    }
+  });
+
+  it("drops half of a broken emoji instead of failing", () => {
+    expect(buildEmail(parse({ ...talk, name: "Dana \ud83d" })).text).toContain("Name: Dana");
+    expect(buildEmail(parse({ kind: "question", email: "a@b.org", question: `${"x".repeat(58)}🎉 and more` })).subject.isWellFormed()).toBe(true);
   });
 
   it("names each kind of message in the subject", () => {

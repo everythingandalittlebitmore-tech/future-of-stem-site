@@ -15,7 +15,7 @@ export function CompareTable({ majors, school }: { majors: readonly MajorListing
     { label: "Unemployed", cell: (major) => major.numbers?.unemployed },
     { label: "Got a graduate degree", cell: (major) => major.numbers?.graduateDegree },
     ...(grouped ? [{ label: "Who the numbers count", cell: (major: MajorListing) => (major.numbers ? major.numbers.group?.replace(/^./, (letter) => letter.toUpperCase()) ?? "People with this major" : null) }] : []),
-    { label: majors[0].jobs.title, cell: (major) => <ul>{major.jobs.list.map((job) => <li key={job}>{job}</li>)}</ul> },
+    { label: majors[0].jobs.title, cell: (major) => <ul>{major.jobs.list.map((job) => <li key={job.title}>{job.title}{job.needs ? <span className="needs"> + {job.needs}</span> : null}</li>)}</ul> },
   ];
   return (
     <>
@@ -33,7 +33,7 @@ export function CompareTable({ majors, school }: { majors: readonly MajorListing
         </tbody>
       </table>
       <p className="note">
-        Pay is the middle for people across the U.S. in 2024, from the <a className="link" href={nyFed} target="_blank" rel="noopener">Federal Reserve Bank of New York<span className="sr"> (opens in a new tab)</span></a>.
+        These are national numbers from 2024, not one college’s. Pay is the middle for people with only a bachelor’s degree. Both come from the <a className="link" href={nyFed} target="_blank" rel="noopener">Federal Reserve Bank of New York<span className="sr"> (opens in a new tab)</span></a>.
         {majors[0].jobs.title === "Most common jobs" ? <> Jobs come from <a className="link" href="https://www.census.gov/programs-surveys/acs/microdata/access.html" target="_blank" rel="noopener">U.S. Census survey data<span className="sr"> (opens in a new tab)</span></a>.</> : null}
         {" "}Degrees come from {school.site}.
       </p>

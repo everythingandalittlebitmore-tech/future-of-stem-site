@@ -183,12 +183,14 @@
   content: "";
   position: absolute;
   left: 0;
-  right: 0;
+  right: calc(100% / 3 - 12px); /* ends at the third stop */
   top: 13px;
   border-top: 2px solid var(--ink);
 }
 .fos-semester-setup .steps button {
   position: relative;
+  display: flex;
+  align-items: flex-start;
   min-height: 72px;
   padding: 38px 8px 6px 0;
   border: 0;

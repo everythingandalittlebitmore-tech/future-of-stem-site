@@ -211,3 +211,57 @@ test("the college is sent when it's picked, and isn't needed", async ({ page }) 
   await expect(page.locator(".sent")).toContainText("UMass Lowell");
   expect(sent[1]).toMatchObject({ kind: "talk", college: "umass-lowell" });
 });
+
+test("only promises a visit to a school we can reach, and spring 2027 for new chapters", async ({ page }) => {
+  await answer(page, () => ok);
+  const say = page.locator(".say");
+  for (const [college, has, hasnt] of [["None of these", "You may be too far for us to visit", "pick a day"], ["MCPHS", "pick a day from spring 2027 on", "too far"], ["Clemson University", "to pick a day. Nothing is booked yet", "2027"]]) {
+    await page.goto("/request");
+    await fill(page, forms.request.fill);
+    await page.getByRole("radio", { name: college }).check();
+    await page.getByRole("button", { name: "Send request" }).click();
+    await expect(page.getByRole("heading", { name: "Request sent" })).toBeVisible();
+    await expect(say, college).toContainText(has);
+    await expect(say, college).not.toContainText(hasnt);
+  }
+});
+
+for (const { path, send, fill: values } of [forms.request, forms.start, forms.ask]) {
+  test(`${path}: a bad email is pointed out, and pasted extras are tidied`, async ({ page }) => {
+    const sent = await answer(page, () => ok);
+    await page.goto(path);
+    await fill(page, values);
+    const email = page.locator("[name=email]");
+    for (const bad of ["dana..r@school.org", "josé@school.org", "dana@school_one.org"]) {
+      await email.fill(bad);
+      // Straight from typing to Send, like a thumb: the button mustn't move away.
+      await page.getByRole("button", { name: send }).scrollIntoViewIfNeeded();
+      const button = (await page.getByRole("button", { name: send }).boundingBox())!;
+      await page.mouse.click(button.x + button.width / 2, button.y + button.height / 2);
+      await expect(email, bad).toBeFocused();
+      await expect(page.locator("#email-error")).toHaveText("Check that email. It should look like name@school.org.");
+    }
+    expect(sent).toHaveLength(0);
+    await email.fill("Dana Rivera <dana@school.org>)");
+    await page.getByRole("button", { name: send }).click();
+    await expect(page.locator(".say")).toContainText("dana@school.org");
+    expect(sent[0].email).toBe("dana@school.org");
+  });
+}
+
+test("the first tap on an answer counts, even right after an error", async ({ page, hasTouch }) => {
+  await answer(page, () => ok);
+  for (const choice of ["Very", "Mostly", "A bit", "Not at all"]) {
+    await page.goto("/feedback");
+    await page.evaluate(() => sessionStorage.clear());
+    await page.reload();
+    await page.getByRole("button", { name: "Send feedback" }).click();
+    await expect(page.getByText("Pick one.")).toBeVisible();
+    const box = (await page.locator(".choices label", { hasText: choice }).first().boundingBox())!;
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    if (hasTouch) await page.touchscreen.tap(x, y);
+    else await page.mouse.click(x, y);
+    await expect(page.getByRole("radio", { name: choice }), choice).toBeChecked();
+    await expect(page.getByText("Pick one.")).toBeHidden();
+  }
+});

@@ -7,7 +7,7 @@ import { emailRule, required, type Values } from "@/components/forms/use-contact
 
 const rules = {
   question: required("Write your question."),
-  email: emailRule("Enter the email we should answer."),
+  email: emailRule("Enter the email we should write back to."),
 };
 const toPayload = (values: Values) => ({ kind: "question", question: values.question, major: values.major, email: values.email });
 const ownEmail = ({ question }: Values) => ({ subject: "A question for a Clemson student", body: question ? `Hi,\n\n${question}` : "Hi,\n\n" });

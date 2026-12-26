@@ -496,6 +496,12 @@
   padding: 5px 0;
   line-height: 1.35;
 }
+.p-major .needs,
+.p-majors .needs {
+  color: var(--ink-2);
+  font-size: 15px;
+  white-space: nowrap;
+}
 .p-major .cells ul {
   margin-top: 3px;
 }

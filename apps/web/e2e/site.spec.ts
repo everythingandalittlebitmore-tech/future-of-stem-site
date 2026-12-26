@@ -168,3 +168,23 @@ test("downloads are real files", async ({ request }) => {
     expect((await request.get(`/tools/download/${file}`, { maxRedirects: 0 })).headers().location, file).toContain("/tools");
   }
 });
+
+test("national numbers are labeled, and jobs that need more school say so", async ({ page }) => {
+  await page.goto("/majors/clemson/biological-sciences");
+  const glance = page.locator(".cells");
+  await expect(glance).toContainText("Physician (opens in a new tab) + more school");
+  await expect(glance).toContainText("with only a bachelor’s degree");
+  await expect(glance).toContainText("Numbers for the whole U.S. in 2024, not just Clemson.");
+  await page.goto("/majors/mcphs?q=mars+rovers");
+  await expect(page.locator(".none")).toContainText("at MCPHS");
+});
+
+test("the chapter tiles are labeled, and the footer slogan never outgrows the page title", async ({ page }) => {
+  await page.goto("/schools/mcphs");
+  await expect(page.getByRole("heading", { name: "Other chapters" })).toBeVisible();
+  for (const width of [390, 768, 1024, 1200, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [slogan, title] = await page.evaluate(() => [".ft .sign", "h1"].map((part) => parseFloat(getComputedStyle(document.querySelector(part)!).fontSize)));
+    expect(slogan, String(width)).toBeLessThanOrEqual(title + 6);
+  }
+});

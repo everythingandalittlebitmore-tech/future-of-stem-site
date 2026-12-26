@@ -312,6 +312,10 @@
 .p-chapter .others {
   display: grid;
 }
+.p-chapter .others h2 {
+  padding: 26px var(--edge) 16px;
+  background: var(--cream);
+}
 .p-chapter .others a {
   display: flex;
   align-items: center;
@@ -332,11 +336,19 @@
 @media (min-width: 760px) {
   .p-chapter .others {
     grid-template-columns: repeat(3, 1fr);
+    --side: max(var(--edge), calc((100vw - 1280px) / 2 + var(--edge)));
+  }
+  .p-chapter .others h2 {
+    grid-column: 1 / -1;
+    padding: 32px var(--side) 20px;
   }
   .p-chapter .others a {
     padding: 34px 32px;
   }
-  .p-chapter .others a:first-child {
-    padding-left: max(var(--edge), calc((100vw - 1280px) / 2 + var(--edge)));
+  .p-chapter .others h2 + a {
+    padding-left: var(--side);
+  }
+  .p-chapter .others a:last-child {
+    padding-right: var(--side);
   }
 }

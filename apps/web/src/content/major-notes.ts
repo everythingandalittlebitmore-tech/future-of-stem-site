@@ -14,7 +14,7 @@ export interface MajorNotes {
 export const majorNotes: Record<string, MajorNotes> = {
   agribusiness: {
     know: "Jobs running a farm usually go to people who’ve already worked on one, so get some hands-on time early.",
-    ask: ["Do you care how food gets sold, not just how it’s grown?", "Would you like making calls with numbers when the weather can still wreck the plan?"],
+    ask: ["Do you care how food gets sold, not just how it’s grown?", "Could you make a plan with numbers, knowing the weather might wreck it?"],
   },
   "agricultural-education": {
     know: "It isn’t only for classroom teachers. Plenty of the work is in community programs.",
@@ -29,7 +29,7 @@ export const majorNotes: Record<string, MajorNotes> = {
     ask: ["Are you interested in how animals work, not only in being around them?", "Do you want to be a vet, or work with animals some other way?"],
   },
   "food-science-human-nutrition": {
-    know: "Food jobs and nutrition jobs need different preparation, so the track you choose matters a lot.",
+    know: "Food jobs and nutrition jobs need different classes, so your track matters. Registered dietitians also need a graduate degree.",
     ask: ["Would you like using science on something people do three times a day?", "Are you more interested in food or in health?"],
   },
   "packaging-science": {
@@ -69,7 +69,7 @@ export const majorNotes: Record<string, MajorNotes> = {
     ask: ["Does keeping a lot of people on schedule sound fun or exhausting?", "Would you like working on a job site?"],
   },
   "landscape-architecture": {
-    know: "It’s its own profession, with its own portfolio and license. It isn’t a lighter version of architecture.",
+    know: "This is a separate job from architecture, with its own portfolio and license.",
     ask: ["Do you notice when a park or plaza just works?", "Are you willing to build a portfolio and go for a license?"],
   },
   "automotive-engineering": {
@@ -161,8 +161,8 @@ export const majorNotes: Record<string, MajorNotes> = {
     ask: ["Do you enjoy it when the answer goes against common sense?", "Do you like math enough to use it every day?"],
   },
   "health-science": {
-    know: "Management jobs usually want experience, and epidemiology usually wants a graduate degree.",
-    ask: ["Do you want to help a lot of people at once instead of one at a time?", "Would you be happy in healthcare without treating patients?"],
+    know: "Treating patients usually takes another degree after this one, like physical therapy or nursing.",
+    ask: ["Do you want to help a lot of people at once instead of one at a time?", "Do you want to treat patients, or do the work behind the scenes?"],
   },
   nursing: {
     know: "You can become a registered nurse with this degree and a license. Being a nurse practitioner takes a graduate degree.",
@@ -213,7 +213,7 @@ export const majorNotes: Record<string, MajorNotes> = {
     ask: ["Do you wonder how everyday things get made?", "Would you like working close to manufacturing?"],
   },
   "nutritional-science": {
-    know: "Becoming a dietitian takes extra steps after this, often a graduate degree and a credential.",
+    know: "To become a registered dietitian, you need a graduate degree, training and an exam after this.",
     ask: ["Are you as interested in the chemistry as the food?", "Do you want to be a dietitian or do something else with it?"],
   },
   "public-health": {
@@ -281,11 +281,11 @@ export const majorNotes: Record<string, MajorNotes> = {
     ask: ["What would you do with this degree if you changed your mind about medical school?", "Do you like biology and chemistry enough to take a lot of both?"],
   },
   "radiation-therapy": {
-    know: "Your patients have cancer, and you may see the same person every day for weeks.",
+    know: "You treat people with cancer, often the same person every day for weeks. Most states want a license for this job.",
     ask: ["Could you be steady and kind with very sick people?", "Are you good at being exact?"],
   },
   radiography: {
-    know: "Some people start with X-ray and train in other scans, like CT, later.",
+    know: "Most states want a license or certification before you can work. Some people add other scans, like CT, later.",
     ask: ["Would you like being on your feet and moving patients?", "Do you like learning bones and anatomy?"],
   },
   "aerospace-engineering-sciences": {

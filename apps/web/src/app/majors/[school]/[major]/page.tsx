@@ -79,15 +79,15 @@ export default async function MajorPage({ params }: Props) {
             <div className="cells">
               <section>
                 <h3>{jobs.title}</h3>
-                <ul>{jobs.list.map((job) => <li key={job.title}>{job.href ? <Out href={job.href}>{job.title}</Out> : job.title}</li>)}</ul>
+                <ul>{jobs.list.map((job) => <li key={job.title}>{job.href ? <Out href={job.href}>{job.title}</Out> : job.title}{job.needs ? <span className="needs"> + {job.needs}</span> : null}</li>)}</ul>
                 {jobs.who ? <p className="note">Among people 22 to 35 who studied {jobs.who}. <Out href={jobs.source!}>Source</Out></p> : null}
               </section>
               {numbers ? (
                 <section>
                   <h3>Pay</h3>
                   <p className="big">{numbers.early}</p>
-                  <p className="note">Middle pay across the U.S., ages 22 to 27. By ages 35 to 45 it’s {numbers.mid}. <Out href={numbers.source}>Source</Out></p>
-                  {numbers.group ? <p className="note">Counted for {numbers.group}, the closest group there is.</p> : null}
+                  <p className="note">Middle pay across the U.S. for people 22 to 27 with only a bachelor’s degree. By ages 35 to 45 it’s {numbers.mid}. <Out href={numbers.source}>Source</Out></p>
+                  {numbers.group ? <p className="note">Counted for {numbers.group}, the closest group we found.</p> : null}
                 </section>
               ) : null}
               {numbers ? (
@@ -98,14 +98,14 @@ export default async function MajorPage({ params }: Props) {
                     <div><dt>Job doesn’t need a degree</dt><dd>{numbers.noDegreeNeeded}</dd></div>
                     <div><dt>Got a graduate degree</dt><dd>{numbers.graduateDegree}</dd></div>
                   </dl>
-                  <p className="note"><Out href={numbers.source}>Source</Out></p>
+                  <p className="note">Numbers for the whole U.S. in 2024, not just {name}. <Out href={numbers.source}>Source</Out></p>
                 </section>
               ) : null}
               <section>
                 <h3>Similar majors</h3>
                 <ul>{guide.similar.map((other) => <li key={other.id}><Link className="link" href={getMajorDirectoryHref(other)}>{other.name}</Link></li>)}</ul>
               </section>
-              {numbers ? null : <p className="gap note">There’s no national pay group close enough to this major, so we left the numbers out.</p>}
+              {numbers ? null : <p className="gap note">{major.id === "pharmacy" ? "National pay numbers only count people with a bachelor’s degree, and this one is a doctorate. So we left them out." : "There’s no national pay group close enough to this major, so we left the numbers out."}</p>}
             </div>
           </section>
         </div>

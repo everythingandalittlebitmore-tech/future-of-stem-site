@@ -30,9 +30,9 @@
 }
 .p-home .hero .orion {
   position: absolute;
-  right: calc(var(--edge) - 12px);
-  top: calc(26px + (100vw - 40px) * 0.24);
-  width: calc((100vw - 40px) * 0.4);
+  right: calc(var(--edge) - 14px);
+  top: calc(26px + (100vw - 40px) * 0.245);
+  width: calc((100vw - 40px) * 0.36);
 }
 .p-home .hero .say {
   max-width: 27em;

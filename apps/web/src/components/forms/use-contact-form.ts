@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { EMAIL, tidyEmail } from "@/lib/public-site/email";
 import { emailTypo } from "@/lib/public-site/email-typos";
 
 export type Values = Record<string, string>;
@@ -11,11 +12,10 @@ const SEND_TIMEOUT_MS = 20_000;
 
 export const emailRule = (empty: string): Rule => (value) => {
   if (!value) return empty;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) ? "" : "That email is missing something. It should look like name@school.org.";
+  return EMAIL.test(value) ? "" : "Check that email. It should look like name@school.org.";
 };
 export const required = (message: string): Rule => (value) => (value ? "" : message);
 
-/** Extra spaces, and the odd "mailto:" or trailing full stop from a paste, shouldn't stop anyone. */
 const newVisit = () => crypto.randomUUID?.() ?? String(Math.random()).slice(2);
 const wasReloaded = () => (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload";
 const load = (key: string): Values => {
@@ -35,10 +35,7 @@ const store = (key: string, values: Values | null) => {
   }
 };
 
-const clean = (name: string, value: string) => {
-  const trimmed = value.trim();
-  return name === "email" ? trimmed.replace(/^mailto:/i, "").replace(/\s+/g, "").replace(/[.,;]+$/, "") : trimmed;
-};
+const clean = (name: string, value: string) => (name === "email" ? tidyEmail(value) : value.trim());
 
 /**
  * One behaviour for every form on the site: keeps a draft in this browser tab, checks a field when the
@@ -114,14 +111,16 @@ export function useContactForm({ id, rules, toPayload, prefill }: { id: string; 
   }, [check, key, read]);
 
   const onBlur = useCallback((event: React.FocusEvent<HTMLFormElement>) => {
-    const { name, value } = event.target as unknown as HTMLInputElement;
-    if (!name || !rules[name]) return;
-    const message = check(name, value, false);
-    setErrors((current) => (current[name] === message ? current : { ...current, [name]: message }));
+    const { name, type } = event.target as unknown as HTMLInputElement;
+    // Choosing an answer clears its error. Doing it here too would move the page under a finger that's still tapping.
+    if (!name || !rules[name] || type === "radio") return;
     // A moment later, so the page doesn't move under a finger that's already on its way to the button.
-    if (name === "email" && !message) setTimeout(() => {
-      const field = form.current?.elements.namedItem("email");
-      if (field instanceof HTMLInputElement && field !== document.activeElement) setTypo(emailTypo(clean("email", field.value)));
+    setTimeout(() => {
+      const field = form.current?.elements.namedItem(name);
+      if (!(field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) || field === document.activeElement) return;
+      const message = check(name, field.value, false);
+      setErrors((current) => (current[name] === message || (current[name] && !field.value.trim()) ? current : { ...current, [name]: message }));
+      if (name === "email" && !message) setTypo(emailTypo(clean("email", field.value)));
     }, 300);
   }, [check, rules]);
 

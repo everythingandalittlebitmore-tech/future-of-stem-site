@@ -126,3 +126,24 @@ export const jobs = {
 export type JobId = keyof typeof jobs;
 
 export const jobUrl = (job: Job) => (job.code ? `https://www.mynextmove.org/profile/summary/${job.code}` : undefined);
+
+/**
+ * Jobs that usually take a master's or a doctorate after a bachelor's degree. From the "typical entry-level education"
+ * the U.S. Bureau of Labor Statistics gives each job (bls.gov/ooh/occupation-finder.htm, read December 26, 2026), plus:
+ * geneticist and postsecondary teacher (O*NET job zone 5, "most of these occupations require graduate school"),
+ * and dietitian, which has needed a graduate degree since January 1, 2024 (cdrnet.org/GraduateDegree).
+ */
+const moreSchool = new Set([
+  "AI researcher", "Astronomer", "Athletic trainer", "Biochemist", "City planner", "Dentist", "Dietitian", "Dietitian or nutritionist", "Doctor", "Economist",
+  "Education administrator", "Epidemiologist", "Geneticist", "Genetic counselor", "Medical researcher", "Mental health counselor", "Neurologist", "Nurse practitioner",
+  "Occupational therapist", "Pharmacist", "Physical therapist", "Physician", "Physician assistant", "Physicist", "Postsecondary teacher", "Prosthetist", "Psychologist",
+  "Statistician", "Veterinarian",
+]);
+
+/** What a job takes on top of this major, said beside it so nobody thinks the degree alone gets them there. */
+export function jobNeeds(title: string, program: string): string | undefined {
+  if (title === "Registered nurse") return program === "nursing" ? undefined : "nursing degree";
+  // The PharmD is the degree that makes you a pharmacist.
+  if (title === "Pharmacist" && program === "pharmacy") return undefined;
+  return moreSchool.has(title) ? "more school" : undefined;
+}

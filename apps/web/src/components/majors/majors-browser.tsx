@@ -48,7 +48,7 @@ export function MajorsBrowser({ school, schools, majors }: { school: School; sch
   useLayoutEffect(() => {
     const read = (typed?: string) => {
       const params = new URLSearchParams(window.location.search);
-      const chosen = (params.get("compare") ?? "").split(",").filter((id) => majors.some((major) => major.id === id)).slice(0, MOST);
+      const chosen = [...new Set((params.get("compare") ?? "").split(","))].filter((id) => majors.some((major) => major.id === id)).slice(0, MOST);
       setQuery(typed || params.get("q") || "");
       setSubject(subjects.find((entry) => slug(entry) === params.get("subject")) ?? "");
       setShown(Math.max(PAGE, Number(params.get("show")) || PAGE));
@@ -176,7 +176,7 @@ export function MajorsBrowser({ school, schools, majors }: { school: School; sch
         ) : (
           <p className="none">
             {noMath ? <>Most STEM majors start with some math, but how much is very different. <Link className="link" href="/ask">Ask a student</Link> which ones take less.</>
-              : <>Nothing for “{slow}”. Try a broader word, or <Link className="link" href="/ask">ask a student</Link>.</>}
+              : <>Nothing for “{slow}” at {school.name}. Try another college, a broader word, or <Link className="link" href="/ask">ask a student</Link>.</>}
           </p>
         )}
 

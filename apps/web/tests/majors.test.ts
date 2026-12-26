@@ -139,6 +139,31 @@ describe("majors at four schools", () => {
     expect(numbers("mcphs", "pharmacy")).toBeUndefined();
   });
 
+  it("says which jobs take more school than this degree", () => {
+    const needs = (school: (typeof schoolIds)[number], id: string) => Object.fromEntries(guideFor(getSchoolMajorRecord(school, id)!).jobs.list.map((job) => [job.title, job.needs]));
+    expect(needs("clemson", "biological-sciences")).toEqual({ Physician: "more school", "Registered nurse": "nursing degree", Pharmacist: "more school" });
+    expect(needs("clemson", "nursing")["Registered nurse"]).toBeUndefined();
+    expect(needs("mcphs", "pharmacy").Pharmacist).toBeUndefined();
+    expect(needs("mcphs", "nursing")["Nurse practitioner"]).toBe("more school");
+    expect(needs("umass-lowell", "nutritional-science").Dietitian).toBe("more school");
+    expect(needs("clemson", "computer-science")).not.toContain("more school");
+    for (const major of schoolMajorDirectory) for (const job of guideFor(major).jobs.list) {
+      if (/doctor|physician|pharmacist$|dentist|therapist$|psycholog|veterinarian$|neurolog/i.test(job.title) && !/^Radiation/.test(job.title) && major.id !== "pharmacy") expect(job.needs, `${label(major)}: ${job.title}`).toBe("more school");
+    }
+  });
+
+  it("takes pay from the group that matches the jobs", () => {
+    const group = (id: string) => guideFor(getSchoolMajorRecord("clemson", id)!).numbers;
+    expect(group("automotive-engineering")).toMatchObject({ early: "$80,000", group: "mechanical engineering" });
+    expect(group("plant-environmental-sciences")).toMatchObject({ early: group("horticulture")!.early, group: "animal and plant sciences" });
+    expect(group("agricultural-education")).toMatchObject({ early: "$45,300", mid: "$62,000", group: "secondary education" });
+  });
+
+  it("lists classes so the last \"and\" is clear", () => {
+    expect(guideFor(getSchoolMajorRecord("clemson", "civil-engineering")!).classes).toBe("Classes include structures, roads and traffic, water systems, and soils and foundations.");
+    expect(guideFor(getSchoolMajorRecord("clemson", "biological-sciences")!).classes).toBe("Classes include cells, genetics, evolution and ecology.");
+  });
+
   it("uses counted jobs for Clemson and calls the others related", () => {
     for (const major of schoolMajorDirectory) expect(guideFor(major).jobs.title, label(major)).toBe(major.schoolId === "clemson" ? "Most common jobs" : "Related jobs");
     for (const major of schoolMajorDirectoryBySchool.clemson) {
@@ -166,6 +191,16 @@ describe("majors at four schools", () => {
     expect(names("space", "cu-boulder").slice(0, 2).sort()).toEqual(["Aerospace Engineering Sciences", "Astrophysical and Planetary Sciences"]);
     expect(names("video games", "cu-boulder")).toContain("Creative Technology and Design");
     for (const query of ["helping people", "building things", "drawing", "PT", "money", "calculus", "space"]) expect(names(query).length, query).toBeGreaterThan(0);
+    expect(names("biolgy")[0]).toBe("Biological Sciences");
+    expect(names("enginering").length).toBeGreaterThan(10);
+    expect(names("pharmasist")).toContain("Biochemistry");
+    expect(names("mecanical enginering")[0]).toBe("Mechanical Engineering");
+    expect(names("surgeon")).toContain("Biological Sciences");
+    expect(names("doctor")).toContain("Health Science");
+    expect(names("nursng")[0]).toBe("Nursing");
+    expect(names("compter science")[0]).toBe("Computer Science");
+    // A real word this school doesn't have isn't a misspelling.
+    for (const query of ["brain", "dance", "fashion", "lawyer", "painting"]) expect(names(query), query).toEqual([]);
     expect(names("underwater basket weaving")).toEqual([]);
     expect(avoidsMath("I hate math")).toBe(true);
     expect(avoidsMath("math teacher")).toBe(false);

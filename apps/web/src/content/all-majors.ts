@@ -14,7 +14,7 @@ export interface MajorListing {
   /** Lower-case words search looks through: ones people use for this major, then its topics, jobs and field. */
   also: string;
   words: string;
-  jobs: { title: string; list: readonly string[] };
+  jobs: { title: string; list: readonly { title: string; needs?: string }[] };
   numbers?: { early: string; mid: string; unemployed: string; graduateDegree: string; group?: string };
 }
 
@@ -35,7 +35,7 @@ export function listingsFor(school: SchoolId): MajorListing[] {
       college: major.college,
       also: plain([notes.also, ...major.aliases]),
       words: plain([major.category, guide.line, ...notes.study, ...jobs]),
-      jobs: { title: guide.jobs.title, list: jobs },
+      jobs: { title: guide.jobs.title, list: guide.jobs.list.map(({ title, needs }) => ({ title, needs })) },
       numbers: early ? { early, mid: mid!, unemployed: unemployed!, graduateDegree: graduateDegree!, group } : undefined,
     };
   });

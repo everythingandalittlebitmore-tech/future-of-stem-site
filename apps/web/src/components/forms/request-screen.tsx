@@ -33,6 +33,14 @@ const ownEmail = ({ name, school, college, note }: Values) => ({
   body: ["Hi Niels,", `Could Future of STEM visit ${school || "my school"}?`, college ? `Closest college: ${colleges.find((option) => option.value === college)?.label}` : "", note, name].filter(Boolean).join("\n\n"),
 });
 
+/** Only promises what we can do: no visit for someone who may be too far away, and nothing before spring 2027 for a new chapter. */
+const sentIntro = ({ email, college }: Values) => {
+  const spam = "If you don’t see our reply, check your spam folder.";
+  if (college === NO_COLLEGE) return <>You may be too far for us to visit. We’ll write to <b>{email}</b> either way. {spam}</>;
+  const later = chapters.find((chapter) => chapter.id === college)?.status === "new";
+  return <>We’ll write to <b>{email}</b> to pick a day{later ? " from spring 2027 on" : ""}. Nothing is booked yet. {spam}</>;
+};
+
 export function RequestScreen({ children }: { children: React.ReactNode }) {
   return (
     <ContactScreen
@@ -45,9 +53,9 @@ export function RequestScreen({ children }: { children: React.ReactNode }) {
       toPayload={toPayload}
       prefill={prefill}
       ownEmail={ownEmail}
-      note="Niels reads these and writes back to pick a day."
+      note="Niels reads these and writes back."
       sentTitle="Request sent"
-      sentIntro={(values) => <>We’ll write to <b>{values.email}</b> to pick a day. Nothing is booked yet. If you don’t see our reply, check your spam folder.</>}
+      sentIntro={sentIntro}
       after={<p>While you wait, your students can look through <Link className="link" href="/majors">majors at four colleges</Link>.</p>}
       again="Request another talk"
     >

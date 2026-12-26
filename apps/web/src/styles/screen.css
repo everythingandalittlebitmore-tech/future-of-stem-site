@@ -192,7 +192,12 @@
 }
 /* The four colleges, two by two, with a smaller "None of these" under them */
 .screen .choices.places {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 340px) {
+  .screen .choices.places {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .screen .choices.places label {
   align-items: flex-start;

@@ -113,7 +113,8 @@ export default async function ChapterPage({ params }: Props) {
           </div>
         </section>
 
-        <nav className="others" aria-label="Other chapters">
+        <nav className="others" aria-labelledby="others">
+          <h2 className="h3" id="others">Other chapters</h2>
           {others.map((other) => <Link key={other.id} href={other.href} style={{ "--k": other.colors.card } as CSSProperties}>{other.name}<Arrow size={24} /></Link>)}
         </nav>
       </div>

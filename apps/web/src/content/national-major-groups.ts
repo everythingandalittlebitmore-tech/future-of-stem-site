@@ -47,3 +47,10 @@ export const nationalGroupFor: Record<string, NationalGroup> = {
   "plant-science": "Animal and Plant Sciences",
   statistics: "Mathematics",
 };
+
+/** Majors whose jobs belong to a closer group than the one their program usually falls under. */
+export const nationalGroupByMajor: Record<string, NationalGroup> = {
+  "agricultural-education": "Secondary Education",
+  "automotive-engineering": "Mechanical Engineering",
+  "plant-environmental-sciences": "Animal and Plant Sciences",
+};

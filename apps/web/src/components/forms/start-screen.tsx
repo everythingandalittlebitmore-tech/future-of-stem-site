@@ -32,7 +32,7 @@ export function StartScreen({ children }: { children: React.ReactNode }) {
       send="Send to Niels"
       toPayload={toPayload}
       ownEmail={ownEmail}
-      note="Niels started Future of STEM at Clemson. This goes straight to him."
+      note="This goes straight to Niels, the club’s president."
       sentTitle="Sent to Niels"
       sentIntro={(values) => <>Thanks. He’ll write back to <b>{values.email}</b>. If you don’t see it, check your spam folder.</>}
       after={<p>While you wait, see the <Link className="link" href="/schools/umass-lowell">UMass Lowell chapter</Link>. It starts in spring 2027.</p>}

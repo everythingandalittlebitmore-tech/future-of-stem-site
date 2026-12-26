@@ -20,7 +20,7 @@ export default function PrivacyPage() {
           <div className="row">
             <h2 className="h3">What each form sends</h2>
             <div>
-              <p>Every form goes to Niels Restrepo, who started Future of STEM, as an email.</p>
+              <p>Every form goes to Niels Restrepo, the club’s president, as an email.</p>
               <dl>
                 <div><dt><Link className="link" href="/request">Request a talk</Link></dt><dd>Your name, email, school and town, the college you’re closest to, and your note if you leave one.</dd></div>
                 <div><dt><Link className="link" href="/chapters/new">Start a chapter</Link></dt><dd>Your name, email, college, and your message if you leave one.</dd></div>

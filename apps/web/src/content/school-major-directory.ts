@@ -3,7 +3,7 @@ import { clemsonMajorRequirements, type ClemsonMajorRequirements } from "@/conte
 import { generatedSchoolMajorRecords } from "@/content/major-discovery-inventory.generated";
 import { notesFor, programFor } from "@/content/major-notes";
 import { majorProgramSnapshots } from "@/content/major-program-snapshots";
-import { nationalGroupFor } from "@/content/national-major-groups";
+import { nationalGroupByMajor, nationalGroupFor } from "@/content/national-major-groups";
 import { boulderMajors, mcphsMajors } from "@/content/new-school-majors";
 import type { MajorDirectoryCategory, NewMajor, SchoolId, SchoolMajor, SchoolMajorRecord } from "@/content/school-major-directory-types";
 
@@ -36,7 +36,7 @@ function fromInventory(record: SchoolMajorRecord): SchoolMajor {
     page,
     requirements,
     aliases: record.aliases,
-    group: nationalGroupFor[record.profileId],
+    group: nationalGroupByMajor[record.id] ?? nationalGroupFor[record.profileId],
     study: notes.study,
     near: clemson ? clemsonMajorCareerPaths[record.id as keyof typeof clemsonMajorCareerPaths].relatedMajorIds : generatedSchoolMajorRecords
       .filter((other) => other.schoolId === record.schoolId && notes.near?.includes(programFor(other.id)))

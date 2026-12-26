@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { chapters, NO_COLLEGE } from "@/lib/public-site/chapters";
+import { EMAIL } from "@/lib/public-site/email";
 import { feedbackChoices } from "@/lib/public-site/feedback-choices";
 
 export type ContactFailure = "invalid" | "too_large" | "rate_limited" | "unavailable" | "send_failed";
@@ -7,7 +8,11 @@ export type ContactResponse =
   | { ok: true; mode: "sent" | "ignored" }
   | { ok: false; mode: ContactFailure; error: string; retryAfterSeconds?: number };
 
-const text = (max: number) => z.string().trim().max(max);
+// The faster checks build code from text, which this site's security rules block. These don't.
+z.config({ jitless: true });
+
+/** Half of a broken emoji can't go in an email, so it's dropped. */
+const text = (max: number) => z.string().overwrite((value) => value.replaceAll(/\p{Surrogate}/gu, "")).trim().max(max);
 const optional = (max: number) => text(max).optional().default("");
 const shared = {
   /** Hidden from people. Only robots fill it in. */
@@ -16,7 +21,7 @@ const shared = {
   /** The address on the message this one corrects, when someone fixes a typo and sends again. */
   corrects: optional(180),
 };
-const from = { name: text(120).min(1), email: z.string().trim().email().max(180) };
+const from = { name: text(120).min(1), email: z.string().trim().max(180).regex(EMAIL) };
 
 /** Exactly what each form sends. */
 export const contactPayloadSchema = z.discriminatedUnion("kind", [
@@ -29,7 +34,7 @@ export const contactPayloadSchema = z.discriminatedUnion("kind", [
 export type ContactPayload = z.infer<typeof contactPayloadSchema>;
 
 const oneLine = (value: string) => value.replaceAll(/[\r\n\u2028\u2029]+/g, " ").replaceAll(/\s+/g, " ").trim();
-const shorten = (value: string, max: number) => (value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value);
+const shorten = (value: string, max: number) => (value.length > max ? `${value.slice(0, max - 1).replace(/\p{Surrogate}$/u, "").trimEnd()}…` : value);
 /** "Example High School, Greenville" reads better as "Example High School" in the middle of a sentence. */
 const schoolOnly = (value: string) => oneLine(value).split(",")[0].trim() || oneLine(value);
 /** "Ms. Rivera" stays "Ms. Rivera", but "Dana Rivera" is just "Dana". */
@@ -44,19 +49,32 @@ export const closestCollege = (college: string) => chapterFor(college)?.college 
 /** Starts with the college, so requests sort themselves by chapter in an inbox. */
 export const talkSubject = (school: string, college?: string) => `${[chapterFor(college)?.short, "Talk request"].filter(Boolean).join(" ").replace(/ Talk/, " talk")}${school ? `: ${school}` : ""}`;
 
+/** The questions that get a visit moving. Someone who picked no college is asked, and someone too far away isn't promised anything. */
+function talkReply(payload: Extract<ContactPayload, { kind: "talk" }>) {
+  const chapter = chapterFor(payload.college);
+  const thanks = `Thanks for asking us to visit ${schoolOnly(payload.school)}.`;
+  if (payload.college === NO_COLLEGE) return [`${thanks} We usually visit schools within about an hour of Clemson, Boston, Lowell or Boulder. How far are you from the closest one?`];
+  const questions = [
+    ...(chapter ? [] : ["Which are you closest to: Clemson, MCPHS, UMass Lowell or CU Boulder?"]),
+    "Which days and class times could work? We need about 45 minutes.",
+    "About how many students?",
+    "Is there a TV or projector we can plug a laptop into?",
+  ];
+  return [
+    `${thanks} ${chapter?.status === "new" ? `Our ${chapter.near} chapter starts its visits in spring 2027. ` : ""}${chapter ? "Three" : "Four"} quick questions so we can set it up${payload.note ? ". Skip any you’ve already answered" : ""}:`,
+    "",
+    ...questions.map((question, index) => `${index + 1}. ${question}`),
+  ];
+}
+
 /** The first reply, ready for Niels to send as it is. */
 export function buildReadyReply(payload: ContactPayload) {
-  const chapter = payload.kind === "talk" ? chapterFor(payload.college) : undefined;
   if (payload.kind === "talk") return {
     subject: `Future of STEM at ${schoolOnly(payload.school)}`,
     body: [
       `Hi ${greeting(payload.name)},`,
       "",
-      `Thanks for asking us to visit ${schoolOnly(payload.school)}. ${chapter?.status === "new" ? `Our ${chapter.near} chapter starts its visits in spring 2027. ` : ""}Three quick questions so we can set it up${payload.note ? ". Skip any you’ve already answered" : ""}:`,
-      "",
-      "1. Which days and class times could work? We need about 45 minutes.",
-      "2. About how many students?",
-      "3. Is there a TV or projector we can plug a laptop into?",
+      ...talkReply(payload),
       "",
       "Niels",
     ].join("\n"),

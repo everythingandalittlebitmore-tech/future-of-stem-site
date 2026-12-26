@@ -25,7 +25,7 @@ export function FeedbackScreen() {
       art
       toPayload={toPayload}
       sentTitle="Thank you"
-      sentIntro={() => "This goes straight to Niels, who started the club."}
+      sentIntro={() => "This goes straight to Niels."}
       after={<p>Want to keep going? Look through <Link className="link" href="/majors">majors at four colleges</Link>, or <Link className="link" href="/ask">ask a student</Link>.</p>}
       again="Send more feedback"
     />
