@@ -139,7 +139,7 @@ export function MajorsBrowser({ school, schools, majors }: { school: School; sch
       <div className="wrap">
         <h1 className="h1">Majors at {school.name}</h1>
         <nav className="schools" aria-label="Schools">
-          {schools.map((entry) => <Link key={entry.id} href={entry.href} scroll={false} aria-current={entry.id === school.id ? "page" : undefined}>{entry.name}</Link>)}
+          {schools.map((entry) => <Link key={entry.id} href={query.trim() ? `${entry.href}?q=${encodeURIComponent(query.trim())}` : entry.href} scroll={false} aria-current={entry.id === school.id ? "page" : undefined}>{entry.name}</Link>)}
         </nav>
 
         <div className="subjects" role="group" aria-label="Subjects">

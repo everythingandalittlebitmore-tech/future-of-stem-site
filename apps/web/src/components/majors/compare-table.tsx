@@ -33,7 +33,7 @@ export function CompareTable({ majors, school }: { majors: readonly MajorListing
         </tbody>
       </table>
       <p className="note">
-        These are national numbers from 2024, not one college’s. Pay is the middle for people with only a bachelor’s degree. Both come from the <a className="link" href={nyFed} target="_blank" rel="noopener">Federal Reserve Bank of New York<span className="sr"> (opens in a new tab)</span></a>.
+        These are U.S. numbers from 2024, not one college’s. Pay is the middle for people with only a bachelor’s degree. Unemployed counts ages 22 to 27, and graduate degrees ages 25 to 65. They come from the <a className="link" href={nyFed} target="_blank" rel="noopener">Federal Reserve Bank of New York<span className="sr"> (opens in a new tab)</span></a>.
         {majors[0].jobs.title === "Most common jobs" ? <> Jobs come from <a className="link" href="https://www.census.gov/programs-surveys/acs/microdata/access.html" target="_blank" rel="noopener">U.S. Census survey data<span className="sr"> (opens in a new tab)</span></a>.</> : null}
         {" "}Degrees come from {school.site}.
       </p>

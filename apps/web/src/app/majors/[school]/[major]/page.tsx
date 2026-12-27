@@ -59,7 +59,7 @@ export default async function MajorPage({ params }: Props) {
                 {major.length ? <div><dt>Length</dt><dd>{major.length}</dd></div> : null}
                 <div><dt>{/^School/.test(major.college) ? "School" : "College"}</dt><dd>{major.college.replace(/^(College|School) of /, "")}</dd></div>
               </dl>
-              <Link className="btn" href={`/ask?major=${encodeURIComponent(major.name)}`}>Ask about this major</Link>
+              <Link className="btn" href={`/ask?major=${encodeURIComponent(major.name)}&college=${major.schoolId}`}>Ask about this major</Link>
               <h2 className="h3">About this major</h2>
               <p>{guide.line}{guide.classes ? ` ${guide.classes}` : ""}</p>
               <p><Out href={major.page}>Read more at {site}</Out></p>
@@ -95,10 +95,10 @@ export default async function MajorPage({ params }: Props) {
                   <h3>After college</h3>
                   <dl>
                     <div><dt>Unemployed</dt><dd>{numbers.unemployed}</dd></div>
-                    <div><dt>Job doesn’t need a degree</dt><dd>{numbers.noDegreeNeeded}</dd></div>
+                    <div><dt>Job doesn’t need a bachelor’s</dt><dd>{numbers.noDegreeNeeded}</dd></div>
                     <div><dt>Got a graduate degree</dt><dd>{numbers.graduateDegree}</dd></div>
                   </dl>
-                  <p className="note">Numbers for the whole U.S. in 2024, not just {name}. <Out href={numbers.source}>Source</Out></p>
+                  <p className="note">U.S. numbers from 2024, not just {name}. The first two count ages 22 to 27, the last 25 to 65. <Out href={numbers.source}>Source</Out></p>
                 </section>
               ) : null}
               <section>

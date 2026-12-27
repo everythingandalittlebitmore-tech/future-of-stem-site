@@ -129,8 +129,8 @@
 }
 @media (min-width: 768px) {
   .p-tools .help .head {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    gap: 48px;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
     align-items: end;
   }
   .p-tools .codes {
@@ -219,12 +219,14 @@
 @media (min-width: 1100px) {
   .p-classes .year {
     display: grid;
-    grid-template-columns: 230px minmax(0, 1fr);
-    gap: 48px;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 40px;
     align-items: start;
     padding-top: 76px;
   }
   .p-classes .year > h2 {
+    font-size: 44px;
+    white-space: nowrap;
     position: sticky;
     top: calc(var(--bar) + 28px);
   }

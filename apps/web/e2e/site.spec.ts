@@ -174,7 +174,7 @@ test("national numbers are labeled, and jobs that need more school say so", asyn
   const glance = page.locator(".cells");
   await expect(glance).toContainText("Physician (opens in a new tab) + more school");
   await expect(glance).toContainText("with only a bachelor’s degree");
-  await expect(glance).toContainText("Numbers for the whole U.S. in 2024, not just Clemson.");
+  await expect(glance).toContainText("U.S. numbers from 2024, not just Clemson.");
   await page.goto("/majors/mcphs?q=mars+rovers");
   await expect(page.locator(".none")).toContainText("at MCPHS");
 });
@@ -186,5 +186,34 @@ test("the chapter tiles are labeled, and the footer slogan never outgrows the pa
     await page.setViewportSize({ width, height: 900 });
     const [slogan, title] = await page.evaluate(() => [".ft .sign", "h1"].map((part) => parseFloat(getComputedStyle(document.querySelector(part)!).fontSize)));
     expect(slogan, String(width)).toBeLessThanOrEqual(title + 6);
+  }
+});
+
+test("a search comes along when someone tries another college", async ({ page }) => {
+  await page.goto("/majors");
+  await page.getByRole("searchbox").fill("brain");
+  await expect(page.locator(".none")).toContainText("Nothing for “brain” at Clemson");
+  await page.getByRole("navigation", { name: "Schools" }).getByRole("link", { name: "CU Boulder" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Majors at CU Boulder");
+  await expect(page.getByRole("searchbox")).toHaveValue("brain");
+  await expect(page.locator(".cards")).toContainText("Neuroscience");
+});
+
+test("comparing never splits a word, down to a small tablet", async ({ page }) => {
+  await page.goto("/majors/cu-boulder?compare=aerospace-engineering-sciences,astrophysical-and-planetary-sciences,biochemistry");
+  for (const width of [600, 700, 768, 820, 912, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const tight = await page.evaluate(() => [...document.querySelectorAll(".compare thead a, .compare .big td")].filter((cell) => {
+      const range = document.createRange();
+      const probe = document.createElement("span");
+      probe.style.cssText = "position:absolute;white-space:nowrap;visibility:hidden";
+      cell.append(probe);
+      const longest = Math.max(...cell.textContent!.split(/[\s-]+/).map((word) => { probe.textContent = word; return probe.getBoundingClientRect().width; }));
+      probe.remove();
+      range.selectNodeContents(cell);
+      const box = getComputedStyle(cell.closest("th, td")!);
+      return longest > cell.closest("th, td")!.clientWidth - parseFloat(box.paddingLeft) - parseFloat(box.paddingRight) + 0.5;
+    }).map((cell) => cell.textContent));
+    expect(tight, String(width)).toEqual([]);
   }
 });

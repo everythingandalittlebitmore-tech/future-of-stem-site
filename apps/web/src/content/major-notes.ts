@@ -17,7 +17,7 @@ export const majorNotes: Record<string, MajorNotes> = {
     ask: ["Do you care how food gets sold, not just how it’s grown?", "Could you make a plan with numbers, knowing the weather might wreck it?"],
   },
   "agricultural-education": {
-    know: "It isn’t only for classroom teachers. Plenty of the work is in community programs.",
+    know: "Teaching in a public school takes a state license. There’s also plenty of work in community programs.",
     ask: ["Do you like explaining things as much as learning them?", "Can you see yourself teaching, in a school or out in the community?"],
   },
   "agricultural-mechanization-business": {
@@ -237,7 +237,7 @@ export const majorNotes: Record<string, MajorNotes> = {
     ask: ["Are you comfortable working in someone’s mouth all day?", "Do you like talking with people while you work?"],
   },
   "diagnostic-medical-sonography": {
-    know: "You choose a track, either general ultrasound or the heart.",
+    know: "You choose a track, either general ultrasound or the heart. Most employers want you certified.",
     ask: ["Can you stay calm when a patient is worried?", "Do you like working with equipment and people at the same time?"],
   },
   "health-analytics-and-applied-ai": {
@@ -253,7 +253,7 @@ export const majorNotes: Record<string, MajorNotes> = {
     ask: ["Do you like organizing people and plans?", "Would you rather run a clinic than treat its patients?"],
   },
   "magnetic-resonance-imaging": {
-    know: "The scanner is loud and tight, so a lot of the job is keeping people calm.",
+    know: "The scanner is loud and tight, so a lot of the job is keeping people calm. Most employers want you certified.",
     ask: ["Are you patient with nervous people?", "Do you like anatomy and physics?"],
   },
   "medical-and-molecular-biology": {
@@ -261,7 +261,7 @@ export const majorNotes: Record<string, MajorNotes> = {
     ask: ["Do you like the smallest parts of biology best?", "Are you thinking about medical school or research?"],
   },
   "nuclear-medicine-technology": {
-    know: "You handle radioactive medicine, so the safety rules are strict.",
+    know: "You handle radioactive medicine, so the safety rules are strict. Some states want a license, and most people get certified.",
     ask: ["Can you follow strict steps when you’re tired?", "Would you like a health job most people haven’t heard of?"],
   },
   "pharmaceutical-business": {

@@ -4,12 +4,18 @@ import Link from "next/link";
 import { useCallback, useMemo } from "react";
 import { ContactScreen, type Field } from "@/components/forms/contact-screen";
 import { emailRule, required, type Values } from "@/components/forms/use-contact-form";
+import { isChapterId } from "@/lib/public-site/chapters";
 
 const rules = {
   question: required("Write your question."),
   email: emailRule("Enter the email we should write back to."),
 };
-const toPayload = (values: Values) => ({ kind: "question", question: values.question, major: values.major, email: values.email });
+/** "Ask about this major" links here with the college too, since the same major differs from one to the next. */
+const toPayload = (values: Values) => {
+  const query = new URLSearchParams(window.location.search);
+  const college = query.get("college") ?? "";
+  return { kind: "question", question: values.question, major: values.major, email: values.email, ...(isChapterId(college) && query.get("major") === values.major ? { college } : {}) };
+};
 const ownEmail = ({ question }: Values) => ({ subject: "A question for a Clemson student", body: question ? `Hi,\n\n${question}` : "Hi,\n\n" });
 
 export function AskScreen({ majors, children }: { majors: readonly { value: string; label: string }[]; children: React.ReactNode }) {

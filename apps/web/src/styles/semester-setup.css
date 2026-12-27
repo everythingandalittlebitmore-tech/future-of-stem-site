@@ -57,13 +57,13 @@
   margin: 12px 0 0;
   font-size: 17px;
 }
+/* Drawn in the link's own padding, so the arrow never wraps to a line by itself. */
 .fos-semester-setup a[target="_blank"]::after {
-  content: "";
+  content: "\2060";
   flex: none;
-  display: inline-block;
-  width: 0.78em;
-  height: 0.78em;
-  margin-left: 0.4em;
+  display: inline;
+  padding-left: 0.9em;
+  margin-left: 0.3em;
   background: currentColor;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19L19 5M8 5h11v11'/%3E%3C/svg%3E") center / contain no-repeat;
 }
@@ -362,6 +362,7 @@
 }
 .fos-semester-setup .actions button,
 .fos-semester-setup .button,
+.fos-semester-setup .help button,
 .fos-semester-setup #repair {
   display: inline-flex;
   align-items: center;
@@ -387,17 +388,21 @@
 }
 .fos-semester-setup .actions .secondary,
 .fos-semester-setup .button.secondary,
+.fos-semester-setup .help button,
 .fos-semester-setup #repair {
   border-color: var(--ink);
   background: transparent;
   color: var(--ink);
   box-shadow: none;
 }
-.fos-semester-setup .actions .secondary:hover,
-.fos-semester-setup .button.secondary:hover,
-.fos-semester-setup #repair:hover {
-  background: var(--ink);
-  color: var(--cream);
+@media (hover: hover) {
+  .fos-semester-setup .actions .secondary:hover,
+  .fos-semester-setup .button.secondary:hover,
+  .fos-semester-setup .help button:hover,
+  .fos-semester-setup #repair:hover {
+    background: var(--ink);
+    color: var(--cream);
+  }
 }
 @media (max-width: 599px) {
   .fos-semester-setup .actions > * {
@@ -463,8 +468,9 @@
   margin-top: 40px;
 }
 .fos-semester-setup #clear {
-  min-height: 44px;
-  padding: 0;
+  /* 44px to tap, without pushing the line it sits in apart. */
+  padding: 12px 0;
+  margin: -12px 0;
   border: 0;
   background: none;
   color: var(--teal);

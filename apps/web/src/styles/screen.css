@@ -199,6 +199,11 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+@media (min-width: 341px) and (max-width: 380px) {
+  .screen .choices.places label:not(:last-child) {
+    padding-inline: 11px 6px;
+  }
+}
 .screen .choices.places label {
   align-items: flex-start;
   flex-direction: row;

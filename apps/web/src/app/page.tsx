@@ -56,7 +56,7 @@ export default function Home() {
               <li key={chapter.id}>
                 <Link className="card" href={chapter.href} style={{ "--c": chapter.colors.card } as CSSProperties}>
                   <span className="words"><strong>{chapter.short}</strong><span>{chapter.town}</span>{chapter.status === "new" ? <small>Starts spring 2027</small> : null}</span>
-                  <Image src={chapter.photo.src} alt={chapter.photo.alt} width={chapter.photo.width} height={chapter.photo.height} sizes="(min-width: 900px) 280px, 46vw" />
+                  <Image src={chapter.photo.src} alt={chapter.photo.alt} width={chapter.photo.width} height={chapter.photo.height} sizes="(min-width: 900px) 280px, 46vw" style={{ objectPosition: chapter.photo.position }} />
                   <i><Arrow size={18} /></i>
                 </Link>
               </li>

@@ -69,7 +69,7 @@ export const chapters: readonly ChapterRecord[] = [
       { name: "Drake Jones", role: "Treasurer", portrait: "/leadership/drake-jones.webp" },
     ],
     join: { label: "Join on TigerQuest", href: "https://clemson.campuslabs.com/engage/organization/futureofstem" },
-    photo: { src: "/chapters/photos/clemson-campus.webp", width: 765, height: 883, alt: "Tillman Hall and its clock tower at Clemson University" },
+    photo: { src: "/chapters/photos/clemson-campus.webp", width: 765, height: 883, alt: "Tillman Hall and its clock tower at Clemson University", position: "50% 0" },
   },
   {
     id: "mcphs",

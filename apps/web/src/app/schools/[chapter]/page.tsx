@@ -54,7 +54,7 @@ export default async function ChapterPage({ params }: Props) {
               </div>
             </div>
             <div className="photo">
-              <Image src={chapter.photo.src} alt={chapter.photo.alt} width={chapter.photo.width} height={chapter.photo.height} sizes="(min-width: 940px) 520px, 92vw" style={{ objectPosition: chapter.photo.position }} priority />
+              <Image src={chapter.photo.src} alt={chapter.photo.alt} width={chapter.photo.width} height={chapter.photo.height} sizes="(min-width: 940px) 520px, 92vw" style={{ objectPosition: chapter.photo.position }} priority fetchPriority="high" />
             </div>
           </div>
         </section>

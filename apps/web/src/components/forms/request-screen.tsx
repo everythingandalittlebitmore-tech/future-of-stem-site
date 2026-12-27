@@ -14,7 +14,7 @@ const fields: readonly Field[] = [
   { name: "name", label: "Your name", autoComplete: "name", max: 120 },
   { name: "email", label: "Email", kind: "email", autoComplete: "email", max: 180 },
   { name: "school", label: "School and town", autoComplete: "organization", max: 200 },
-  { name: "college", label: "What college are you closest to?", hint: "We visit schools within about an hour of these.", kind: "choice", look: "places", options: colleges, max: 20 },
+  { name: "college", label: "What college are you closest to?", hint: "We visit schools within about an hour of these.", kind: "choice", look: "places", optional: true, options: colleges, max: 20 },
   { name: "note", label: "Anything else?", kind: "area", optional: true, max: 2000 },
 ];
 const rules = {
@@ -37,8 +37,9 @@ const ownEmail = ({ name, school, college, note }: Values) => ({
 const sentIntro = ({ email, college }: Values) => {
   const spam = "If you don’t see our reply, check your spam folder.";
   if (college === NO_COLLEGE) return <>You may be too far for us to visit. We’ll write to <b>{email}</b> either way. {spam}</>;
-  const later = chapters.find((chapter) => chapter.id === college)?.status === "new";
-  return <>We’ll write to <b>{email}</b> to pick a day{later ? " from spring 2027 on" : ""}. Nothing is booked yet. {spam}</>;
+  const chapter = chapters.find((entry) => entry.id === college);
+  const day = chapter ? ` to pick a day${chapter.status === "new" ? " from spring 2027 on" : ""}` : "";
+  return <>We’ll write to <b>{email}</b>{day}. Nothing is booked yet. {spam}</>;
 };
 
 export function RequestScreen({ children }: { children: React.ReactNode }) {

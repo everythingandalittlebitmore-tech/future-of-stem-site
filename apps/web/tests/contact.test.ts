@@ -65,6 +65,12 @@ describe("the emails Niels gets", () => {
     }
   });
 
+  it("says which college a question about a major came from", () => {
+    const question = { kind: "question", email: "a@b.org", question: "What are the classes like?", major: "Nursing" };
+    expect(buildEmail(parse({ ...question, college: "mcphs" })).text).toContain("Major: Nursing at MCPHS");
+    expect(buildEmail(parse(question)).text).toContain("Major: Nursing\n");
+  });
+
   it("drops half of a broken emoji instead of failing", () => {
     expect(buildEmail(parse({ ...talk, name: "Dana \ud83d" })).text).toContain("Name: Dana");
     expect(buildEmail(parse({ kind: "question", email: "a@b.org", question: `${"x".repeat(58)}🎉 and more` })).subject.isWellFormed()).toBe(true);

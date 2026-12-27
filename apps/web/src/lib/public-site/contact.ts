@@ -27,7 +27,7 @@ const from = { name: text(120).min(1), email: z.string().trim().max(180).regex(E
 export const contactPayloadSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("talk"), ...from, school: text(200).min(1), college: z.enum(["", NO_COLLEGE, ...chapters.map((chapter) => chapter.id)]).optional().default(""), note: optional(2000), ...shared }).strict(),
   z.object({ kind: z.literal("chapter"), ...from, school: text(200).min(1), note: optional(2000), ...shared }).strict(),
-  z.object({ kind: z.literal("question"), email: from.email, question: text(4000).min(1), major: optional(120), ...shared }).strict(),
+  z.object({ kind: z.literal("question"), email: from.email, question: text(4000).min(1), major: optional(120), college: z.enum(["", ...chapters.map((chapter) => chapter.id)]).optional().default(""), ...shared }).strict(),
   // `visit` tells two students who wrote the same thing apart from one student who pressed Send twice.
   z.object({ kind: z.literal("feedback"), rating: z.number().int().min(1).max(5), feedback: optional(4000), school: optional(200), visit: optional(64), ...shared }).strict(),
 ]);
@@ -105,7 +105,7 @@ function rowsFor(payload: ContactPayload): [label: string, value: string][] {
   switch (payload.kind) {
     case "talk": return [["Name", payload.name], ["Email", payload.email], ["School", payload.school], ["Closest college", closestCollege(payload.college)], ["Anything else", payload.note || "Left blank"]];
     case "chapter": return [["Name", payload.name], ["Email", payload.email], ["College", payload.school], ["Message", payload.note || "Left blank"]];
-    case "question": return [["Question", payload.question], ["Major", payload.major || "Not picked"], ["Email", payload.email]];
+    case "question": return [["Question", payload.question], ["Major", payload.major ? `${payload.major}${payload.college ? ` at ${closestCollege(payload.college)}` : ""}` : "Not picked"], ["Email", payload.email]];
     case "feedback": return [["Useful?", `${usefulness(payload.rating)} (${payload.rating} out of 5)`], ["What they wrote", payload.feedback || "Left blank"], ["High school", payload.school || "Left blank"]];
   }
 }

@@ -33,6 +33,20 @@ Plan and mockups: approved by Niels on 24 December 2026. Final version plan: app
 - **One set of text sizes** on every page. Pages used to have up to 22 different text styles, now 5 to 12.
 - **Removed for good from this branch:** Tailwind, the old component library, the old Semester Command Center, the unused database files, and photos that needed a credit. All of it is on `archive/planners`.
 
+## Independent review, December 26, 2026
+
+Five AI reviewers and one skeptic went through the site without knowing how it was built, then three new ones after the fixes. Each claim needed proof and was checked again before anything changed. The plan is in the "Final updates" tab of the plan document.
+
+- **Far-away schools aren't promised a visit.** "None of these" says so on the page, and the ready-made reply asks how far they are. New chapters mention spring 2027. No college picked means no promise of a day.
+- **One email rule** (`src/lib/public-site/email.ts`) for the page and the server. It tidies pasted extras like `Name <email>`. Before, some typos only got "That didn't send".
+- **No lost taps.** Errors appear a moment after someone leaves a box, so the page can't move under a finger.
+- **Jobs that take more school say so** ("+ more school", "+ nursing degree"), from the Bureau of Labor Statistics. The list and its sources are in `major-jobs.ts`.
+- **Pay counts full-time workers with only a bachelor's degree**, and the page says that. "After college" says the numbers are national and which ages they count. Both come from the New York Fed's own notes.
+- **Pay groups match the jobs** for Agricultural Education, Automotive Engineering, and Plant and Environmental Sciences.
+- **Search forgives misspellings** and keeps the words when someone switches college.
+- **A question about a major arrives with its college**, since Nursing isn't the same everywhere.
+- **Looks:** footer logo and slogan, the logo circle on phones, "Other chapters" label, Semester Setup steps and two unstyled buttons, compare table on tablets, Clemson's tower roof, high-contrast mode.
+
 ## Left alone on purpose
 
 - **Portraits and photos.** Niels asked for both to stay.
@@ -44,7 +58,9 @@ Plan and mockups: approved by Niels on 24 December 2026. Final version plan: app
 
 - [x] Every page, form and state built, pushed and on the preview
 - [x] Final version: majors, closest college, logo, chapters, Home, one set of text sizes, plainer words
-- [x] 43 unit tests and 121 browser tests on phone and laptop, with accessibility checks on every page
+- [x] 50 unit tests and 141 browser tests on phone and laptop, with accessibility checks on every page
+- [x] Lighthouse: accessibility, best practices and search all 100. Speed 92 to 100
+- [x] Looked at on Niels's own laptop, at computer and phone size
 - [x] All 120 major guides opened at 320, 390, 768 and 1280 px: nothing cut off, nothing sideways
 - [x] Every form sent to a pretend mailbox from every chapter, Home and the menu: right subject, right reply address
 - [x] Safari's engine: every page on both sizes, filter, open, back, compare, refresh halfway through the form, and a send

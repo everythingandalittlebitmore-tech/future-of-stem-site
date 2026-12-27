@@ -265,3 +265,13 @@ test("the first tap on an answer counts, even right after an error", async ({ pa
     await expect(page.getByText("Pick one.")).toBeHidden();
   }
 });
+
+test("a question about a major says which college it's at", async ({ page }) => {
+  const sent = await answer(page, () => ok);
+  await page.goto("/majors/mcphs/nursing");
+  await page.getByRole("link", { name: "Ask about this major" }).click();
+  await fill(page, forms.ask.fill);
+  await page.getByRole("button", { name: "Send question" }).click();
+  await expect(page.getByRole("heading", { name: "Got it" })).toBeVisible();
+  expect(sent[0]).toMatchObject({ major: "Nursing", college: "mcphs" });
+});

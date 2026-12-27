@@ -147,6 +147,7 @@
 }
 .p-majors .card .name {
   align-self: center;
+  text-wrap: balance;
   font: 700 24px/1.12 var(--display);
   letter-spacing: -0.016em;
 }
@@ -331,8 +332,8 @@
   max-width: 48em;
   margin-top: 16px;
 }
-/* On a phone each fact's name sits above its answers, so the columns stay wide enough to read */
-@media (max-width: 699px) {
+/* On phones and tablets each fact's name sits above its answers, so the columns stay wide enough to read */
+@media (max-width: 939px) {
   .p-majors .compare,
   .p-majors .compare thead,
   .p-majors .compare tbody {
@@ -373,6 +374,24 @@
   }
   .p-majors .compare li + li {
     margin-top: 6px;
+  }
+}
+@media (min-width: 600px) and (max-width: 939px) {
+  .p-majors .compare th,
+  .p-majors .compare td {
+    padding: 3px 18px 14px;
+    font-size: 17px;
+  }
+  .p-majors .compare thead th {
+    padding: 16px 18px;
+    font-size: 20px;
+  }
+  .p-majors .compare tbody th {
+    padding: 13px 18px 0;
+    font-size: 15px;
+  }
+  .p-majors .compare .big td {
+    font-size: 24px;
   }
 }
 
@@ -496,6 +515,10 @@
   padding: 5px 0;
   line-height: 1.35;
 }
+/* In a narrow column the job stays whole and "+ more school" drops under it. */
+.p-major .cells li > a {
+  display: inline-block;
+}
 .p-major .needs,
 .p-majors .needs {
   color: var(--ink-2);
@@ -523,7 +546,7 @@
   padding: 20px;
 }
 .p-major .advice li {
-  padding: 3px 0;
+  padding: 0 0 6px;
 }
 .p-major .checked {
   margin-top: 18px;

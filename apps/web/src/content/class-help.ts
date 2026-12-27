@@ -17,7 +17,7 @@ export const classHelp: readonly ClassHelp[] = [
   {
     code: "MATH 1060", title: "Calculus of One Variable I", covers: "Limits, derivatives and what you use them for.", year: 1, also: "calc 1 engineering",
     links: [
-      { type: "Notes", label: "OpenStax Calculus Volume 1", href: "https://openstax.org/details/books/calculus-volume-1" },
+      { type: "Notes", label: "OpenStax Calculus Volume 1", href: "https://openstax.org/details/books/calculus-volume-1" },
       { type: "Video", label: "Khan Academy Calculus 1", href: "https://www.khanacademy.org/math/calculus-1" },
       { type: "Practice", label: "Paul’s Online Math Notes", href: "https://tutorial.math.lamar.edu/" },
     ],
@@ -25,7 +25,7 @@ export const classHelp: readonly ClassHelp[] = [
   {
     code: "PHYS 1220", title: "Physics with Calculus I", covers: "Motion, vectors, forces, energy and momentum.", year: 1, also: "mechanics engineering",
     links: [
-      { type: "Notes", label: "OpenStax University Physics Volume 1", href: "https://openstax.org/details/books/university-physics-volume-1" },
+      { type: "Notes", label: "OpenStax University Physics Volume 1", href: "https://openstax.org/details/books/university-physics-volume-1" },
       { type: "Video", label: "MIT Classical Mechanics", href: "https://ocw.mit.edu/courses/8-01sc-classical-mechanics-fall-2016/" },
       { type: "Practice", label: "Khan Academy Physics", href: "https://www.khanacademy.org/science/physics" },
     ],
@@ -61,7 +61,7 @@ export const classHelp: readonly ClassHelp[] = [
   {
     code: "PHYS 2210", title: "Physics with Calculus II", covers: "Electric fields, circuits, magnetism and waves.", year: 2, also: "electricity magnetism e&m",
     links: [
-      { type: "Notes", label: "OpenStax University Physics Volume 2", href: "https://openstax.org/details/books/university-physics-volume-2" },
+      { type: "Notes", label: "OpenStax University Physics Volume 2", href: "https://openstax.org/details/books/university-physics-volume-2" },
       { type: "Practice", label: "Khan Academy Physics", href: "https://www.khanacademy.org/science/physics" },
     ],
   },
