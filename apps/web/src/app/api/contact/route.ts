@@ -16,8 +16,8 @@ const WINDOW_MS = 10 * 60 * 1000;
 /** Per connection, per ten minutes. A whole class sends feedback at once from one school network. */
 const LIMITS: Record<ContactPayload["kind"], number> = { talk: 20, chapter: 20, question: 40, feedback: 200 };
 const LIMIT_MAP_MAX = 2_048;
-/** Resend's own test sender. It only delivers to the address the Resend account was opened with. */
-const TEST_SENDER = "Future of STEM <onboarding@resend.dev>";
+/** Resend sends for mail.futureofstem.site, not futureofstem.site. No mailbox needed: Reply goes to whoever wrote. */
+const SENDER = "Future of STEM <hello@mail.futureofstem.site>";
 
 type Entry = { count: number; resetAt: number };
 const memory = globalThis as typeof globalThis & { __fosContact?: { seen: Map<string, Entry>; salt: Buffer } };
@@ -64,7 +64,7 @@ export async function POST(request: Request) {
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": idempotencyKey(payload) },
       signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
       body: JSON.stringify({
-        from: process.env.FOS_FROM_EMAIL?.trim() || TEST_SENDER,
+        from: process.env.FOS_FROM_EMAIL?.trim() || SENDER,
         to: [...FORM_RECIPIENTS],
         subject: email.subject,
         text: email.text,
@@ -139,7 +139,6 @@ function idempotencyKey(payload: ContactPayload) {
 async function refusal(response: Response) {
   const body = (await response.json().catch(() => null)) as { message?: unknown } | null;
   const message = typeof body?.message === "string" ? body.message.toLowerCase() : "";
-  if (message.includes("only send testing emails")) return "test_sender_can_only_reach_the_account_owner";
   if (message.includes("not verified")) return "sender_domain_not_verified";
   if (response.status === 401 || response.status === 403) return "key_not_accepted";
   return "refused";

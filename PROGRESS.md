@@ -7,7 +7,7 @@ Plan and mockups: approved by Niels on 24 December 2026. Final version plan: app
 - **One design system.** Tokens, type, buttons, fields, header, menu and footer are in `src/app/globals.css`. Each page's own styles are in `src/styles`, scoped to that page's class. Tailwind and the old component library are no longer loaded on any page.
 - **Two fonts** (Bricolage Grotesque, Instrument Sans), loaded with `next/font` from `src/fonts`.
 - **Every form goes to one list**, `FORM_RECIPIENTS` in `src/lib/public-site/chapters.ts`. No chapter routing, ZIP code or chapter picker.
-- **One email setting is enough to test:** `RESEND_API_KEY`. Without `FOS_FROM_EMAIL`, mail comes from Resend's own test sender, which only delivers to the address the Resend account was opened with.
+- **One email setting is enough:** `RESEND_API_KEY`. Mail comes from `hello@mail.futureofstem.site`, because Resend's records are on `mail.futureofstem.site` and not on `futureofstem.site` (checked in DNS on December 26, 2026).
 - **"Request sent" only shows when the email service accepted the message.**
 - **Drafts** are kept in this browser tab (`sessionStorage`), so a refresh or the back button loses nothing. After sending, a refresh still says "Request sent" so nobody sends twice. All of it goes when the tab closes, in case the computer is shared.
 - **Fields are uncontrolled on purpose**, so text typed before the page's script loads on a slow phone isn't wiped.

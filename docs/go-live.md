@@ -9,15 +9,9 @@ Nothing here happens until Niels says so. Everything is in the same Vercel accou
 
 ## 1. Email
 
-1. In Resend, open **Domains** and check that `futureofstem.site` says **Verified**. The live project already has a Resend key, so the account exists. If the domain isn't verified, press **Add domain** and copy the records it shows into Hostinger's DNS page.
+1. In Resend, open **Domains** and check that `mail.futureofstem.site` says **Verified**. Its records are already in the domain's settings, so nothing should need adding.
 2. In **API Keys**, create a key called `new site` with **Sending access**.
-3. In Vercel, open `future-of-stem-redesign-test`, then **Settings > Environment Variables**. Add these for **Production** and **Preview**:
-
-   | Name | Value |
-   | --- | --- |
-   | `RESEND_API_KEY` | the new key |
-   | `FOS_FROM_EMAIL` | `Future of STEM <hello@futureofstem.site>` (it doesn't need a mailbox: replies go to whoever wrote) |
-
+3. In Vercel, open `future-of-stem-redesign-test`, then **Settings > Environment Variables**. Add `RESEND_API_KEY` with the new key, for **Production** and **Preview**. Nothing else is needed: mail comes from `hello@mail.futureofstem.site`, and Reply goes to whoever wrote.
 4. Redeploy the preview. `/api/contact` should say `"available": true`.
 5. With Niels's yes, send one test from each form to nielsr@clemson.edu. Check they arrive, aren't in spam, and that Reply goes to the person who wrote.
 

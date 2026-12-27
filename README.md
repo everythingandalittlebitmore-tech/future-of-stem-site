@@ -31,7 +31,7 @@ Set these in Vercel under **Settings > Environment Variables**. Never put them i
 | Name | What it's for |
 | --- | --- |
 | `RESEND_API_KEY` | Needed. Lets the forms send email. |
-| `FOS_FROM_EMAIL` | Needed before launch. The sender, such as `Future of STEM <hello@futureofstem.site>`, once the domain is verified in Resend. Without it, mail comes from Resend's test sender, which only reaches the address the Resend account was opened with. |
+| `FOS_FROM_EMAIL` | Optional. Another sender. Without it, mail comes from `hello@mail.futureofstem.site`, because Resend is set up for `mail.futureofstem.site`. |
 | `FOS_SHEET_URL` | Optional. Also saves requests to a Google Sheet. See `docs/google-sheet-backup.md`. |
 
 `/api/contact` shows `"available": true` once the key is in place. Opening it never sends anything.

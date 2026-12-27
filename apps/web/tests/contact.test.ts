@@ -142,13 +142,13 @@ describe("the form address", () => {
       expect(sentBody(call)).not.toHaveProperty("cc");
     }
     expect(sentBody(0).reply_to).toBe("teacher@example.org");
-    expect(sentBody(0).from).toBe("Future of STEM <onboarding@resend.dev>");
+    expect(sentBody(0).from).toBe("Future of STEM <hello@mail.futureofstem.site>");
   });
 
-  it("uses the club's own sender once it's set", async () => {
-    vi.stubEnv("FOS_FROM_EMAIL", "Future of STEM <hello@futureofstem.site>");
+  it("can use another sender", async () => {
+    vi.stubEnv("FOS_FROM_EMAIL", "Future of STEM <talks@example.org>");
     await post(talk);
-    expect(sentBody().from).toBe("Future of STEM <hello@futureofstem.site>");
+    expect(sentBody().from).toBe("Future of STEM <talks@example.org>");
   });
 
   it("never says sent when it wasn't", async () => {
