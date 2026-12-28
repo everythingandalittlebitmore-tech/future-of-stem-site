@@ -121,7 +121,8 @@ describe("the form address", () => {
     delete (globalThis as { __fosContact?: unknown }).__fosContact;
     vi.stubGlobal("fetch", send);
     vi.stubEnv("RESEND_API_KEY", "test-key");
-    vi.stubEnv("FOS_FROM_EMAIL", "");
+    // The old site left this setting behind in Vercel. It must not change who the mail comes from.
+    vi.stubEnv("FOS_FROM_EMAIL", "Old sender <old@example.com>");
     vi.stubEnv("FOS_SHEET_URL", "");
     vi.spyOn(console, "error").mockImplementation(() => {});
     send.mockReset().mockImplementation(async () => Response.json({ id: "1" }));
@@ -143,12 +144,6 @@ describe("the form address", () => {
     }
     expect(sentBody(0).reply_to).toBe("teacher@example.org");
     expect(sentBody(0).from).toBe("Future of STEM <hello@mail.futureofstem.site>");
-  });
-
-  it("can use another sender", async () => {
-    vi.stubEnv("FOS_FROM_EMAIL", "Future of STEM <talks@example.org>");
-    await post(talk);
-    expect(sentBody().from).toBe("Future of STEM <talks@example.org>");
   });
 
   it("never says sent when it wasn't", async () => {

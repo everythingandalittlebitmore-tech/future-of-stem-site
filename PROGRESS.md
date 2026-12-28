@@ -7,7 +7,7 @@ Plan and mockups: approved by Niels on 24 December 2026. Final version plan: app
 - **One design system.** Tokens, type, buttons, fields, header, menu and footer are in `src/app/globals.css`. Each page's own styles are in `src/styles`, scoped to that page's class. Tailwind and the old component library are no longer loaded on any page.
 - **Two fonts** (Bricolage Grotesque, Instrument Sans), loaded with `next/font` from `src/fonts`.
 - **Every form goes to one list**, `FORM_RECIPIENTS` in `src/lib/public-site/chapters.ts`. No chapter routing, ZIP code or chapter picker.
-- **One email setting is enough:** `RESEND_API_KEY`. Mail comes from `hello@mail.futureofstem.site`, because Resend's records are on `mail.futureofstem.site` and not on `futureofstem.site` (checked in DNS on December 26, 2026).
+- **One email setting is enough:** `RESEND_API_KEY`. Mail always comes from `hello@mail.futureofstem.site`, because Resend's records are on `mail.futureofstem.site` and not on `futureofstem.site` (checked in DNS on December 26, 2026). The old site's `FOS_FROM_EMAIL` setting is ignored.
 - **"Request sent" only shows when the email service accepted the message.**
 - **Drafts** are kept in this browser tab (`sessionStorage`), so a refresh or the back button loses nothing. After sending, a refresh still says "Request sent" so nobody sends twice. All of it goes when the tab closes, in case the computer is shared.
 - **Fields are uncontrolled on purpose**, so text typed before the page's script loads on a slow phone isn't wiped.
@@ -58,7 +58,7 @@ Five AI reviewers and one skeptic went through the site without knowing how it w
 
 - [x] Every page, form and state built, pushed and on the preview
 - [x] Final version: majors, closest college, logo, chapters, Home, one set of text sizes, plainer words
-- [x] 50 unit tests and 141 browser tests on phone and laptop, with accessibility checks on every page
+- [x] 49 unit tests and 141 browser tests on phone and laptop, with accessibility checks on every page
 - [x] Lighthouse: accessibility, best practices and search all 100. Speed 92 to 100
 - [x] Looked at on Niels's own laptop, at computer and phone size
 - [x] All 120 major guides opened at 320, 390, 768 and 1280 px: nothing cut off, nothing sideways

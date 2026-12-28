@@ -1,38 +1,36 @@
-# Moving to futureofstem.site
+# Going live at futureofstem.site
 
-Nothing here happens until Niels says so. Everything is in the same Vercel account, and the domain's settings at Hostinger stay as they are.
+Nothing here happens until Niels says so.
+
+The live Vercel project, `web`, already has the domain and a working `RESEND_API_KEY`. So the new site goes live inside `web`. Nobody copies a key, the domain doesn't move, and the old version stays there to switch back to.
 
 | | Vercel project | Repo |
 | --- | --- | --- |
-| Live now | `web` | `future-of-stem-web` |
-| New site | `future-of-stem-redesign-test` | this one |
+| Live | `web` | `future-of-stem-web` |
+| Previews of the new site | `future-of-stem-redesign-test` | this one |
 
-## 1. Email
+## 1. Build it hidden (needs Niels's yes)
 
-1. In Resend, open **Domains** and check that `mail.futureofstem.site` says **Verified**. Its records are already in the domain's settings, so nothing should need adding.
-2. In **API Keys**, create a key called `new site` with **Sending access**.
-3. In Vercel, open `future-of-stem-redesign-test`, then **Settings > Environment Variables**. Add `RESEND_API_KEY` with the new key, for **Production** and **Preview**. Nothing else is needed: mail comes from `hello@mail.futureofstem.site`, and Reply goes to whoever wrote.
-4. Redeploy the preview. `/api/contact` should say `"available": true`.
-5. With Niels's yes, send one test from each form to nielsr@clemson.edu. Check they arrive, aren't in spam, and that Reply goes to the person who wrote.
+1. In `web`, turn off **Auto-assign Custom Production Domains**, so a new build can't reach visitors by itself.
+2. Make a production build of `final` from this repo in `web`, with the root folder `apps/web`. Visitors still see the old site.
+3. On the hidden build's own address, `/api/contact` should say `"available": true`.
+4. Send one test from each of the four forms to nielsr@clemson.edu. Check they arrive, aren't in spam, and that Reply goes to the person who wrote. Mail comes from `hello@mail.futureofstem.site`, because that's the address Resend is set up for.
 
-## 2. Publish
+## 2. Switch over (needs a second yes)
 
-1. On GitHub, open a pull request from `final` into `main` and choose **Squash and merge**. (Squash, because one commit on `final` briefly held two large files that don't belong in `main`.)
-2. Vercel builds `main` to the project's own address. Check the pages and one form there.
+Promote the hidden build in `web`. It takes seconds.
 
-## 3. Move the domain
+Then check on a phone at futureofstem.site: Home, a chapter, a major and Request a talk open with the padlock, and `www.futureofstem.site`, `/start` and `/stem-majors` land on the right pages.
 
-Do the two halves right after each other. Visitors may see an error for a minute or so in between.
+## 3. Right after
 
-1. In `web`, open **Settings > Domains** and remove `www.futureofstem.site`, then `futureofstem.site`.
-2. In `future-of-stem-redesign-test`, open **Settings > Domains** and add `futureofstem.site`. Then add `www.futureofstem.site` and set it to redirect to `futureofstem.site`.
-
-## 4. Check
-
-- Home, a chapter, a major and Request a talk open on a phone at futureofstem.site, with the padlock.
-- `www.futureofstem.site`, `/start` and `/stem-majors` land on the right pages.
-- One real request arrives.
+1. In `web`, open **Settings > Git**, disconnect `future-of-stem-web` and connect this repo, so later changes come from here. Until that's done, a push to the old repo could make a build of the old site.
+2. On GitHub, open a pull request from `final` into `main` and choose **Squash and merge**. (Squash, because one commit on `final` briefly held two large files that don't belong in `main`.)
 
 ## Going back
 
-Remove the domain from `future-of-stem-redesign-test` and add it to `web` again. That project stays as it is, so the old site comes straight back.
+In `web`, open **Deployments**, find `dpl_EschmhR5Wvs9weBNQqFmE4oJyShu` (the old site) and choose **Instant Rollback**.
+
+## If `web` can't build this repo
+
+Make a new Resend key with **Sending access**, add it as `RESEND_API_KEY` in `future-of-stem-redesign-test` for Production and Preview, run the four tests on the preview, merge `final` into `main`, then move the domain from `web` to that project.

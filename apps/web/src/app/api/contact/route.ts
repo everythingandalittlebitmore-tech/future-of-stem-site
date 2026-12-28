@@ -64,7 +64,7 @@ export async function POST(request: Request) {
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "Idempotency-Key": idempotencyKey(payload) },
       signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
       body: JSON.stringify({
-        from: process.env.FOS_FROM_EMAIL?.trim() || SENDER,
+        from: SENDER,
         to: [...FORM_RECIPIENTS],
         subject: email.subject,
         text: email.text,
