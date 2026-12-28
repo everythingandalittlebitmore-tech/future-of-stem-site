@@ -11,7 +11,7 @@ The live Vercel project, `web`, already has the domain and a working `RESEND_API
 
 ## 1. Build it hidden (done December 28, 2026)
 
-The hidden build is `dpl_53cgRFdxR7iFNifFq3iN7BXgvftJ`, from commit `812f2f5`. (An earlier one, `dpl_HyN4uyRSDS93Gr8FTU2gxkSESVGh`, sent the four test emails. Only the wording changed since.) Email is on, all four test forms were accepted, every address in the old sitemap lands on a page, and futureofstem.site still shows the old site. Waiting for Niels to say the four emails arrived.
+The hidden build to publish is `dpl_C3V9ogKvWHnGMvJqb9CH4nTxpWcD`, from commit `f4da859`. (An earlier one, `dpl_HyN4uyRSDS93Gr8FTU2gxkSESVGh`, sent the four test emails. Since then: wording, the team page, and what search engines read. The forms and email are the same.) Email is on, all four test forms were accepted, every address in the old sitemap lands on a page, and futureofstem.site still shows the old site. Waiting for Niels to say the four emails arrived.
 
 1. In `web`, check that **Auto-assign Custom Production Domains** is off, so a new build can't reach visitors by itself. (It has been since September 15, 2026.)
 2. Make a production build of `final` from this repo in `web`, with the root folder `apps/web`. Visitors still see the old site.
