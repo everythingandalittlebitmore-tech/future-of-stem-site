@@ -11,7 +11,7 @@ The live Vercel project, `web`, already has the domain and a working `RESEND_API
 
 ## 1. Build it hidden (done December 28, 2026)
 
-The hidden build is `dpl_HyN4uyRSDS93Gr8FTU2gxkSESVGh`, from commit `2e04d76`. Email is on, all four test forms were accepted, every address in the old sitemap lands on a page, and futureofstem.site still shows the old site. Waiting for Niels to say the four emails arrived.
+The hidden build is `dpl_53cgRFdxR7iFNifFq3iN7BXgvftJ`, from commit `812f2f5`. (An earlier one, `dpl_HyN4uyRSDS93Gr8FTU2gxkSESVGh`, sent the four test emails. Only the wording changed since.) Email is on, all four test forms were accepted, every address in the old sitemap lands on a page, and futureofstem.site still shows the old site. Waiting for Niels to say the four emails arrived.
 
 1. In `web`, check that **Auto-assign Custom Production Domains** is off, so a new build can't reach visitors by itself. (It has been since September 15, 2026.)
 2. Make a production build of `final` from this repo in `web`, with the root folder `apps/web`. Visitors still see the old site.
@@ -31,7 +31,7 @@ Then check on a phone at futureofstem.site: Home, a chapter, a major and Request
 
 ## Going back
 
-In `web`, open **Deployments**, find `dpl_EschmhR5Wvs9weBNQqFmE4oJyShu` (the old site) and choose **Instant Rollback**.
+In `web`, open **Deployments**, find `dpl_EschmhR5Wvs9weBNQqFmE4oJyShu` (the old site) and choose **Instant Rollback**. On this free plan, that only reaches the version that was live just before. If the new site has been published more than once, choose **Promote to Production** on the old one instead.
 
 ## If `web` can't build this repo
 
