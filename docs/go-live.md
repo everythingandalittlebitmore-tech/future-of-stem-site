@@ -9,16 +9,18 @@ The live Vercel project, `web`, already has the domain and a working `RESEND_API
 | Live | `web` | `future-of-stem-web` |
 | Previews of the new site | `future-of-stem-redesign-test` | this one |
 
-## 1. Build it hidden (needs Niels's yes)
+## 1. Build it hidden (done December 28, 2026)
 
-1. In `web`, turn off **Auto-assign Custom Production Domains**, so a new build can't reach visitors by itself.
+The hidden build is `dpl_HyN4uyRSDS93Gr8FTU2gxkSESVGh`, from commit `2e04d76`. Email is on, all four test forms were accepted, every address in the old sitemap lands on a page, and futureofstem.site still shows the old site. Waiting for Niels to say the four emails arrived.
+
+1. In `web`, check that **Auto-assign Custom Production Domains** is off, so a new build can't reach visitors by itself. (It has been since September 15, 2026.)
 2. Make a production build of `final` from this repo in `web`, with the root folder `apps/web`. Visitors still see the old site.
 3. On the hidden build's own address, `/api/contact` should say `"available": true`.
 4. Send one test from each of the four forms to nielsr@clemson.edu. Check they arrive, aren't in spam, and that Reply goes to the person who wrote. Mail comes from `hello@mail.futureofstem.site`, because that's the address Resend is set up for.
 
 ## 2. Switch over (needs a second yes)
 
-Promote the hidden build in `web`. It takes seconds.
+Promote the hidden build in `web`.
 
 Then check on a phone at futureofstem.site: Home, a chapter, a major and Request a talk open with the padlock, and `www.futureofstem.site`, `/start` and `/stem-majors` land on the right pages.
 
