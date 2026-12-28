@@ -47,6 +47,10 @@ Five AI reviewers and one skeptic went through the site without knowing how it w
 - **A question about a major arrives with its college**, since Nursing isn't the same everywhere.
 - **Looks:** footer logo and slogan, the logo circle on phones, "Other chapters" label, Semester Setup steps and two unstyled buttons, compare table on tablets, Clemson's tower roof, high-contrast mode.
 
+## No dashes, December 28, 2026
+
+Niels wants no dashes in the wording. A browser test now checks every main page for them. Two things keep theirs: "X-ray", because that's how it's spelled, and the request in Semester Setup, because it's written for ChatGPT and changing it could break the files it makes.
+
 ## Left alone on purpose
 
 - **Portraits and photos.** Niels asked for both to stay.
@@ -58,7 +62,7 @@ Five AI reviewers and one skeptic went through the site without knowing how it w
 
 - [x] Every page, form and state built, pushed and on the preview
 - [x] Final version: majors, closest college, logo, chapters, Home, one set of text sizes, plainer words
-- [x] 49 unit tests and 141 browser tests on phone and laptop, with accessibility checks on every page
+- [x] 49 unit tests and 149 browser tests on phone and laptop, with accessibility checks on every page
 - [x] Lighthouse: accessibility, best practices and search all 100. Speed 92 to 100
 - [x] Looked at on Niels's own laptop, at computer and phone size
 - [x] All 120 major guides opened at 320, 390, 768 and 1280 px: nothing cut off, nothing sideways

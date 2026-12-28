@@ -26,7 +26,7 @@ Then check on a phone at futureofstem.site: Home, a chapter, a major and Request
 
 ## 3. Right after
 
-1. In `web`, open **Settings > Git**, disconnect `future-of-stem-web` and connect this repo, so later changes come from here. Until that's done, a push to the old repo could make a build of the old site.
+1. In `web`, open **Settings > Git**, disconnect `future-of-stem-web` and connect this repo, so later changes come from here. Until that's done, new work here has to be built in `web` by hand, the way step 1 does it. A push to the old repo can't replace the live site, because automatic go-live is off.
 2. On GitHub, open a pull request from `final` into `main` and choose **Squash and merge**. (Squash, because one commit on `final` briefly held two large files that don't belong in `main`.)
 
 ## Going back

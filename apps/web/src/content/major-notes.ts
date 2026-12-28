@@ -13,7 +13,7 @@ export interface MajorNotes {
 
 export const majorNotes: Record<string, MajorNotes> = {
   agribusiness: {
-    know: "Jobs running a farm usually go to people who’ve already worked on one, so get some hands-on time early.",
+    know: "Jobs running a farm usually go to people who’ve already worked on one, so try to work on one early.",
     ask: ["Do you care how food gets sold, not just how it’s grown?", "Could you make a plan with numbers, knowing the weather might wreck it?"],
   },
   "agricultural-education": {

@@ -9,10 +9,10 @@ import "@/styles/tools.css";
 export const metadata = metadataFor("/tools/class-help");
 
 const campus = [
-  { name: "Academic Success Center", line: "Tutoring, study groups led by students who did well in the class, and one-on-one coaching.", href: "https://www.clemson.edu/asc/" },
+  { name: "Academic Success Center", line: "Tutoring, study groups led by students who did well in the class, and private coaching.", href: "https://www.clemson.edu/asc/" },
   { name: "PEER and WISE", line: "Mentors and community for engineering students.", href: "https://www.clemson.edu/cecas/departments/peer-wise/" },
   { name: "Clemson Libraries", line: "Study spaces, course reserves, and help with research and citations.", href: "https://libraries.clemson.edu/" },
-  { name: "Career Center", line: "Resumes, interviews, internships and co-ops.", href: "https://career.clemson.edu/" },
+  { name: "Career Center", line: "Resumes, interviews and internships.", href: "https://career.clemson.edu/" },
   { name: "Canvas and tech help", line: "Canvas, software, accounts and campus computers.", href: "https://www.clemson.edu/ccit/" },
 ];
 

@@ -61,7 +61,7 @@ export interface MajorGuide {
 }
 
 /** Lower case, unless the word is a name or initials: "DNA and proteins", "Earth science". */
-const inSentence = (text: string) => (/^([A-Z]{2}|Earth|El )/.test(text) ? text : text[0].toLowerCase() + text.slice(1));
+const inSentence = (text: string) => (/^([A-Z]{2}|Earth|El |X-ray)/.test(text) ? text : text[0].toLowerCase() + text.slice(1));
 const list = (items: readonly string[]) => {
   const words = items.map(inSentence);
   const joint = words.some((word) => word.includes(",")) ? "; " : ", ";

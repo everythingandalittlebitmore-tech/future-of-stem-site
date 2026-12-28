@@ -65,7 +65,7 @@ export const chapters: readonly ChapterRecord[] = [
     colors: { card: "#f7b674", deep: "#2c1b39", accent: "#98431e", soft: "#fbe6cf" },
     leaders: [
       { name: "Niels Restrepo", role: "Founder and president", portrait: "/leadership/niels-restrepo.webp" },
-      { name: "Caleb Milam", role: "Co-founder and vice president", portrait: "/leadership/caleb-milam.webp" },
+      { name: "Caleb Milam", role: "Cofounder and vice president", portrait: "/leadership/caleb-milam.webp" },
       { name: "Drake Jones", role: "Treasurer", portrait: "/leadership/drake-jones.webp" },
     ],
     join: { label: "Join on TigerQuest", href: "https://clemson.campuslabs.com/engage/organization/futureofstem" },

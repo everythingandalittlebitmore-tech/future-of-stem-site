@@ -15,7 +15,7 @@ import "@/styles/home.css";
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: "Future of STEM", url: siteUrl, description: "A student-run club, started at Clemson University. College STEM students visit high schools and talk about picking a major." },
+    { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: "Future of STEM", url: siteUrl, description: "A club run by students, started at Clemson University. College STEM students visit high schools and talk about picking a major." },
     { "@type": "WebSite", "@id": `${siteUrl}/#website`, name: "Future of STEM", url: siteUrl, publisher: { "@id": `${siteUrl}/#organization` } },
   ],
 };
@@ -70,7 +70,7 @@ export default function Home() {
           <Slide />
           <div className="row">
             <div>
-              <p className="lead">We tell your class how we picked our majors, then take questions. You need a TV or projector. Students keep a take-home recap.</p>
+              <p className="lead">We tell your class how we picked our majors, then take questions. You need a TV or projector. Students get a recap to take home.</p>
               <Link className="btn" href="/request">Request a talk</Link>
             </div>
             <ClassPeriod />
@@ -101,7 +101,7 @@ export default function Home() {
               <p className="lead">In our first semester, Clemson members gave 15+ talks at 10 schools, with 200+ attendees.</p>
             </div>
             <div className="pair">
-              {[{ person: niels, title: "Founder and president" }, { person: caleb, title: "Co-founder and vice president" }].map(({ person, title }) => (
+              {[{ person: niels, title: "Founder and president" }, { person: caleb, title: "Cofounder and vice president" }].map(({ person, title }) => (
                 <figure key={person.name}>
                   <Image src={person.portrait} alt={person.name} width={900} height={1125} sizes="(min-width: 1280px) 300px, (min-width: 900px) 25vw, 45vw" />
                   <figcaption><b className="h3">{person.name}</b><span>{title}</span></figcaption>

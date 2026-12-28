@@ -242,9 +242,9 @@ export const clemsonMajorRequirements = {
     variants: [
       { label: "Nursing, B.S.", href: catalogProgram(16745) },
       { label: "Nursing: Accelerated Second Degree, B.S.", href: catalogProgram(16842) },
-      { label: "Nursing: First-Year Change of Major, B.S.", href: catalogProgram(16864) },
+      { label: "Nursing: First Year Change of Major, B.S.", href: catalogProgram(16864) },
       { label: "Nursing: Registered Nurse B.S. Completion Program", href: catalogProgram(16746) },
-      { label: "Nursing: Upper-Class Change of Major and Transfer Students, B.S.", href: catalogProgram(16841) },
+      { label: "Nursing: Upper Class Change of Major and Transfer Students, B.S.", href: catalogProgram(16841) },
     ],
   },
 } as const satisfies Record<string, ClemsonMajorRequirements>;

@@ -35,7 +35,7 @@ export function SiteFooter({ request }: { request: string }) {
         </div>
         <div className="base">
           <span className="pill"><Image src="/fos-logo-mark.png" alt="Future of STEM" width={196} height={80} /></span>
-          <span>A student-run club, started at Clemson University.</span>
+          <span>A club run by students, started at Clemson University.</span>
         </div>
       </div>
       <div className="stripe" aria-hidden="true" />

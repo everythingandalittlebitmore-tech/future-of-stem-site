@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { pages } from "../src/lib/site";
 
-const addresses = [...pages.map((page) => page.path), "/majors/clemson/computer-science", "/majors/umass-lowell/plastics-engineering", "/majors/clemson/bioengineering", "/majors/mcphs/pharmacy", "/majors/cu-boulder/statistics-and-data-science", "/majors?compare=civil-engineering,electrical-engineering,bioengineering"];
+const addresses = [...pages.map((page) => page.path), "/majors/clemson/computer-science", "/majors/umass-lowell/plastics-engineering", "/majors/clemson/bioengineering", "/majors/mcphs/pharmacy", "/majors/mcphs/radiography", "/majors/mcphs/diagnostic-medical-sonography", "/majors/clemson/agribusiness", "/majors/clemson/nursing", "/majors/cu-boulder/statistics-and-data-science", "/majors?compare=civil-engineering,electrical-engineering,bioengineering"];
 
 for (const address of addresses) {
   test(`${address} loads cleanly, fits, and passes accessibility checks`, async ({ page }) => {
@@ -23,6 +23,16 @@ for (const address of addresses) {
       await page.setViewportSize({ width, height: 800 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `sideways scroll at ${width}`).toBeLessThanOrEqual(0);
     }
+    // Niels wants no dashes in the wording. "X-ray" is just how it's spelled, and Semester Setup's instructions are written for ChatGPT.
+    const dashed = await page.evaluate(() => {
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const words: string[] = [];
+      while (walker.nextNode()) {
+        if (!walker.currentNode.parentElement?.closest("script, style, noscript, textarea, [aria-hidden='true']")) words.push(...(walker.currentNode.textContent ?? "").split(/\s+/));
+      }
+      return words.filter((word) => /[-\u2010-\u2015]/.test(word) && !/^x-rays?\W*$/i.test(word));
+    });
+    expect(dashed).toEqual([]);
     await page.waitForLoadState("networkidle");
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
     expect(violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target).join(", ")}`)).toEqual([]);
