@@ -8,17 +8,9 @@ import { SitePage } from "@/components/site/page";
 import { Slide } from "@/components/site/slide";
 import { classHelp } from "@/content/class-help";
 import { getSchoolDirectoryHref } from "@/content/school-major-directory";
-import { chapters } from "@/lib/public-site/chapters";
-import { siteUrl } from "@/lib/site";
+import { chapters, portraitAlt } from "@/lib/public-site/chapters";
+import { clubNode, peopleNodes, StructuredData, websiteNode } from "@/lib/structured-data";
 import "@/styles/home.css";
-
-const structuredData = {
-  "@context": "https://schema.org",
-  "@graph": [
-    { "@type": "Organization", "@id": `${siteUrl}/#organization`, name: "Future of STEM", url: siteUrl, description: "A club run by students, started at Clemson University. College STEM students visit high schools and talk about picking a major." },
-    { "@type": "WebSite", "@id": `${siteUrl}/#website`, name: "Future of STEM", url: siteUrl, publisher: { "@id": `${siteUrl}/#organization` } },
-  ],
-};
 
 const next = [
   { title: "Ask a college student", line: "A Clemson student writes back.", href: "/ask" },
@@ -30,7 +22,7 @@ export default function Home() {
   const [niels, caleb] = chapters[0].leaders;
   return (
     <SitePage className="p-home" waitForHero>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replaceAll("<", "\\u003c") }} />
+      <StructuredData nodes={[clubNode, websiteNode, ...peopleNodes]} />
 
       <section className="hero dark">
         <div className="wrap">
@@ -98,12 +90,13 @@ export default function Home() {
           <div className="story">
             <div>
               <h2 className="h2">Started by two Clemson students</h2>
-              <p className="lead">In our first semester, Clemson members gave 15+ talks at 10 schools, with 200+ attendees.</p>
+              <p className="lead">Niels Restrepo and Caleb Milam started Future of STEM at Clemson University. In our first semester, Clemson members gave 15+ talks at 10 schools, with 200+ attendees.</p>
+              <Link className="txt" href="/team">Meet the team</Link>
             </div>
             <div className="pair">
               {[{ person: niels, title: "Founder and president" }, { person: caleb, title: "Cofounder and vice president" }].map(({ person, title }) => (
                 <figure key={person.name}>
-                  <Image src={person.portrait} alt={person.name} width={900} height={1125} sizes="(min-width: 1280px) 300px, (min-width: 900px) 25vw, 45vw" />
+                  <Image src={person.portrait} alt={portraitAlt(person, chapters[0])} width={900} height={1125} sizes="(min-width: 1280px) 300px, (min-width: 900px) 25vw, 45vw" />
                   <figcaption><b className="h3">{person.name}</b><span>{title}</span></figcaption>
                 </figure>
               ))}

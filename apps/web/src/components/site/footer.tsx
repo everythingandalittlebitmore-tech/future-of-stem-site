@@ -28,6 +28,7 @@ export function SiteFooter({ request }: { request: string }) {
               <h2>Contact</h2>
               <ul>
                 <li><a href={email.href}>{email.address}</a></li>
+                <li><Link href="/team" prefetch={false}>Our team</Link></li>
                 <li><Link href="/privacy" prefetch={false}>Privacy</Link></li>
               </ul>
             </div>

@@ -51,6 +51,17 @@ Five AI reviewers and one skeptic went through the site without knowing how it w
 
 Niels wants no dashes in the wording. A browser test now checks every main page for them. Two things keep theirs: "X-ray", because that's how it's spelled, and the request in Semester Setup, because it's written for ChatGPT and changing it could break the files it makes.
 
+## Google and the team, December 28, 2026
+
+Niels wants Google's AI Overview to describe all six leaders correctly. It already did for him and Caleb, from the old home page's words and photo descriptions. Google found nothing linking Aiden, James or Michael to the club.
+
+- **One page, `/team`,** with each person's photo, full name and role. It's linked from the home page and the footer.
+- **One source for the facts.** Names, roles and bios are in `chapters.ts`. The team page, chapter pages, photo descriptions and `structured-data.tsx` all use them.
+- **Search descriptions name each chapter's president.**
+- **"Micheal" is now "Michael",** from Niels's message and Michael's own LinkedIn.
+- **Club facts only.** No hometowns, majors, grades or jobs.
+- **To settle:** Google calls Drake a cofounder, from his LinkedIn. The site says treasurer.
+
 ## Left alone on purpose
 
 - **Portraits and photos.** Niels asked for both to stay.
@@ -62,7 +73,7 @@ Niels wants no dashes in the wording. A browser test now checks every main page 
 
 - [x] Every page, form and state built, pushed and on the preview
 - [x] Final version: majors, closest college, logo, chapters, Home, one set of text sizes, plainer words
-- [x] 49 unit tests and 149 browser tests on phone and laptop, with accessibility checks on every page
+- [x] 49 unit tests and 155 browser tests on phone and laptop, with accessibility checks on every page
 - [x] Lighthouse: accessibility, best practices and search all 100. Speed 92 to 100
 - [x] Looked at on Niels's own laptop, at computer and phone size
 - [x] All 120 major guides opened at 320, 390, 768 and 1280 px: nothing cut off, nothing sideways

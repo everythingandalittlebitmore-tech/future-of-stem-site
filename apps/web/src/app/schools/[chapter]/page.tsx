@@ -8,7 +8,8 @@ import { Orbits } from "@/components/site/orbits";
 import { SitePage } from "@/components/site/page";
 import { getSchoolDirectoryHref, schoolMajorDirectoryBySchool } from "@/content/school-major-directory";
 import { chapterPages } from "@/lib/public-site/chapter-pages";
-import { chapters, getChapter, isChapterId, mailTo, requestHref, type ChapterRecord } from "@/lib/public-site/chapters";
+import { chapters, getChapter, isChapterId, mailTo, portraitAlt, requestHref, type ChapterRecord } from "@/lib/public-site/chapters";
+import { chapterNodes, StructuredData } from "@/lib/structured-data";
 import { metadataFor } from "@/lib/site";
 import "@/styles/chapter.css";
 
@@ -41,6 +42,7 @@ export default async function ChapterPage({ params }: Props) {
 
   return (
     <SitePage className={`p-chapter ${solo ? "solo" : "team"}`} waitForHero college={id}>
+      <StructuredData nodes={chapterNodes(chapter)} />
       <div className="theme" style={{ "--c": card, "--deep": deep, "--accent": accent, "--soft": soft } as CSSProperties}>
         <section className="hero">
           <div className="wrap">
@@ -80,11 +82,11 @@ export default async function ChapterPage({ params }: Props) {
           <div className="wrap">
             {solo ? (
               <>
-                <Image className="portrait" src={chapter.leaders[0].portrait} alt={chapter.leaders[0].name} width={900} height={1125} sizes="(min-width: 640px) 380px, 70vw" />
+                <Image className="portrait" src={chapter.leaders[0].portrait} alt={portraitAlt(chapter.leaders[0], chapter)} width={900} height={1125} sizes="(min-width: 640px) 380px, 70vw" />
                 <div className="copy">
                   <h2 className="h2">{chapter.leaders[0].name}</h2>
-                  <p className="role">{chapter.leaders[0].role}, {chapter.name}</p>
-                  <p className="lead">{page.about}</p>
+                  <p className="role">{chapter.leaders[0].role}</p>
+                  <p className="lead">{chapter.leaders[0].bio}</p>
                   <h3 className="h3">The rest of the team</h3>
                   <ul className="faces">
                     {rest.map((person) => (
@@ -98,7 +100,7 @@ export default async function ChapterPage({ params }: Props) {
                 <h2 className="h2">{page.record}</h2>
                 <ul className="portraits">
                   {chapter.leaders.map((person) => (
-                    <li key={person.name}><Image src={person.portrait} alt={person.name} width={900} height={1125} sizes="(min-width: 700px) 340px, 44vw" /><b className="h3">{person.name}</b><span>{person.role}</span></li>
+                    <li key={person.name}><Image src={person.portrait} alt={portraitAlt(person, chapter)} width={900} height={1125} sizes="(min-width: 700px) 340px, 44vw" /><b className="h3">{person.name}</b><span>{person.role}</span></li>
                   ))}
                 </ul>
               </>

@@ -1,0 +1,106 @@
+/* Our team */
+.p-team .hero {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 2px solid var(--ink);
+  background: var(--grid) var(--mint);
+}
+/* On a phone the rings would run behind the title. */
+.p-team .hero .orbits {
+  display: none;
+  position: absolute;
+  right: -120px;
+  top: 50%;
+  width: 380px;
+  max-width: none;
+  color: color-mix(in srgb, var(--teal) 30%, transparent);
+  transform: translateY(-50%);
+}
+.p-team .hero .orbits g + g {
+  display: none;
+}
+.p-team .hero .wrap {
+  position: relative;
+  padding-top: 40px;
+  padding-bottom: 36px;
+}
+.p-team .hero .h1 {
+  max-width: 9em;
+}
+.p-team .hero .lead {
+  margin-top: 18px;
+  color: var(--ink);
+}
+.p-team .newer {
+  border-top: 1px solid var(--line);
+}
+.p-team .head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+}
+.p-team .people {
+  display: grid;
+  gap: 34px;
+  margin-top: 28px;
+}
+.p-team .people li {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  gap: 24px;
+  scroll-margin-top: 110px;
+}
+.p-team .people img {
+  width: 100%;
+  aspect-ratio: 4 / 4.8;
+  border-radius: 4px;
+  box-shadow: 9px 9px 0 var(--c);
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.p-team .people p {
+  margin-top: 8px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.p-team .people .link {
+  display: inline-block;
+  margin-top: 10px;
+}
+@media (min-width: 640px) {
+  .p-team .hero .orbits {
+    display: block;
+  }
+}
+@media (min-width: 760px) {
+  .p-team .people {
+    grid-template-columns: repeat(3, minmax(0, 340px));
+    justify-content: space-between;
+    gap: 36px;
+    margin-top: 40px;
+  }
+  .p-team .people li {
+    display: block;
+  }
+  .p-team .people li > div {
+    margin-top: 26px;
+  }
+}
+@media (min-width: 900px) {
+  .p-team .hero .wrap {
+    padding-top: 56px;
+    padding-bottom: 52px;
+  }
+  .p-team .hero .orbits {
+    right: 4vw;
+    width: 520px;
+  }
+  .p-team .hero .orbits g + g {
+    display: inline;
+  }
+  .p-team .people img {
+    box-shadow: 12px 12px 0 var(--c);
+  }
+}

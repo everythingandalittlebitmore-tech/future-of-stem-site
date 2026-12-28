@@ -9,8 +9,11 @@
 export type ChapterId = "clemson" | "mcphs" | "umass-lowell" | "cu-boulder";
 
 export interface Leader {
+  /** Spelled the way they spell it. Google repeats this, so check it twice. */
   name: string;
   role: string;
+  /** Who they are in a sentence or two, for the team page and their chapter's page. Club facts only. */
+  bio: string;
   /** 4:5 portrait in public/leadership, 900 x 1125. */
   portrait: string;
 }
@@ -23,6 +26,8 @@ export interface ChapterRecord {
   short: string;
   /** The college's full name and state, as teachers know it. */
   college: string;
+  /** The name on the college's own site, for search engines. */
+  collegeInFull: string;
   state: string;
   /** Name inside a sentence: "high schools near Lowell". */
   near: string;
@@ -57,6 +62,7 @@ export const chapters: readonly ChapterRecord[] = [
     name: "Clemson",
     short: "Clemson",
     college: "Clemson University",
+    collegeInFull: "Clemson University",
     state: "South Carolina",
     near: "Clemson",
     town: "Clemson, SC",
@@ -64,9 +70,9 @@ export const chapters: readonly ChapterRecord[] = [
     status: "founding",
     colors: { card: "#f7b674", deep: "#2c1b39", accent: "#98431e", soft: "#fbe6cf" },
     leaders: [
-      { name: "Niels Restrepo", role: "Founder and president", portrait: "/leadership/niels-restrepo.webp" },
-      { name: "Caleb Milam", role: "Cofounder and vice president", portrait: "/leadership/caleb-milam.webp" },
-      { name: "Drake Jones", role: "Treasurer", portrait: "/leadership/drake-jones.webp" },
+      { name: "Niels Restrepo", role: "Founder and president", bio: "Niels is the founder and president of Future of STEM. He started the club at Clemson University with Caleb and leads the school visits.", portrait: "/leadership/niels-restrepo.webp" },
+      { name: "Caleb Milam", role: "Cofounder and vice president", bio: "Caleb is the cofounder and vice president of Future of STEM. He gives talks at high schools and keeps members informed.", portrait: "/leadership/caleb-milam.webp" },
+      { name: "Drake Jones", role: "Treasurer", bio: "Drake is the treasurer of Future of STEM at Clemson University. He looks after the budget and the records.", portrait: "/leadership/drake-jones.webp" },
     ],
     join: { label: "Join on TigerQuest", href: "https://clemson.campuslabs.com/engage/organization/futureofstem" },
     photo: { src: "/chapters/photos/clemson-campus.webp", width: 765, height: 883, alt: "Tillman Hall and its clock tower at Clemson University", position: "50% 0" },
@@ -76,13 +82,14 @@ export const chapters: readonly ChapterRecord[] = [
     name: "MCPHS Boston",
     short: "MCPHS",
     college: "MCPHS",
+    collegeInFull: "Massachusetts College of Pharmacy and Health Sciences",
     state: "Boston",
     near: "Boston",
     town: "Boston, MA",
     href: "/schools/mcphs",
     status: "new",
     colors: { card: "#eeb1bf", deep: "#3c1529", accent: "#9c3051", soft: "#f9e1e6" },
-    leaders: [{ name: "Micheal McNaught", role: "President", portrait: "/leadership/micheal-mcnaught.webp" }],
+    leaders: [{ name: "Michael McNaught", role: "President", bio: "Michael is the president of Future of STEM at MCPHS in Boston. The chapter starts in spring 2027.", portrait: "/leadership/michael-mcnaught.webp" }],
     join: {
       // When the club page is up, swap this for its link and remove byEmail.
       label: "Email us to join",
@@ -96,13 +103,14 @@ export const chapters: readonly ChapterRecord[] = [
     name: "UMass Lowell",
     short: "UMass Lowell",
     college: "UMass Lowell",
+    collegeInFull: "University of Massachusetts Lowell",
     state: "Massachusetts",
     near: "Lowell",
     town: "Lowell, MA",
     href: "/schools/umass-lowell",
     status: "new",
     colors: { card: "#a5cce2", deep: "#163d55", accent: "#194b66", soft: "#d9eaf4" },
-    leaders: [{ name: "James Sciacca", role: "President", portrait: "/leadership/james-sciacca.webp" }],
+    leaders: [{ name: "James Sciacca", role: "President", bio: "James is the president of Future of STEM at the University of Massachusetts Lowell. The chapter starts in spring 2027.", portrait: "/leadership/james-sciacca.webp" }],
     join: { label: "Join on CampusGroups", href: "https://uml.campusgroups.com/FOS/" },
     photo: { src: "/chapters/photos/lowell-campus.webp", width: 760, height: 875, alt: "Cumnock Hall at UMass Lowell" },
   },
@@ -111,17 +119,24 @@ export const chapters: readonly ChapterRecord[] = [
     name: "CU Boulder",
     short: "CU Boulder",
     college: "CU Boulder",
+    collegeInFull: "University of Colorado Boulder",
     state: "Colorado",
     near: "Boulder",
     town: "Boulder, CO",
     href: "/schools/cu-boulder",
     status: "new",
     colors: { card: "#f3d692", deep: "#332a1b", accent: "#714a10", soft: "#faecc9" },
-    leaders: [{ name: "Aiden Paquette", role: "President", portrait: "/leadership/aiden-paquette.webp" }],
+    leaders: [{ name: "Aiden Paquette", role: "President", bio: "Aiden is the president of Future of STEM at the University of Colorado Boulder. The chapter starts in spring 2027.", portrait: "/leadership/aiden-paquette.webp" }],
     join: { label: "Join on BuffConnect", href: "https://buffconnect.colorado.edu/FOS/" },
     photo: { src: "/chapters/photos/boulder-campus.webp", width: 1200, height: 1344, alt: "Old Main at CU Boulder with the Flatirons behind it" },
   },
 ];
+
+/** What a portrait shows, in full. Google's answers about Niels and Caleb came almost word for word from descriptions like these. */
+export function portraitAlt(leader: Leader, chapter: ChapterRecord) {
+  const club = /founder/i.test(leader.role) ? "Future of STEM" : `Future of STEM at ${chapter.name}`;
+  return `${leader.name}, ${leader.role.toLowerCase()} of ${club}`;
+}
 
 export function getChapter(id: ChapterId): ChapterRecord {
   const chapter = chapters.find((record) => record.id === id);

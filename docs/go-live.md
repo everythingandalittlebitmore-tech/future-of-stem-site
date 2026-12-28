@@ -26,6 +26,7 @@ Then check on a phone at futureofstem.site: Home, a chapter, a major and Request
 
 ## 3. Right after
 
+0. So Google reads the new pages soon, Niels opens [Search Console](https://search.google.com/search-console), adds futureofstem.site, submits `https://futureofstem.site/sitemap.xml`, and asks it to index `/`, `/team` and the four chapter pages. The full plan is the "Google and the team" tab of the plan document.
 1. In `web`, open **Settings > Git**, disconnect `future-of-stem-web` and connect this repo, so later changes come from here. Until that's done, new work here has to be built in `web` by hand, the way step 1 does it. A push to the old repo can't replace the live site, because automatic go-live is off.
 2. On GitHub, open a pull request from `final` into `main` and choose **Squash and merge**. (Squash, because one commit on `final` briefly held two large files that don't belong in `main`.)
 

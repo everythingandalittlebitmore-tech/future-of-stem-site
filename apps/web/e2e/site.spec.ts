@@ -227,3 +227,38 @@ test("comparing never splits a word, down to a small tablet", async ({ page }) =
     expect(tight, String(width)).toEqual([]);
   }
 });
+
+const team = [
+  ["Niels Restrepo", "founder and president of Future of STEM", "/schools/clemson"],
+  ["Caleb Milam", "cofounder and vice president of Future of STEM", "/schools/clemson"],
+  ["Drake Jones", "treasurer of Future of STEM at Clemson", "/schools/clemson"],
+  ["Michael McNaught", "president of Future of STEM at MCPHS", "/schools/mcphs"],
+  ["James Sciacca", "president of Future of STEM at the University of Massachusetts Lowell", "/schools/umass-lowell"],
+  ["Aiden Paquette", "president of Future of STEM at the University of Colorado Boulder", "/schools/cu-boulder"],
+] as const;
+
+test("the team page says who everyone is, and search engines get the same facts", async ({ page }) => {
+  await page.goto("/team");
+  await expect(page.locator("main h3")).toHaveText(team.map(([name]) => name));
+  for (const [name, role] of team) {
+    const person = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name }) });
+    await expect(person).toContainText(role);
+    await expect(person.getByRole("img")).toHaveAttribute("alt", new RegExp(`^${name}, .*Future of STEM`));
+  }
+  const { "@graph": facts } = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!) as { "@graph": Record<string, unknown>[] };
+  const ids = new Set(facts.map((fact) => fact["@id"]));
+  const people = facts.filter((fact) => fact["@type"] === "Person");
+  expect(people.map((person) => person.name)).toEqual(team.map(([name]) => name));
+  const club = facts.find((fact) => fact.name === "Future of STEM")!;
+  expect((club.founder as { "@id": string }[]).map((founder) => founder["@id"])).toEqual(people.slice(0, 2).map((person) => person["@id"]));
+  for (const person of people) for (const group of person.memberOf as { "@id": string }[]) expect(ids).toContain(group["@id"]);
+});
+
+test("each chapter's page and its search description name who runs it", async ({ page }) => {
+  for (const [name, , chapter] of team) {
+    await page.goto(chapter);
+    await expect(page.locator(".people")).toContainText(name);
+    expect(await page.locator('meta[name="description"]').getAttribute("content")).toContain(name);
+    expect(await page.locator('script[type="application/ld+json"]').textContent()).toContain(`"name":"${name}"`);
+  }
+});
