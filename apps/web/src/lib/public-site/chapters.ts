@@ -14,6 +14,8 @@ export interface Leader {
   role: string;
   /** Who they are in a sentence or two, for the team page and their chapter's page. Club facts only. */
   bio: string;
+  /** Their own page. The first line says their full name, college and role together, because that's what people search for. */
+  profile: readonly string[];
   /** 4:5 portrait in public/leadership, 900 x 1125. */
   portrait: string;
 }
@@ -70,9 +72,9 @@ export const chapters: readonly ChapterRecord[] = [
     status: "founding",
     colors: { card: "#f7b674", deep: "#2c1b39", accent: "#98431e", soft: "#fbe6cf" },
     leaders: [
-      { name: "Niels Restrepo", role: "Founder and president", bio: "Niels is the founder and president of Future of STEM. He started the club at Clemson University with Caleb and leads the school visits.", portrait: "/leadership/niels-restrepo.webp" },
-      { name: "Caleb Milam", role: "Cofounder and vice president", bio: "Caleb is the cofounder and vice president of Future of STEM. He gives talks at high schools and keeps members informed.", portrait: "/leadership/caleb-milam.webp" },
-      { name: "Drake Jones", role: "Treasurer", bio: "Drake is the treasurer of Future of STEM at Clemson University. He looks after the budget and the records.", portrait: "/leadership/drake-jones.webp" },
+      { name: "Niels Restrepo", role: "Founder and president", bio: "Niels is the founder and president of Future of STEM. He started the club at Clemson University with Caleb and leads the school visits.", profile: ["Niels Restrepo is a Clemson University student and the founder and president of Future of STEM.", "He started the club with Caleb Milam and leads the school visits. In the first semester, Clemson members gave 15+ talks at 10 schools, with 200+ attendees."], portrait: "/leadership/niels-restrepo.webp" },
+      { name: "Caleb Milam", role: "Cofounder and vice president", bio: "Caleb is the cofounder and vice president of Future of STEM. He gives talks at high schools and keeps members informed.", profile: ["Caleb Milam is a Clemson University student and the cofounder and vice president of Future of STEM.", "He started the club with Niels Restrepo. He gives talks at high schools and keeps members informed."], portrait: "/leadership/caleb-milam.webp" },
+      { name: "Drake Jones", role: "Treasurer", bio: "Drake is the treasurer of Future of STEM at Clemson University. He looks after the budget and the records.", profile: ["Drake Jones is a Clemson University student and the treasurer of Future of STEM.", "He looks after the club’s budget and records."], portrait: "/leadership/drake-jones.webp" },
     ],
     join: { label: "Join on TigerQuest", href: "https://clemson.campuslabs.com/engage/organization/futureofstem" },
     photo: { src: "/chapters/photos/clemson-campus.webp", width: 765, height: 883, alt: "Tillman Hall and its clock tower at Clemson University", position: "50% 0" },
@@ -89,7 +91,7 @@ export const chapters: readonly ChapterRecord[] = [
     href: "/schools/mcphs",
     status: "new",
     colors: { card: "#eeb1bf", deep: "#3c1529", accent: "#9c3051", soft: "#f9e1e6" },
-    leaders: [{ name: "Michael McNaught", role: "President", bio: "Michael is the president of Future of STEM at MCPHS in Boston. The chapter starts in spring 2027.", portrait: "/leadership/michael-mcnaught.webp" }],
+    leaders: [{ name: "Michael McNaught", role: "President", bio: "Michael is the president of Future of STEM at MCPHS in Boston. The chapter starts in spring 2027.", profile: ["Michael McNaught is a student at the Massachusetts College of Pharmacy and Health Sciences (MCPHS) and the president of Future of STEM at MCPHS Boston.", "The chapter starts visiting Boston high schools in spring 2027."], portrait: "/leadership/michael-mcnaught.webp" }],
     join: {
       // When the club page is up, swap this for its link and remove byEmail.
       label: "Email us to join",
@@ -110,7 +112,7 @@ export const chapters: readonly ChapterRecord[] = [
     href: "/schools/umass-lowell",
     status: "new",
     colors: { card: "#a5cce2", deep: "#163d55", accent: "#194b66", soft: "#d9eaf4" },
-    leaders: [{ name: "James Sciacca", role: "President", bio: "James is the president of Future of STEM at the University of Massachusetts Lowell. The chapter starts in spring 2027.", portrait: "/leadership/james-sciacca.webp" }],
+    leaders: [{ name: "James Sciacca", role: "President", bio: "James is the president of Future of STEM at the University of Massachusetts Lowell. The chapter starts in spring 2027.", profile: ["James Sciacca is a University of Massachusetts Lowell student and the president of Future of STEM at UMass Lowell.", "The chapter starts visiting high schools near Lowell in spring 2027."], portrait: "/leadership/james-sciacca.webp" }],
     join: { label: "Join on CampusGroups", href: "https://uml.campusgroups.com/FOS/" },
     photo: { src: "/chapters/photos/lowell-campus.webp", width: 760, height: 875, alt: "Cumnock Hall at UMass Lowell" },
   },
@@ -126,7 +128,7 @@ export const chapters: readonly ChapterRecord[] = [
     href: "/schools/cu-boulder",
     status: "new",
     colors: { card: "#f3d692", deep: "#332a1b", accent: "#714a10", soft: "#faecc9" },
-    leaders: [{ name: "Aiden Paquette", role: "President", bio: "Aiden is the president of Future of STEM at the University of Colorado Boulder. The chapter starts in spring 2027.", portrait: "/leadership/aiden-paquette.webp" }],
+    leaders: [{ name: "Aiden Paquette", role: "President", bio: "Aiden is the president of Future of STEM at the University of Colorado Boulder. The chapter starts in spring 2027.", profile: ["Aiden Paquette is a University of Colorado Boulder student and the president of Future of STEM at CU Boulder.", "The chapter starts visiting high schools near Boulder in spring 2027."], portrait: "/leadership/aiden-paquette.webp" }],
     join: { label: "Join on BuffConnect", href: "https://buffconnect.colorado.edu/FOS/" },
     photo: { src: "/chapters/photos/boulder-campus.webp", width: 1200, height: 1344, alt: "Old Main at CU Boulder with the Flatirons behind it" },
   },
@@ -137,6 +139,13 @@ export function portraitAlt(leader: Leader, chapter: ChapterRecord) {
   const club = /founder/i.test(leader.role) ? "Future of STEM" : `Future of STEM at ${chapter.name}`;
   return `${leader.name}, ${leader.role.toLowerCase()} of ${club}`;
 }
+
+/** Everyone who runs the club, with their chapter and the address of their own page. */
+export const team = chapters.flatMap((chapter) => chapter.leaders.map((leader) => {
+  const slug = leader.name.toLowerCase().replaceAll(" ", "-");
+  return { ...leader, chapter, slug, href: `/team/${slug}` };
+}));
+export type TeamMember = (typeof team)[number];
 
 export function getChapter(id: ChapterId): ChapterRecord {
   const chapter = chapters.find((record) => record.id === id);

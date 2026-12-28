@@ -5,7 +5,7 @@ import nextConfig from "../next.config";
 import sitemap from "@/app/sitemap";
 import { classHelp } from "@/content/class-help";
 import { schoolMajorDirectory } from "@/content/school-major-directory";
-import { chapters, FORM_RECIPIENTS } from "@/lib/public-site/chapters";
+import { chapters, FORM_RECIPIENTS, team } from "@/lib/public-site/chapters";
 import { pages } from "@/lib/site";
 import { initialSettings, settings } from "@/components/semester-setup/controller";
 
@@ -32,7 +32,7 @@ describe("addresses", () => {
 
   it("lists public pages and all majors in the sitemap, but not feedback", () => {
     const addresses = sitemap().map((entry) => new URL(entry.url).pathname);
-    expect(addresses).toHaveLength(pages.length - 1 + schoolMajorDirectory.length);
+    expect(addresses).toHaveLength(pages.length - 1 + team.length + schoolMajorDirectory.length);
     expect(addresses).not.toContain("/feedback");
   });
 });

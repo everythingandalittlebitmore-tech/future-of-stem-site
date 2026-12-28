@@ -8,7 +8,7 @@ import { SitePage } from "@/components/site/page";
 import { Slide } from "@/components/site/slide";
 import { classHelp } from "@/content/class-help";
 import { getSchoolDirectoryHref } from "@/content/school-major-directory";
-import { chapters, portraitAlt } from "@/lib/public-site/chapters";
+import { chapters, portraitAlt, team } from "@/lib/public-site/chapters";
 import { clubNode, peopleNodes, StructuredData, websiteNode } from "@/lib/structured-data";
 import "@/styles/home.css";
 
@@ -19,7 +19,7 @@ const next = [
 ];
 
 export default function Home() {
-  const [niels, caleb] = chapters[0].leaders;
+  const [niels, caleb] = team;
   return (
     <SitePage className="p-home" waitForHero>
       <StructuredData nodes={[clubNode, websiteNode, ...peopleNodes]} />
@@ -97,7 +97,7 @@ export default function Home() {
               {[{ person: niels, title: "Founder and president" }, { person: caleb, title: "Cofounder and vice president" }].map(({ person, title }) => (
                 <figure key={person.name}>
                   <Image src={person.portrait} alt={portraitAlt(person, chapters[0])} width={900} height={1125} sizes="(min-width: 1280px) 300px, (min-width: 900px) 25vw, 45vw" />
-                  <figcaption><b className="h3">{person.name}</b><span>{title}</span></figcaption>
+                  <figcaption><b className="h3"><Link className="name" href={person.href}>{person.name}</Link></b><span>{title}</span></figcaption>
                 </figure>
               ))}
             </div>

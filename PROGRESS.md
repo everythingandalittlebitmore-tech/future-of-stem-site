@@ -55,7 +55,8 @@ Niels wants no dashes in the wording. A browser test now checks every main page 
 
 Niels wants Google's AI Overview to describe all six leaders correctly. It already did for him and Caleb, from the old home page's words and photo descriptions. Google found nothing linking Aiden, James or Michael to the club.
 
-- **One page, `/team`,** with each person's photo, full name and role. It's linked from the home page and the footer.
+- **A team page and a page each.** `/team` shows all six, and `/team/aiden-paquette` and the rest are about one person. A search for "Caleb Milam Clemson" didn't bring up the club at all, so each page's title has the name, role, club and college together. Google lists staff pages like these as a proper use of its profile type.
+- **Never just "president at CU Boulder".** That's the university's president. The club is always in the same line.
 - **One source for the facts.** Names, roles and bios are in `chapters.ts`. The team page, chapter pages, photo descriptions and `structured-data.tsx` all use them.
 - **Search descriptions name each chapter's president.**
 - **"Micheal" is now "Michael",** from Niels's message and Michael's own LinkedIn.
@@ -73,7 +74,7 @@ Niels wants Google's AI Overview to describe all six leaders correctly. It alrea
 
 - [x] Every page, form and state built, pushed and on the preview
 - [x] Final version: majors, closest college, logo, chapters, Home, one set of text sizes, plainer words
-- [x] 49 unit tests and 155 browser tests on phone and laptop, with accessibility checks on every page
+- [x] 49 unit tests and 169 browser tests on phone and laptop, with accessibility checks on every page
 - [x] Lighthouse: accessibility, best practices and search all 100. Speed 92 to 100
 - [x] Looked at on Niels's own laptop, at computer and phone size
 - [x] All 120 major guides opened at 320, 390, 768 and 1280 px: nothing cut off, nothing sideways

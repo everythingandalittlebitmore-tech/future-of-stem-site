@@ -1,8 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { team as people } from "../src/lib/public-site/chapters";
 import { pages } from "../src/lib/site";
 
-const addresses = [...pages.map((page) => page.path), "/majors/clemson/computer-science", "/majors/umass-lowell/plastics-engineering", "/majors/clemson/bioengineering", "/majors/mcphs/pharmacy", "/majors/mcphs/radiography", "/majors/mcphs/diagnostic-medical-sonography", "/majors/clemson/agribusiness", "/majors/clemson/nursing", "/majors/cu-boulder/statistics-and-data-science", "/majors?compare=civil-engineering,electrical-engineering,bioengineering"];
+const addresses = [...pages.map((page) => page.path), ...people.map((person) => person.href), "/majors/clemson/computer-science", "/majors/umass-lowell/plastics-engineering", "/majors/clemson/bioengineering", "/majors/mcphs/pharmacy", "/majors/mcphs/radiography", "/majors/mcphs/diagnostic-medical-sonography", "/majors/clemson/agribusiness", "/majors/clemson/nursing", "/majors/cu-boulder/statistics-and-data-science", "/majors?compare=civil-engineering,electrical-engineering,bioengineering"];
 
 for (const address of addresses) {
   test(`${address} loads cleanly, fits, and passes accessibility checks`, async ({ page }) => {
@@ -260,5 +261,26 @@ test("each chapter's page and its search description name who runs it", async ({
     await expect(page.locator(".people")).toContainText(name);
     expect(await page.locator('meta[name="description"]').getAttribute("content")).toContain(name);
     expect(await page.locator('script[type="application/ld+json"]').textContent()).toContain(`"name":"${name}"`);
+  }
+});
+
+test("everyone has their own page, titled with their name, role and college", async ({ page }) => {
+  for (const [name, role] of team) {
+    await page.goto("/team");
+    await page.locator("main").getByRole("link", { name, exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    const { college, collegeInFull, name: chapter } = people.find((person) => person.name === name)!.chapter;
+    // "President at CU Boulder" would be the university's president, so the club is always in the title.
+    await expect(page).toHaveTitle(new RegExp(`^${name}, .* of Future of STEM at ${chapter}$`));
+    await expect(page.locator(".who")).toContainText(role.split(" at ")[0]);
+    await expect(page.locator("main")).toContainText(collegeInFull);
+    await expect(page.locator("main")).toContainText(college);
+    // Read the rest from a fresh load, which is what a search engine gets.
+    await page.reload();
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", new RegExp(`^${name} is a`));
+    const { "@graph": facts } = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!) as { "@graph": Record<string, unknown>[] };
+    const profile = facts.find((fact) => fact["@type"] === "ProfilePage")!;
+    const person = facts.find((fact) => fact["@id"] === (profile.mainEntity as { "@id": string })["@id"])!;
+    expect(person).toMatchObject({ "@type": "Person", name, affiliation: { name: collegeInFull } });
   }
 });

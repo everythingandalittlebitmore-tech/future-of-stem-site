@@ -1,3 +1,4 @@
+import { team } from "@/lib/public-site/chapters";
 import { absoluteUrl, publicPages } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -9,6 +10,9 @@ A free club run by students. College STEM students visit high schools and talk a
 
 ## Pages
 ${publicPages.map((page) => `- [${page.title}](${absoluteUrl(page.path)}): ${page.description}`).join("\n")}
+
+## Who runs it
+${team.map((person) => `- [${person.name}](${absoluteUrl(person.href)}): ${person.profile[0]}`).join("\n")}
 `;
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }

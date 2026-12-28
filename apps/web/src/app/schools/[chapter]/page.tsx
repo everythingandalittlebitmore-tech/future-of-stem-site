@@ -8,7 +8,7 @@ import { Orbits } from "@/components/site/orbits";
 import { SitePage } from "@/components/site/page";
 import { getSchoolDirectoryHref, schoolMajorDirectoryBySchool } from "@/content/school-major-directory";
 import { chapterPages } from "@/lib/public-site/chapter-pages";
-import { chapters, getChapter, isChapterId, mailTo, portraitAlt, requestHref, type ChapterRecord } from "@/lib/public-site/chapters";
+import { getChapter, chapters, isChapterId, mailTo, portraitAlt, requestHref, team, type ChapterRecord } from "@/lib/public-site/chapters";
 import { chapterNodes, StructuredData } from "@/lib/structured-data";
 import { metadataFor } from "@/lib/site";
 import "@/styles/chapter.css";
@@ -38,7 +38,8 @@ export default async function ChapterPage({ params }: Props) {
   const solo = chapter.leaders.length === 1;
   const isNew = chapter.status === "new";
   const others = chapters.filter((other) => other.id !== id);
-  const rest = others.flatMap((other) => other.leaders.map((leader) => ({ ...leader, chapter: other.short })));
+  const leaders = team.filter((person) => person.chapter.id === id);
+  const rest = team.filter((person) => person.chapter.id !== id);
 
   return (
     <SitePage className={`p-chapter ${solo ? "solo" : "team"}`} waitForHero college={id}>
@@ -84,13 +85,13 @@ export default async function ChapterPage({ params }: Props) {
               <>
                 <Image className="portrait" src={chapter.leaders[0].portrait} alt={portraitAlt(chapter.leaders[0], chapter)} width={900} height={1125} sizes="(min-width: 640px) 380px, 70vw" />
                 <div className="copy">
-                  <h2 className="h2">{chapter.leaders[0].name}</h2>
+                  <h2 className="h2"><Link className="name" href={leaders[0].href}>{leaders[0].name}</Link></h2>
                   <p className="role">{chapter.leaders[0].role}</p>
                   <p className="lead">{chapter.leaders[0].bio}</p>
                   <h3 className="h3">The rest of the team</h3>
                   <ul className="faces">
                     {rest.map((person) => (
-                      <li key={person.name}><Image src={person.portrait} alt="" width={180} height={225} sizes="84px" /><b>{person.name.split(" ")[0]}</b><span>{person.chapter.replace("UMass ", "").replace("CU ", "")}</span></li>
+                      <li key={person.name}><Link href={person.href}><Image src={person.portrait} alt="" width={180} height={225} sizes="84px" /><b>{person.name.split(" ")[0]}<span className="sr"> {person.name.split(" ").slice(1).join(" ")}</span></b><span>{person.chapter.short.replace("UMass ", "").replace("CU ", "")}</span></Link></li>
                     ))}
                   </ul>
                 </div>
@@ -99,8 +100,8 @@ export default async function ChapterPage({ params }: Props) {
               <>
                 <h2 className="h2">{page.record}</h2>
                 <ul className="portraits">
-                  {chapter.leaders.map((person) => (
-                    <li key={person.name}><Image src={person.portrait} alt={portraitAlt(person, chapter)} width={900} height={1125} sizes="(min-width: 700px) 340px, 44vw" /><b className="h3">{person.name}</b><span>{person.role}</span></li>
+                  {leaders.map((person) => (
+                    <li key={person.name}><Image src={person.portrait} alt={portraitAlt(person, chapter)} width={900} height={1125} sizes="(min-width: 700px) 340px, 44vw" /><b className="h3"><Link className="name" href={person.href}>{person.name}</Link></b><span>{person.role}</span></li>
                   ))}
                 </ul>
               </>

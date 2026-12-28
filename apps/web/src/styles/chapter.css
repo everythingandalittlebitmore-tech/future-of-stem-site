@@ -208,8 +208,16 @@
 .p-chapter .faces b {
   margin-top: 8px;
 }
-.p-chapter .faces span {
+.p-chapter .faces span:not(.sr) {
   color: var(--c);
+}
+.p-chapter .faces a {
+  display: block;
+  text-decoration: none;
+}
+.p-chapter .faces a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .p-chapter .people .h2 {
   max-width: 17em;

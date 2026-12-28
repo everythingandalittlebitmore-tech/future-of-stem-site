@@ -1,4 +1,4 @@
-import { chapters, portraitAlt, type ChapterRecord, type Leader } from "@/lib/public-site/chapters";
+import { chapters, portraitAlt, team, type ChapterRecord, type TeamMember } from "@/lib/public-site/chapters";
 import { absoluteUrl } from "@/lib/site";
 
 /**
@@ -8,13 +8,8 @@ import { absoluteUrl } from "@/lib/site";
 type Node = Record<string, unknown>;
 
 const club = { "@id": absoluteUrl("/#organization") };
-const slug = (name: string) => name.toLowerCase().replaceAll(" ", "-");
-const personId = (leader: Leader) => absoluteUrl(`/team#${slug(leader.name)}`);
-const chapterId = (chapter: ChapterRecord) => absoluteUrl(`${chapter.href}#chapter`);
-const refs = (chapter: ChapterRecord) => chapter.leaders.map((leader) => ({ "@id": personId(leader) }));
-
-/** The id on each person's part of the team page. */
-export const personAnchor = (leader: Leader) => slug(leader.name);
+const personId = (person: TeamMember) => ({ "@id": absoluteUrl(`${person.href}#person`) });
+const chapterId = (chapter: ChapterRecord) => ({ "@id": absoluteUrl(`${chapter.href}#chapter`) });
 
 export const clubNode: Node = {
   "@type": "Organization",
@@ -24,41 +19,46 @@ export const clubNode: Node = {
   url: absoluteUrl(),
   logo: absoluteUrl("/icon-512.png"),
   description: "A club run by students, started at Clemson University. College STEM students visit high schools and talk about picking a major.",
-  founder: chapters[0].leaders.filter((leader) => /founder/i.test(leader.role)).map((leader) => ({ "@id": personId(leader) })),
-  member: chapters.flatMap(refs),
-  subOrganization: chapters.map((chapter) => ({ "@id": chapterId(chapter) })),
+  founder: team.filter((person) => /founder/i.test(person.role)).map(personId),
+  member: team.map(personId),
+  subOrganization: chapters.map(chapterId),
 };
 
 export const websiteNode: Node = { "@type": "WebSite", "@id": absoluteUrl("/#website"), name: "Future of STEM", url: absoluteUrl(), publisher: club };
 
-const personNode = (leader: Leader, chapter: ChapterRecord): Node => ({
+const personNode = (person: TeamMember): Node => ({
   "@type": "Person",
-  "@id": personId(leader),
-  name: leader.name,
-  jobTitle: leader.role,
-  description: `${portraitAlt(leader, chapter)}.`,
-  image: absoluteUrl(leader.portrait),
-  url: personId(leader),
-  memberOf: [club, { "@id": chapterId(chapter) }],
-  affiliation: { "@type": "CollegeOrUniversity", name: chapter.collegeInFull },
+  ...personId(person),
+  name: person.name,
+  jobTitle: portraitAlt(person, person.chapter).slice(person.name.length + 2),
+  description: person.profile[0],
+  image: absoluteUrl(person.portrait),
+  url: absoluteUrl(person.href),
+  memberOf: [club, chapterId(person.chapter)],
+  affiliation: { "@type": "CollegeOrUniversity", name: person.chapter.collegeInFull },
 });
 
 const chapterNode = (chapter: ChapterRecord): Node => ({
   "@type": "Organization",
-  "@id": chapterId(chapter),
+  ...chapterId(chapter),
   name: `Future of STEM at ${chapter.name}`,
   url: absoluteUrl(chapter.href),
   parentOrganization: club,
   location: { "@type": "Place", name: chapter.collegeInFull, address: chapter.town },
-  member: refs(chapter),
+  member: team.filter((person) => person.chapter.id === chapter.id).map(personId),
 });
 
-export const peopleNodes = chapters.flatMap((chapter) => chapter.leaders.map((leader) => personNode(leader, chapter)));
+const clubInBrief: Node = { "@type": "Organization", ...club, name: "Future of STEM", url: absoluteUrl() };
+
+export const peopleNodes = team.map(personNode);
 export const teamNodes: Node[] = [clubNode, ...chapters.map(chapterNode), ...peopleNodes, { "@type": "AboutPage", "@id": absoluteUrl("/team"), url: absoluteUrl("/team"), name: "Who runs Future of STEM", about: club }];
-export const chapterNodes = (chapter: ChapterRecord): Node[] => [
-  { "@type": "Organization", ...club, name: "Future of STEM", url: absoluteUrl() },
-  chapterNode(chapter),
-  ...chapter.leaders.map((leader) => personNode(leader, chapter)),
+export const chapterNodes = (chapter: ChapterRecord): Node[] => [clubInBrief, chapterNode(chapter), ...team.filter((person) => person.chapter.id === chapter.id).map(personNode)];
+/** Google's own type for a page about one person: developers.google.com/search/docs/appearance/structured-data/profile-page */
+export const profileNodes = (person: TeamMember): Node[] => [
+  { "@type": "ProfilePage", "@id": absoluteUrl(person.href), url: absoluteUrl(person.href), name: portraitAlt(person, person.chapter), mainEntity: personId(person) },
+  personNode(person),
+  clubInBrief,
+  chapterNode(person.chapter),
 ];
 
 export function StructuredData({ nodes }: { nodes: Node[] }) {
