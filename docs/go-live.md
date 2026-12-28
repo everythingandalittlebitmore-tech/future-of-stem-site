@@ -1,6 +1,10 @@
 # Going live at futureofstem.site
 
-Nothing here happens until Niels says so.
+**Live since December 28, 2026, 2:35 am Eastern,** on Niels's go-ahead. The live build is `dpl_FqCUdbWtPQ2xzKrpoJaa3UXHRBWc` in `web`, from commit `7e3a9c0`. Right after, all 143 pages in the sitemap and 8 old addresses loaded, `www` moved to the main address, phone size had no sideways scroll, and a test request went out from the live form.
+
+Still to do: Niels confirms the test emails arrived, sets up Search Console, and connects `web` to this repo (section 3).
+
+To publish a later change, repeat sections 1 and 2 with the new commit, each with Niels's yes.
 
 The live Vercel project, `web`, already has the domain and a working `RESEND_API_KEY`. So the new site goes live inside `web`. Nobody copies a key, the domain doesn't move, and the old version stays there to switch back to.
 
@@ -11,7 +15,7 @@ The live Vercel project, `web`, already has the domain and a working `RESEND_API
 
 ## 1. Build it hidden (done December 28, 2026)
 
-The hidden build to publish is `dpl_C3V9ogKvWHnGMvJqb9CH4nTxpWcD`, from commit `f4da859`. (An earlier one, `dpl_HyN4uyRSDS93Gr8FTU2gxkSESVGh`, sent the four test emails. Since then: wording, the team page, and what search engines read. The forms and email are the same.) Email is on, all four test forms were accepted, every address in the old sitemap lands on a page, and futureofstem.site still shows the old site. Waiting for Niels to say the four emails arrived.
+The first hidden builds were tested here. (An earlier one, `dpl_HyN4uyRSDS93Gr8FTU2gxkSESVGh`, sent the four test emails. Since then: wording, the team page, and what search engines read. The forms and email are the same.) Email is on, all four test forms were accepted, every address in the old sitemap lands on a page, and futureofstem.site kept showing the old site.
 
 1. In `web`, check that **Auto-assign Custom Production Domains** is off, so a new build can't reach visitors by itself. (It has been since September 15, 2026.)
 2. Make a production build of `final` from this repo in `web`, with the root folder `apps/web`. Visitors still see the old site.
@@ -26,7 +30,7 @@ Then check on a phone at futureofstem.site: Home, a chapter, a major and Request
 
 ## 3. Right after
 
-0. So Google reads the new pages soon, Niels opens [Search Console](https://search.google.com/search-console), adds futureofstem.site, submits `https://futureofstem.site/sitemap.xml`, and asks it to index `/`, `/team` and the four chapter pages. The full plan is the "Google and the team" tab of the plan document.
+0. So Google reads the new pages soon, Niels opens [Search Console](https://search.google.com/search-console), adds futureofstem.site, submits `https://futureofstem.site/sitemap.xml`, and asks it to index `/`, `/team` and the six pages under `/team/`. The full plan is the "Google and the team" tab of the plan document.
 1. In `web`, open **Settings > Git**, disconnect `future-of-stem-web` and connect this repo, so later changes come from here. Until that's done, new work here has to be built in `web` by hand, the way step 1 does it. A push to the old repo can't replace the live site, because automatic go-live is off.
 2. On GitHub, open a pull request from `final` into `main` and choose **Squash and merge**. (Squash, because one commit on `final` briefly held two large files that don't belong in `main`.)
 

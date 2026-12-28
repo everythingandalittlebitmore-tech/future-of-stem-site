@@ -90,7 +90,8 @@ Niels wants Google's AI Overview to describe all six leaders correctly. It alrea
 
 ## Next
 
-- [ ] Go live, when Niels says so: `docs/go-live.md`
+- [x] Live at futureofstem.site since December 28, 2026: `docs/go-live.md`
+- [ ] Niels: Search Console, LinkedIn titles, and connecting `web` to this repo
 - [ ] Optional: Google Sheet backup
 
 ## Good to know
